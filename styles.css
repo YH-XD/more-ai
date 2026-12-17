@@ -2779,3 +2779,467 @@ button, input, select, textarea {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   V2 全站可读性、字号放大、品牌色层次与移动端体验优化
+   ========================================================================== */
+:root {
+  /* 融合 brand color 参考图：高级曜黑 #151515 + 梦想金黄 #FFC107 + MORE AI 品牌亮橙 #F56623 */
+  --bg: #FFFBF6;
+  --bg-header: rgba(255, 251, 246, 0.92);
+  --border: #E6D7C7;
+  --border-strong: #D8C3AE;
+
+  --text-primary: #151515;
+  --text-muted: #3A3530;
+  --text-subtle: #665E56;
+
+  --gold: #FFC107;
+  --gold-soft: #FFF5CC;
+  --gold-text: #7A5400;
+
+  --header-h: 76px;
+}
+
+/* 1. 放大全站导航、按钮、正文、卡片与流程图的偏小字号 */
+.nav-link {
+  height: 40px;
+  padding: 0 15px;
+  font-size: 15px;
+}
+
+.nav-cta {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 14.5px;
+}
+
+.btn-primary,
+.btn-ghost {
+  height: 42px;
+  padding: 0 20px;
+  font-size: 14.5px;
+}
+
+.btn-lg {
+  height: 50px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+.hero-eyebrow {
+  font-size: 14px;
+  padding: 7px 16px;
+}
+
+.hero-title {
+  font-size: clamp(40px, 4.7vw, 62px);
+  line-height: 1.18;
+}
+
+.kw-orange::after {
+  background: rgba(255, 193, 7, 0.42);
+  height: 12px;
+}
+
+.hero-sub {
+  font-size: 17.5px;
+  line-height: 1.78;
+  max-width: 560px;
+  color: var(--text-muted);
+}
+
+.region-note {
+  font-size: 14.5px;
+  padding: 10px 16px;
+  color: var(--text-primary);
+  background: #FFFFFF;
+  border-color: var(--border);
+}
+
+.float-chip {
+  font-size: 13.5px;
+  padding: 10px 16px;
+}
+
+/* 4 个快捷直达按钮字号升级 */
+.dock-frame-label {
+  font-size: 14.5px;
+}
+
+.dock-frame-hint {
+  font-size: 13.5px;
+}
+
+.dock-frame .dock-card {
+  height: 92px;
+  padding: 0 18px;
+}
+
+.dock-frame .dock-title {
+  font-size: 17px;
+}
+
+.dock-frame .dock-desc {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.dock-hot-badge {
+  font-size: 11.5px;
+  padding: 3px 10px;
+}
+
+/* 分区标题、标签与导语放大 + 区块底色层次拉开 */
+.home-section {
+  background: var(--bg);
+}
+
+.home-section.section-alt {
+  background: #FFF4E8;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.section-kicker {
+  font-size: 12.5px;
+  padding: 5px 13px;
+}
+
+.section-heading {
+  font-size: clamp(30px, 3.6vw, 42px);
+}
+
+.section-lead {
+  font-size: 17px;
+  line-height: 1.75;
+  max-width: 680px;
+}
+
+/* 关于 MORE AI 放大 */
+.about-body-text {
+  font-size: 17px;
+  line-height: 1.85;
+}
+
+.hong-badge {
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.hong-profile-box p {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.photo-caption strong {
+  font-size: 18px;
+}
+
+.photo-caption span {
+  font-size: 14px;
+}
+
+/* 通用卡片、业务方案、合作卡片字号放大 */
+.badge {
+  font-size: 13px;
+  padding: 5px 12px;
+}
+
+.card-num {
+  font-size: 13px;
+}
+
+.item-card h3 {
+  font-size: 20px;
+  line-height: 1.38;
+}
+
+.item-card p {
+  font-size: 15.5px;
+  line-height: 1.74;
+}
+
+.solution-card h3,
+.coop-way-card h3 {
+  font-size: 22px;
+}
+
+.solution-card p,
+.coop-way-card p {
+  font-size: 16px;
+  line-height: 1.78;
+}
+
+/* 实战教学板块放大 */
+.teaching-title {
+  font-size: clamp(30px, 3.8vw, 42px);
+}
+
+.teaching-desc {
+  font-size: 17px;
+  line-height: 1.82;
+}
+
+.teaching-pills span {
+  font-size: 14.5px;
+  padding: 9px 16px;
+}
+
+.mini-tag {
+  font-size: 12.5px;
+}
+
+.mini-stage-card strong {
+  font-size: 16.5px;
+}
+
+.mini-stage-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* 实战项目：流程图与短视频预览框放大优化 */
+.project-copy h3 {
+  font-size: 24px;
+}
+
+.project-copy p {
+  font-size: 16.5px;
+  line-height: 1.8;
+}
+
+.wf-badge {
+  font-size: 12.5px;
+  padding: 4px 11px;
+}
+
+.wf-body strong {
+  font-size: 15.5px;
+}
+
+.wf-body span {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.video-thumb {
+  height: 172px;
+}
+
+.video-ep,
+.video-play-hint {
+  font-size: 12px;
+  padding: 3px 10px;
+}
+
+.video-meta strong {
+  font-size: 15.5px;
+}
+
+.video-meta span {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+/* 资料库、弹窗与提示词放大 */
+.knowledge-summary-pills span {
+  font-size: 14.5px;
+}
+
+.filter-btn {
+  font-size: 14.5px;
+  padding: 9px 18px;
+}
+
+.search-box input {
+  font-size: 15px;
+  height: 46px;
+}
+
+.modal-title {
+  font-size: 24px;
+}
+
+.modal-body {
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.article-lead {
+  font-size: 16px;
+}
+
+.article-sec h4 {
+  font-size: 18px;
+}
+
+.article-tip {
+  font-size: 15px;
+}
+
+.prompt-title {
+  font-size: 15.5px;
+}
+
+.prompt-text {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.copy-btn {
+  font-size: 13px;
+  padding: 6px 14px;
+}
+
+/* 表单与页尾字号放大（16px 输入框同时避免 iPhone 点击自动放大页面） */
+.wa-quick-head h3 {
+  font-size: 21px;
+}
+
+.wa-quick-head p {
+  font-size: 15px;
+}
+
+.field span {
+  font-size: 15px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  font-size: 16px;
+  padding: 13px 15px;
+}
+
+.form-hint {
+  font-size: 13.5px;
+}
+
+.footer-cta-title {
+  font-size: clamp(26px, 3.2vw, 34px);
+}
+
+.footer-cta-desc {
+  font-size: 16.5px;
+}
+
+.site-footer-inner {
+  font-size: 14px;
+}
+
+/* 2. 手机端汉堡菜单 & 右下角悬浮 WhatsApp 按钮 */
+.mobile-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  color: var(--text-primary);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-nav-drawer {
+  padding: 12px 18px 18px;
+  background: #FFFFFF;
+  border-bottom: 1.5px solid var(--border);
+  box-shadow: 0 14px 30px rgba(21, 21, 21, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-nav-link {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg);
+}
+
+.mobile-nav-link.is-highlight {
+  background: var(--orange-soft);
+  color: var(--orange);
+  border: 1px solid var(--orange-tint);
+}
+
+.wa-float-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: #25D366;
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 800;
+  box-shadow: 0 10px 26px rgba(37, 211, 102, 0.36), 0 2px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.wa-float-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(37, 211, 102, 0.46);
+}
+
+@media (max-width: 1024px) {
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-title {
+    font-size: 36px;
+  }
+  .hero-sub {
+    font-size: 16px;
+  }
+  .nav-cta span {
+    display: none;
+  }
+  .nav-cta {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 12px;
+  }
+  /* 手机端 4 个快捷直达按钮改为单列宽卡片，彻底解决文字挤成 3 行的问题，并保留右侧箭头 */
+  .dock-frame .dock-nav {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .dock-frame .dock-card {
+    min-height: 76px;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  .dock-frame .dock-title {
+    font-size: 16px;
+  }
+  .dock-frame .dock-desc {
+    font-size: 13.5px;
+  }
+  .dock-arrow {
+    display: inline-flex;
+  }
+  .wa-float-btn {
+    right: 16px;
+    bottom: 16px;
+    height: 46px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}

@@ -125,16 +125,35 @@
     }
   }
 
+  // Mobile Menu Drawer
+  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+  const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
+  function closeMobileMenu() {
+    if (mobileNavDrawer && !mobileNavDrawer.hidden) {
+      mobileNavDrawer.hidden = true;
+      if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+  if (mobileMenuBtn && mobileNavDrawer) {
+    mobileMenuBtn.addEventListener('click', () => {
+      const nextOpen = mobileNavDrawer.hidden;
+      mobileNavDrawer.hidden = !nextOpen;
+      mobileMenuBtn.setAttribute('aria-expanded', String(nextOpen));
+    });
+  }
+
   document.addEventListener('click', (e) => {
     const navEl = e.target.closest('[data-nav]');
     if (navEl) {
       e.preventDefault();
+      closeMobileMenu();
       scrollToSection(navEl.dataset.nav);
       return;
     }
     const routeEl = e.target.closest('[data-route]');
     if (routeEl && routeEl.dataset.route === 'library') {
       e.preventDefault();
+      closeMobileMenu();
       showLibrary();
       return;
     }
