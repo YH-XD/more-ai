@@ -9,6 +9,37 @@ window.KAIGE_DATA = {
     currentEventLabel: '活动报名',
     // 如想换成自己的背景音乐，把 MP3 放进 assets/bgm.mp3 并把下面改成 './assets/bgm.mp3'；留空则播放内置原创轻音乐
     bgmUrl: '',
+    // 社交平台链接（不放顶部导航，仅出现在短视频区下方与页脚；不更新的平台把 url 留空即可自动隐藏）
+    socials: [
+      {
+        id: 'tiktok',
+        name: 'TikTok',
+        url: 'https://www.tiktok.com/@moreaiglobal',
+        action: '到 TikTok 看更多视频',
+        inVideo: true
+      },
+      {
+        id: 'youtube',
+        name: 'YouTube',
+        url: 'https://youtube.com/@moreaiglobal',
+        action: '到 YouTube 看完整分享',
+        inVideo: true
+      },
+      {
+        id: 'instagram',
+        name: 'Instagram',
+        url: 'https://www.instagram.com/moreaiglobal',
+        action: '到 Instagram 看日常动态',
+        inVideo: false
+      },
+      {
+        id: 'facebook',
+        name: 'Facebook',
+        url: 'https://www.facebook.com/moreaiglobal',
+        action: '到 Facebook 关注更新',
+        inVideo: false
+      }
+    ],
     // 访问与点击统计配置（填入后自动汇总所有外部访客的真实数据）
     analytics: {
       // Google Analytics 4 衡量 ID（例如 'G-XXXXXXXXXX'），留空则不启用

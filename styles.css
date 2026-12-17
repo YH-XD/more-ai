@@ -3960,3 +3960,89 @@ button, input, select, textarea {
     font-size: 13.5px;
   }
 }
+
+
+/* ==========================================================================
+   社交平台引导按钮（低调克制，仅出现在短视频区下方与页脚，不抢 WhatsApp）
+   ========================================================================== */
+.video-social-nudge {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+}
+
+.video-nudge-text {
+  margin: 0 0 10px !important;
+  font-size: 13.5px !important;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.video-nudge-links,
+.footer-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.social-pill .ext-arrow {
+  font-size: 11.5px;
+  opacity: 0.65;
+}
+
+.social-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--orange);
+  color: var(--orange);
+  background: var(--orange-soft);
+}
+
+.social-pill.is-tiktok:hover { border-color: #151515; color: #151515; background: #F3F3F3; }
+.social-pill.is-youtube:hover { border-color: #E62117; color: #E62117; background: #FFF0EF; }
+.social-pill.is-instagram:hover { border-color: #D62976; color: #D62976; background: #FFF0F6; }
+.social-pill.is-facebook:hover { border-color: #1877F2; color: #1877F2; background: #EEF5FF; }
+
+.site-footer-social-row {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.footer-social-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 760px) {
+  .site-footer-social-row {
+    padding: 0 18px 22px;
+    justify-content: center;
+    text-align: center;
+  }
+  .footer-social-links,
+  .video-nudge-links {
+    justify-content: center;
+  }
+}

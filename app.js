@@ -218,6 +218,14 @@
     if (waLink) {
       const loc = waLink.dataset.waLoc || (waLink.textContent || 'WhatsApp 按钮').trim();
       trackEvent('click_whatsapp', `wa:${loc}`, loc);
+      return;
+    }
+    const socialLink = e.target.closest('[data-social-id]');
+    if (socialLink) {
+      const sid = socialLink.dataset.socialId;
+      const sname = socialLink.dataset.socialName || sid;
+      const sloc = socialLink.dataset.socialLoc || '页脚';
+      trackEvent('click_social', `social:${sid}`, `${sname}（${sloc}）`);
     }
   });
 
@@ -291,8 +299,75 @@
     };
   }
 
+  function socialIconSvg(id) {
+    if (id === 'tiktok') {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V8.96a6.33 6.33 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 10.82 4.48 6.3 6.3 0 0 0 1.85-4.48V8.7a8.18 8.18 0 0 0 4.77 1.52V6.78a4.85 4.85 0 0 1-1-.09z"/></svg>`;
+    }
+    if (id === 'youtube') {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8zM9.6 15.57V8.43L15.82 12 9.6 15.57z"/></svg>`;
+    }
+    if (id === 'instagram') {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>`;
+    }
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.33-.04-1.56-.14-2.86-.14-2.72 0-4.64 1.66-4.64 4.7v2.8H7v4h3V22h4v-8.5z"/></svg>`;
+  }
+
+  function activeSocials() {
+    return ((data.config && data.config.socials) || []).filter((s) => s && s.url && s.url.trim());
+  }
+
+  function renderFooterSocials() {
+    const el = document.getElementById('footer-social-links');
+    if (!el) return;
+    const list = activeSocials();
+    const row = el.closest('.site-footer-social-row');
+    if (!list.length) {
+      if (row) row.hidden = true;
+      return;
+    }
+    if (row) row.hidden = false;
+    el.innerHTML = list
+      .map(
+        (s) => `
+      <a
+        href="${s.url}"
+        class="social-pill is-${s.id}"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-social-id="${s.id}"
+        data-social-name="${s.name}"
+        data-social-loc="页脚"
+      >${socialIconSvg(s.id)}<span>${s.action}</span><span class="ext-arrow" aria-hidden="true">↗</span></a>`
+      )
+      .join('');
+  }
+
   function renderProjectVisual(p) {
     if (p.visualType === 'videos') {
+      const videoSocials = activeSocials().filter((s) => s.inVideo);
+      const socialBarHtml = videoSocials.length
+        ? `
+        <div class="video-social-nudge">
+          <p class="video-nudge-text">喜欢的话，到 TikTok 或 YouTube 看更多、点个赞：</p>
+          <div class="video-nudge-links">
+            ${videoSocials
+              .map(
+                (s) => `
+              <a
+                href="${s.url}"
+                class="social-pill is-${s.id}"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-social-id="${s.id}"
+                data-social-name="${s.name}"
+                data-social-loc="短视频区"
+              >${socialIconSvg(s.id)}<span>${s.action}</span><span class="ext-arrow" aria-hidden="true">↗</span></a>`
+              )
+              .join('')}
+          </div>
+        </div>`
+        : '';
+
       return `
         <div class="video-showcase">
           ${(p.videos || [])
@@ -321,7 +396,7 @@
             </button>`
             )
             .join('')}
-        </div>`;
+        </div>${socialBarHtml}`;
     }
 
     const canvasTitle =
@@ -754,7 +829,8 @@
     play_video: '视频播放',
     copy_prompt: '复制提示词',
     click_whatsapp: 'WhatsApp 点击',
-    select_topic: '选定合作项目'
+    select_topic: '选定合作项目',
+    click_social: '社交平台点击'
   };
 
   if (analyticsCfg.gaMeasurementId) {
@@ -1185,6 +1261,7 @@
   renderFeaturedLibrary();
   renderCooperate();
   renderLibrary();
+  renderFooterSocials();
   syncFromHash();
   if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {
     trackEvent('page_view', 'page:home', document.title);
