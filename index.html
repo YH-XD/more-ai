@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <!-- ==================== TOP HEADER ==================== -->
@@ -500,8 +500,9 @@
             <div class="stats-card-head">
               <h3>各项点击 / 下载明细</h3>
               <div class="stats-actions">
+                <button type="button" class="btn-ghost btn-sm" id="stats-refresh-btn">刷新云端数据</button>
                 <button type="button" class="btn-ghost btn-sm" id="stats-export-btn">导出 CSV</button>
-                <button type="button" class="btn-ghost btn-sm" id="stats-reset-btn">清空本机记录</button>
+                <button type="button" class="btn-ghost btn-sm" id="stats-reset-btn">清空本机缓存</button>
               </div>
             </div>
             <div class="stats-table-wrap">
@@ -632,8 +633,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=5"></script>
-  <script src="./articles.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./data.js?v=6"></script>
+  <script src="./articles.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
 </body>
 </html>

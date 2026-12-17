@@ -822,27 +822,26 @@
     }
   }
 
-  function renderStats() {
-    const st = loadStats();
+  let lastRenderedStats = null;
+
+  function paintStats(st, mode, noteHtml) {
+    lastRenderedStats = st;
     const banner = document.getElementById('stats-mode-banner');
     const kpiGrid = document.getElementById('stats-kpi-grid');
     const tbody = document.getElementById('stats-items-body');
     const logList = document.getElementById('stats-log-list');
     if (!kpiGrid || !tbody || !logList) return;
 
-    const hasCloud = Boolean(analyticsCfg.gaMeasurementId || analyticsCfg.webhookUrl);
     if (banner) {
-      banner.className = `stats-mode-banner${hasCloud ? ' is-cloud' : ''}`;
-      banner.innerHTML = hasCloud
-        ? `<strong>已连接云端统计：</strong>${analyticsCfg.gaMeasurementId ? `GA4（${analyticsCfg.gaMeasurementId}）` : ''}${analyticsCfg.gaMeasurementId && analyticsCfg.webhookUrl ? ' + ' : ''}${analyticsCfg.webhookUrl ? 'Google Sheets Webhook' : ''}。下方同时展示当前浏览器记录。`
-        : '<strong>当前为本机浏览器统计模式：</strong>因为 GitHub Pages 是纯静态网站，此处目前仅记录<strong>你当前这台设备</strong>的浏览与点击。如需汇总所有外部访客的真实数据，只需在 <code>data.js</code> 中填入你的 <strong>Google Analytics ID</strong> 或 <strong>Google Sheets 脚本链接</strong> 即可自动同步。';
+      banner.className = `stats-mode-banner${mode === 'cloud' ? ' is-cloud' : ''}`;
+      banner.innerHTML = noteHtml;
     }
 
-    const items = Object.values(st.items || {});
-    const sumBy = (t) => items.filter((i) => i.type === t).reduce((s, i) => s + i.count, 0);
+    const items = Object.values(st.items || {}).filter((i) => i.type !== 'page_view' && i.type !== 'test');
+    const sumBy = (t) => items.filter((i) => i.type === t).reduce((s, i) => s + Number(i.count || 0), 0);
 
     const kpis = [
-      { label: '页面总浏览', val: st.views || 0 },
+      { label: '页面总浏览', val: Number(st.views || 0) },
       { label: '在线阅读次数', val: sumBy('read_article') },
       { label: 'Word 下载次数', val: sumBy('download_word') },
       { label: '视频播放次数', val: sumBy('play_video') },
@@ -850,7 +849,7 @@
     ];
     kpiGrid.innerHTML = kpis.map((k) => `<div class="stats-kpi"><span>${k.label}</span><strong>${k.val}</strong></div>`).join('');
 
-    const sorted = [...items].sort((a, b) => b.count - a.count);
+    const sorted = [...items].sort((a, b) => Number(b.count || 0) - Number(a.count || 0));
     tbody.innerHTML = sorted.length
       ? sorted
           .map(
@@ -879,10 +878,57 @@
       : '<li class="stats-log-item" style="color:var(--text-subtle);">暂无记录</li>';
   }
 
+  async function renderStats() {
+    const localSt = loadStats();
+    if (!analyticsCfg.webhookUrl) {
+      paintStats(
+        localSt,
+        'local',
+        '<strong>当前为本机浏览器统计模式：</strong>此处目前仅记录你当前这台设备的浏览与点击。如需在任意电脑查看所有访客的真实数据，请在 <code>data.js</code> 中填入你的 Google Sheets 脚本链接。'
+      );
+      return;
+    }
+
+    paintStats(
+      localSt,
+      'local',
+      '<strong>正在从 Google Sheets 同步全球实时数据…</strong>（先暂显本机缓存）'
+    );
+
+    try {
+      const res = await fetch(`${analyticsCfg.webhookUrl}?action=get&_t=${Date.now()}`);
+      const text = await res.text();
+      const cloud = JSON.parse(text);
+      if (cloud && typeof cloud.views !== 'undefined') {
+        paintStats(
+          cloud,
+          'cloud',
+          '<strong>✓ 已同步云端全球实时数据（Google Sheets）：</strong>以下数字为所有访客（所有电脑与手机）的真实累计记录，你在任意设备打开 <code>#stats</code> 都能看到同一份数据。'
+        );
+        return;
+      }
+      throw new Error('Unexpected response');
+    } catch {
+      paintStats(
+        localSt,
+        'local',
+        '<strong>已连接 Google Sheets 写入（但尚未开启云端读取）：</strong>当前所有访客数据已实时存入你的 Google Sheet 表格；若想直接在这个网页后台跨电脑查看，请在 Apps 脚本末尾加上 <code>doGet()</code> 函数并「管理部署 → 新版本」。下方暂显示本机缓存。'
+      );
+    }
+  }
+
+  const refreshBtn = document.getElementById('stats-refresh-btn');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', () => {
+      renderStats();
+      showToast('正在刷新云端数据…');
+    });
+  }
+
   const exportBtn = document.getElementById('stats-export-btn');
   if (exportBtn) {
     exportBtn.addEventListener('click', () => {
-      const st = loadStats();
+      const st = lastRenderedStats || loadStats();
       const rows = [['类型', '项目名称', '累计次数', '最近一次']];
       rows.push(['页面浏览', '网站总访问', String(st.views || 0), '']);
       Object.values(st.items || {}).forEach((i) => {
