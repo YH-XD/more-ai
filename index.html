@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
 </head>
 <body>
   <!-- ==================== TOP HEADER ==================== -->
@@ -320,10 +320,9 @@
 
               <div class="teaching-actions">
                 <a
-                  href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
+                  href="#wa-quick-box"
                   class="btn-primary btn-lg"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  data-inquire="了解实战教学"
                 >了解实战教学 →</a>
               </div>
             </div>
@@ -404,10 +403,10 @@
           <div class="card-grid cooperate-grid" id="cooperate-grid"></div>
 
           <!-- 可选快速整理需求并带入 WhatsApp -->
-          <div class="wa-quick-box">
+          <div class="wa-quick-box" id="wa-quick-box">
             <div class="wa-quick-head">
               <h3>想先整理好问题再发到 WhatsApp？</h3>
-              <p>填写下面三项（选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。</p>
+              <p>填写下面信息（选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。</p>
             </div>
 
             <form class="wa-quick-form" id="wa-quick-form" novalidate>
@@ -423,6 +422,10 @@
                 <label class="field field-wide">
                   <span>想解决的问题</span>
                   <input type="text" name="question" placeholder="例如：想做 WhatsApp 自动回复与报名记录 / 想把课程做成 AI Skill" />
+                </label>
+                <label class="field field-wide">
+                  <span>想了解的项目</span>
+                  <input type="text" name="topic" id="wa-topic-input" placeholder="点击上方按钮会自动填入（例如：了解实战教学 / 洽谈企业项目），也可手动修改" />
                 </label>
               </div>
               <div class="wa-form-foot">
@@ -623,8 +626,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=2"></script>
-  <script src="./articles.js?v=2"></script>
-  <script src="./app.js?v=2"></script>
+  <script src="./data.js?v=3"></script>
+  <script src="./articles.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

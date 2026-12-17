@@ -172,6 +172,13 @@
       scrollToSection(navEl.dataset.nav);
       return;
     }
+    const inquireEl = e.target.closest('[data-inquire]');
+    if (inquireEl) {
+      e.preventDefault();
+      closeMobileMenu();
+      openInquiryWithTopic(inquireEl.dataset.inquire);
+      return;
+    }
     const routeEl = e.target.closest('[data-route]');
     if (routeEl && routeEl.dataset.route === 'library') {
       e.preventDefault();
@@ -373,10 +380,9 @@
         </div>
         <div class="card-actions">
           <a
-            href="${waUrl}"
+            href="#wa-quick-box"
             class="btn-primary"
-            target="_blank"
-            rel="noopener noreferrer"
+            data-inquire="${c.btnLabel}"
           >${c.btnLabel} →</a>
         </div>
       </article>`
@@ -384,7 +390,40 @@
       .join('');
   }
 
-  // WhatsApp Quick Form (预填「Hi，我想要了解更多。」并附带资料)
+  function openInquiryWithTopic(topic) {
+    const cleanTopic = (topic || '').replace(/\s*→\s*$/, '').trim();
+    const wasHidden = viewHome.hidden;
+    viewHome.hidden = false;
+    viewLibrary.hidden = true;
+    if (viewStats) viewStats.hidden = true;
+
+    const topicInput = document.getElementById('wa-topic-input');
+    if (topicInput && cleanTopic) {
+      topicInput.value = cleanTopic;
+      topicInput.classList.add('is-prefilled');
+    }
+
+    const box = document.getElementById('wa-quick-box');
+    if (box) {
+      const y = box.getBoundingClientRect().top + window.scrollY - 92;
+      window.scrollTo({ top: Math.max(0, y), behavior: wasHidden ? 'instant' : 'smooth' });
+      box.classList.remove('is-spotlight');
+      void box.offsetWidth;
+      box.classList.add('is-spotlight');
+      setTimeout(() => box.classList.remove('is-spotlight'), 1800);
+      const nameInput = box.querySelector('input[name="name"]');
+      if (nameInput) {
+        setTimeout(() => nameInput.focus({ preventScroll: true }), 420);
+      }
+    }
+
+    if (cleanTopic) {
+      trackEvent('select_topic', `topic:${cleanTopic}`, cleanTopic);
+      showToast(`已为你选中「${cleanTopic}」，请补充下方信息后继续到 WhatsApp`);
+    }
+  }
+
+  // WhatsApp Quick Form (预填默认触发语并附带「想了解的项目」及资料)
   const waForm = document.getElementById('wa-quick-form');
   if (waForm) {
     waForm.addEventListener('submit', (e) => {
@@ -393,16 +432,19 @@
       const name = (fd.get('name') || '').toString().trim();
       const company = (fd.get('company') || '').toString().trim();
       const question = (fd.get('question') || '').toString().trim();
+      const topic = (fd.get('topic') || '').toString().trim();
 
-      if (!name && !company && !question) {
+      if (!name && !company && !question && !topic) {
         trackEvent('click_whatsapp', 'wa:需求表单(空)', '快速表单 · 直接跳 WhatsApp');
         window.open(waUrl, '_blank', 'noopener,noreferrer');
         return;
       }
 
-      trackEvent('click_whatsapp', 'wa:需求表单(已填)', '快速表单 · 带资料跳 WhatsApp');
+      const tagLabel = topic ? `快速表单 · ${topic}` : '快速表单 · 带资料跳 WhatsApp';
+      trackEvent('click_whatsapp', `wa:需求表单:${topic || '通用'}`, tagLabel);
 
       const lines = [data.config.whatsappDefaultText];
+      if (topic) lines.push(`想了解的项目：${topic}`);
       if (name) lines.push(`称呼：${name}`);
       if (company) lines.push(`公司/行业：${company}`);
       if (question) lines.push(`想解决的问题：${question}`);
@@ -619,7 +661,8 @@
     download_word: 'Word 下载',
     play_video: '视频播放',
     copy_prompt: '复制提示词',
-    click_whatsapp: 'WhatsApp 点击'
+    click_whatsapp: 'WhatsApp 点击',
+    select_topic: '选定合作项目'
   };
 
   if (analyticsCfg.gaMeasurementId) {

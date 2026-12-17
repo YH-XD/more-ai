@@ -3585,3 +3585,18 @@ button, input, select, textarea {
     border-radius: 22px;
   }
 }
+
+
+/* 表单自动带入「想了解的项目」高亮聚焦效果 */
+.wa-quick-box.is-spotlight {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px rgba(245, 102, 35, 0.18), 0 18px 40px rgba(245, 102, 35, 0.14);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.field input.is-prefilled {
+  background: var(--orange-soft);
+  border-color: var(--orange);
+  color: var(--orange-hover);
+  font-weight: 700;
+}
