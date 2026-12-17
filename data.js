@@ -12,7 +12,8 @@ window.KAIGE_DATA = {
       // Google Analytics 4 衡量 ID（例如 'G-XXXXXXXXXX'），留空则不启用
       gaMeasurementId: '',
       // Google Apps Script Web App 链接（用于把每次浏览/点击/下载写入你自己的 Google Sheets）
-      webhookUrl: ''
+      webhookUrl:
+        'https://script.google.com/macros/s/AKfycbxXuIj69QMdUS_n3Ttj9Lbg1Yge-Z_04nt-CZBfpPIe0Jksi9j8caL3hETtpdifleQ/exec'
     }
   },
 
