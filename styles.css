@@ -3572,3 +3572,16 @@ button, input, select, textarea {
     height: 42px;
   }
 }
+
+
+/* Skill 多行模板换行 + 资料库筛选栏小屏自动换行 */
+.prompt-text {
+  white-space: pre-line;
+}
+
+@media (max-width: 720px) {
+  .filter-tabs {
+    flex-wrap: wrap;
+    border-radius: 22px;
+  }
+}

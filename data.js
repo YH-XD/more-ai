@@ -261,6 +261,44 @@ window.KAIGE_DATA = {
       tag: '商业心法',
       file: 'moreai-six-principles.docx',
       summary: '先卖后用、小步试跑、人机配合与沉淀长期资产——MORE AI 团队总结的六条落地原则。'
+    },
+    // ===== 新栏位：餐饮 AI（cat: 'fnb'）=====
+    {
+      id: 'moreai-fnb-journey',
+      title: '餐饮店 AI 实战手册：从 Facebook 留言到回头客',
+      kind: 'read',
+      cat: 'fnb',
+      action: '立即阅读',
+      tag: '餐饮 AI · 客服',
+      summary: '沿着客人走的路，把留言回复、WhatsApp 接待、预约提醒和会员优惠一步步交给 AI。'
+    },
+    {
+      id: 'moreai-fnb-sop',
+      title: '餐饮店 SOP 怎么交给 AI：老板的内部助理',
+      kind: 'read',
+      cat: 'fnb',
+      action: '立即阅读',
+      tag: '餐饮 AI · 助理',
+      summary: '把开店、点货、排班和收店流程写成 SOP，再分清哪些交给 AI，哪些一定要人做。'
+    },
+    // ===== 新栏位：Skill 库（cat: 'skill'）=====
+    {
+      id: 'moreai-skill-pack',
+      title: '6 个可以直接复制的 AI Skill',
+      kind: 'read',
+      cat: 'skill',
+      action: '立即阅读',
+      tag: 'Skill 库 · 一键复制',
+      summary: '全年跟进文案、广告海报、账目整理、产品视频、商机 PPT 和餐饮难题，复制就能用。'
+    },
+    {
+      id: 'moreai-first-skill',
+      title: '没有行业专业，怎么做出第一个 AI Skill',
+      kind: 'read',
+      cat: 'skill',
+      action: '立即阅读',
+      tag: 'Skill 库 · 新手',
+      summary: '从兴趣或每天重复的小事出发，用五步做出第一个 Skill，再拿它拍视频、开直播。'
     }
   ]
 };

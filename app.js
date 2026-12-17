@@ -547,7 +547,7 @@
     if (!grid) return;
     const q = currentQuery.trim().toLowerCase();
     const list = data.library.filter((item) => {
-      const okFilter = currentFilter === 'all' || item.kind === currentFilter;
+      const okFilter = currentFilter === 'all' || item.kind === currentFilter || item.cat === currentFilter;
       const okQuery =
         !q ||
         item.title.toLowerCase().includes(q) ||
