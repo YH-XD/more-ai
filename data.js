@@ -6,7 +6,14 @@ window.KAIGE_DATA = {
       'https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82',
     // 如有当期活动，把正式报名链接填在下面（例如 'https://...'），页面会自动显示「活动报名」按钮
     currentEventUrl: '',
-    currentEventLabel: '活动报名'
+    currentEventLabel: '活动报名',
+    // 访问与点击统计配置（填入后自动汇总所有外部访客的真实数据）
+    analytics: {
+      // Google Analytics 4 衡量 ID（例如 'G-XXXXXXXXXX'），留空则不启用
+      gaMeasurementId: '',
+      // Google Apps Script Web App 链接（用于把每次浏览/点击/下载写入你自己的 Google Sheets）
+      webhookUrl: ''
+    }
   },
 
   solutions: [

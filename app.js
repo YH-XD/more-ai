@@ -4,6 +4,7 @@
 
   const viewHome = document.getElementById('view-home');
   const viewLibrary = document.getElementById('view-library');
+  const viewStats = document.getElementById('view-stats');
   const navLinks = document.querySelectorAll('.top-nav .nav-link');
   const modalBackdrop = document.getElementById('modal-backdrop');
   const modalKicker = document.getElementById('modal-kicker');
@@ -80,6 +81,7 @@
   // Navigation & View Switching
   function showLibrary(pushHash = true) {
     viewHome.hidden = true;
+    if (viewStats) viewStats.hidden = true;
     viewLibrary.hidden = false;
     navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.route === 'library'));
     if (pushHash && window.location.hash !== '#library') {
@@ -88,10 +90,24 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
+  function showStats(pushHash = true) {
+    if (!viewStats) return;
+    viewHome.hidden = true;
+    viewLibrary.hidden = true;
+    viewStats.hidden = false;
+    navLinks.forEach((l) => l.classList.remove('is-active'));
+    renderStats();
+    if (pushHash && window.location.hash !== '#stats') {
+      history.pushState(null, '', '#stats');
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
   function scrollToSection(sectionId, pushHash = true) {
     const wasHidden = viewHome.hidden;
     viewHome.hidden = false;
     viewLibrary.hidden = true;
+    if (viewStats) viewStats.hidden = true;
     navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.nav === sectionId));
 
     const hash = sectionId === 'top' ? '#top' : `#${sectionId}`;
@@ -116,11 +132,14 @@
     const raw = (window.location.hash || '#top').replace(/^#/, '');
     if (raw === 'library') {
       showLibrary(false);
+    } else if (raw === 'stats') {
+      showStats(false);
     } else if (['about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate', 'contact'].includes(raw)) {
       scrollToSection(raw, false);
     } else {
       viewHome.hidden = false;
       viewLibrary.hidden = true;
+      if (viewStats) viewStats.hidden = true;
       navLinks.forEach((l) => l.classList.remove('is-active'));
     }
   }
@@ -157,6 +176,12 @@
       showLibrary();
       return;
     }
+    if (routeEl && routeEl.dataset.route === 'stats') {
+      e.preventDefault();
+      closeMobileMenu();
+      showStats();
+      return;
+    }
     const docEl = e.target.closest('[data-doc-id]');
     if (docEl) {
       e.preventDefault();
@@ -167,6 +192,12 @@
     if (vidEl) {
       e.preventDefault();
       openVideoModal(Number(vidEl.dataset.videoIdx));
+      return;
+    }
+    const waLink = e.target.closest('a[href*="wa.me"]');
+    if (waLink) {
+      const loc = waLink.dataset.waLoc || (waLink.textContent || 'WhatsApp 按钮').trim();
+      trackEvent('click_whatsapp', `wa:${loc}`, loc);
     }
   });
 
@@ -264,6 +295,7 @@
     const vidProj = data.projects.find((p) => p.visualType === 'videos');
     const v = vidProj && vidProj.videos && vidProj.videos[idx];
     if (!v) return;
+    trackEvent('play_video', `video:${v.ep}`, `${v.ep} ${v.title}`);
 
     const renderWithPlayer = (useLocal) => {
       const playerHtml = useLocal
@@ -357,9 +389,12 @@
       const question = (fd.get('question') || '').toString().trim();
 
       if (!name && !company && !question) {
+        trackEvent('click_whatsapp', 'wa:需求表单(空)', '快速表单 · 直接跳 WhatsApp');
         window.open(waUrl, '_blank', 'noopener,noreferrer');
         return;
       }
+
+      trackEvent('click_whatsapp', 'wa:需求表单(已填)', '快速表单 · 带资料跳 WhatsApp');
 
       const lines = [data.config.whatsappDefaultText];
       if (name) lines.push(`称呼：${name}`);
@@ -422,6 +457,9 @@
     if (!btn) return;
     const text = btn.getAttribute('data-copy') || '';
     const done = () => {
+      const card = btn.closest('.prompt-card');
+      const pTitle = card ? (card.querySelector('.prompt-title')?.textContent || '提示词').trim() : '提示词';
+      trackEvent('copy_prompt', `prompt:${pTitle.slice(0, 24)}`, pTitle);
       const orig = btn.textContent;
       btn.textContent = '已复制 ✓';
       btn.classList.add('is-copied');
@@ -450,12 +488,14 @@
     const item = data.library.find((d) => d.id === id);
     if (!item) return;
     if (item.kind === 'read') {
+      trackEvent('read_article', `read:${item.id}`, item.title);
       openModal({
         kicker: `在线阅读 · ${item.tag}`,
         title: item.title,
         html: renderArticleHtml(item)
       });
     } else {
+      trackEvent('download_word', `word:${item.id}`, item.title);
       const file = item.file || `${item.id}.docx`;
       const a = document.createElement('a');
       a.href = `./downloads/${encodeURIComponent(file)}`;
@@ -548,6 +588,182 @@
     renderLibrary();
   });
 
+  // Floating Back-to-Top Button
+  const floatTopBtn = document.getElementById('float-top-btn');
+  if (floatTopBtn) {
+    const syncTopBtn = () => {
+      floatTopBtn.classList.toggle('is-visible', window.scrollY > 320);
+    };
+    window.addEventListener('scroll', syncTopBtn, { passive: true });
+    syncTopBtn();
+    floatTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Analytics & Click Tracking (localStorage + optional GA4 + optional Google Sheets webhook)
+  const STATS_KEY = 'moreai_site_stats_v1';
+  const analyticsCfg = (data.config && data.config.analytics) || {};
+  const TYPE_LABELS = {
+    page_view: '页面浏览',
+    read_article: '在线阅读',
+    download_word: 'Word 下载',
+    play_video: '视频播放',
+    copy_prompt: '复制提示词',
+    click_whatsapp: 'WhatsApp 点击'
+  };
+
+  if (analyticsCfg.gaMeasurementId) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(analyticsCfg.gaMeasurementId)}`;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', analyticsCfg.gaMeasurementId);
+  }
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(STATS_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { views: 0, items: {}, logs: [] };
+  }
+
+  function saveStats(st) {
+    try {
+      localStorage.setItem(STATS_KEY, JSON.stringify(st));
+    } catch {}
+  }
+
+  function formatNow() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function trackEvent(type, id, label) {
+    const now = formatNow();
+    const st = loadStats();
+    if (type === 'page_view') {
+      st.views = (st.views || 0) + 1;
+    } else {
+      st.items = st.items || {};
+      const prev = st.items[id] || { type, label, count: 0, lastAt: '' };
+      prev.count += 1;
+      prev.label = label;
+      prev.type = type;
+      prev.lastAt = now;
+      st.items[id] = prev;
+    }
+    st.logs = st.logs || [];
+    st.logs.unshift({ time: now, type, id, label });
+    if (st.logs.length > 100) st.logs.length = 100;
+    saveStats(st);
+
+    if (typeof window.gtag === 'function' && analyticsCfg.gaMeasurementId) {
+      window.gtag('event', type, { item_id: id, item_label: label });
+    }
+    if (analyticsCfg.webhookUrl) {
+      try {
+        fetch(analyticsCfg.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ time: now, type, id, label, page: window.location.href })
+        });
+      } catch {}
+    }
+  }
+
+  function renderStats() {
+    const st = loadStats();
+    const banner = document.getElementById('stats-mode-banner');
+    const kpiGrid = document.getElementById('stats-kpi-grid');
+    const tbody = document.getElementById('stats-items-body');
+    const logList = document.getElementById('stats-log-list');
+    if (!kpiGrid || !tbody || !logList) return;
+
+    const hasCloud = Boolean(analyticsCfg.gaMeasurementId || analyticsCfg.webhookUrl);
+    if (banner) {
+      banner.className = `stats-mode-banner${hasCloud ? ' is-cloud' : ''}`;
+      banner.innerHTML = hasCloud
+        ? `<strong>已连接云端统计：</strong>${analyticsCfg.gaMeasurementId ? `GA4（${analyticsCfg.gaMeasurementId}）` : ''}${analyticsCfg.gaMeasurementId && analyticsCfg.webhookUrl ? ' + ' : ''}${analyticsCfg.webhookUrl ? 'Google Sheets Webhook' : ''}。下方同时展示当前浏览器记录。`
+        : '<strong>当前为本机浏览器统计模式：</strong>因为 GitHub Pages 是纯静态网站，此处目前仅记录<strong>你当前这台设备</strong>的浏览与点击。如需汇总所有外部访客的真实数据，只需在 <code>data.js</code> 中填入你的 <strong>Google Analytics ID</strong> 或 <strong>Google Sheets 脚本链接</strong> 即可自动同步。';
+    }
+
+    const items = Object.values(st.items || {});
+    const sumBy = (t) => items.filter((i) => i.type === t).reduce((s, i) => s + i.count, 0);
+
+    const kpis = [
+      { label: '页面总浏览', val: st.views || 0 },
+      { label: '在线阅读次数', val: sumBy('read_article') },
+      { label: 'Word 下载次数', val: sumBy('download_word') },
+      { label: '视频播放次数', val: sumBy('play_video') },
+      { label: 'WhatsApp 点击', val: sumBy('click_whatsapp') }
+    ];
+    kpiGrid.innerHTML = kpis.map((k) => `<div class="stats-kpi"><span>${k.label}</span><strong>${k.val}</strong></div>`).join('');
+
+    const sorted = [...items].sort((a, b) => b.count - a.count);
+    tbody.innerHTML = sorted.length
+      ? sorted
+          .map(
+            (i) => `
+          <tr>
+            <td><span class="badge">${TYPE_LABELS[i.type] || i.type}</span></td>
+            <td>${i.label}</td>
+            <td class="col-num">${i.count} 次</td>
+            <td>${i.lastAt || '-'}</td>
+          </tr>`
+          )
+          .join('')
+      : '<tr><td colspan="4" style="text-align:center;color:var(--text-subtle);padding:24px;">还没有点击记录，去首页点几张资料卡或下载一个 Word 试试！</td></tr>';
+
+    const logs = (st.logs || []).slice(0, 30);
+    logList.innerHTML = logs.length
+      ? logs
+          .map(
+            (l) => `
+          <li class="stats-log-item">
+            <span class="stats-log-time">${l.time}</span>
+            <strong>${TYPE_LABELS[l.type] || l.type}</strong> · ${l.label}
+          </li>`
+          )
+          .join('')
+      : '<li class="stats-log-item" style="color:var(--text-subtle);">暂无记录</li>';
+  }
+
+  const exportBtn = document.getElementById('stats-export-btn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', () => {
+      const st = loadStats();
+      const rows = [['类型', '项目名称', '累计次数', '最近一次']];
+      rows.push(['页面浏览', '网站总访问', String(st.views || 0), '']);
+      Object.values(st.items || {}).forEach((i) => {
+        rows.push([TYPE_LABELS[i.type] || i.type, i.label, String(i.count), i.lastAt || '']);
+      });
+      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `moreai-stats-${formatNow().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已导出 CSV 统计表！');
+    });
+  }
+
+  const resetBtn = document.getElementById('stats-reset-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      saveStats({ views: 0, items: {}, logs: [] });
+      renderStats();
+      showToast('已清空本机统计记录。');
+    });
+  }
+
   // Init
   renderSolutions();
   renderProjects();
@@ -555,4 +771,7 @@
   renderCooperate();
   renderLibrary();
   syncFromHash();
+  if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {
+    trackEvent('page_view', 'page:home', document.title);
+  }
 })();
