@@ -5,7 +5,7 @@
   const viewHome = document.getElementById('view-home');
   const viewLibrary = document.getElementById('view-library');
   const viewStats = document.getElementById('view-stats');
-  const navLinks = document.querySelectorAll('.top-nav .nav-link');
+  const navLinks = document.querySelectorAll('.top-nav .nav-link, .mobile-nav-drawer .mobile-nav-link');
   const modalBackdrop = document.getElementById('modal-backdrop');
   const modalKicker = document.getElementById('modal-kicker');
   const modalTitle = document.getElementById('modal-title');
@@ -81,12 +81,21 @@
     if (e.key === 'Escape' && !modalBackdrop.hidden) closeModal();
   });
 
+  function setActiveNav(sectionId) {
+    navLinks.forEach((l) => {
+      const match =
+        (sectionId === 'library' && (l.dataset.nav === 'knowledge' || l.dataset.route === 'library')) ||
+        l.dataset.nav === sectionId;
+      l.classList.toggle('is-active', Boolean(match));
+    });
+  }
+
   // Navigation & View Switching
   function showLibrary(pushHash = true) {
     viewHome.hidden = true;
     if (viewStats) viewStats.hidden = true;
     viewLibrary.hidden = false;
-    navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.route === 'library'));
+    setActiveNav('library');
     if (pushHash && window.location.hash !== '#library') {
       history.pushState(null, '', '#library');
     }
@@ -98,7 +107,7 @@
     viewHome.hidden = true;
     viewLibrary.hidden = true;
     viewStats.hidden = false;
-    navLinks.forEach((l) => l.classList.remove('is-active'));
+    setActiveNav('');
     renderStats();
     if (pushHash && window.location.hash !== '#stats') {
       history.pushState(null, '', '#stats');
@@ -111,7 +120,7 @@
     viewHome.hidden = false;
     viewLibrary.hidden = true;
     if (viewStats) viewStats.hidden = true;
-    navLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.nav === sectionId));
+    setActiveNav(sectionId === 'top' ? '' : sectionId);
 
     const hash = sectionId === 'top' ? '#top' : `#${sectionId}`;
     if (pushHash && window.location.hash !== hash) {
@@ -161,6 +170,7 @@
       const nextOpen = mobileNavDrawer.hidden;
       mobileNavDrawer.hidden = !nextOpen;
       mobileMenuBtn.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) updateScrollSpy();
     });
   }
 
@@ -638,6 +648,36 @@
     currentQuery = e.target.value;
     renderLibrary();
   });
+
+  // Scroll-Spy: highlight the exact section currently in view (desktop + mobile drawer)
+  const spyIds = ['about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate'];
+  let spyTicking = false;
+  function updateScrollSpy() {
+    spyTicking = false;
+    if (viewHome.hidden) return;
+    const scrollPos = window.scrollY + 180;
+    let current = '';
+    for (const id of spyIds) {
+      const sec = document.getElementById(id);
+      if (sec && sec.offsetTop <= scrollPos) {
+        current = id;
+      }
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+      current = 'cooperate';
+    }
+    setActiveNav(current);
+  }
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!spyTicking) {
+        spyTicking = true;
+        requestAnimationFrame(updateScrollSpy);
+      }
+    },
+    { passive: true }
+  );
 
   // Floating Back-to-Top Button
   const floatTopBtn = document.getElementById('float-top-btn');

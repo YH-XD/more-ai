@@ -3600,3 +3600,122 @@ button, input, select, textarea {
   color: var(--orange-hover);
   font-weight: 700;
 }
+
+
+/* ==========================================================================
+   手机端下拉菜单 & 桌面导航：立体悬停 + 实时滚动当前板块高亮
+   ========================================================================== */
+.top-nav .nav-link.is-active {
+  background: var(--orange);
+  color: #FFFFFF;
+  border-color: var(--orange);
+  box-shadow: 0 4px 12px rgba(245, 102, 35, 0.28);
+}
+
+.top-nav .nav-link.is-active .nav-dot {
+  background: #FFC107;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.mobile-nav-drawer {
+  padding: 14px 18px 20px;
+  background: #FFFBF6;
+  gap: 10px;
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-bottom: 3.5px solid #E3D2C0;
+  box-shadow: 0 4px 10px rgba(21, 21, 21, 0.04);
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mnav-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mnav-free-badge {
+  font-style: normal;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: #151515;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.mnav-arrow {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-subtle);
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+/* 实战资料库：平时用金色徽章 + 轻暖橙边框突出，不抢占「当前选中」的实心橙 */
+.mobile-nav-link.is-featured {
+  border-color: rgba(245, 102, 35, 0.42);
+  border-bottom-color: rgba(245, 102, 35, 0.55);
+  background: #FFF9F3;
+}
+
+.mobile-nav-link.is-featured .mnav-arrow {
+  background: var(--orange-soft);
+  color: var(--orange);
+}
+
+/* 鼠标划过 / 手指按下：立体浮起 + 橙色高亮 */
+.mobile-nav-link:hover,
+.mobile-nav-link:focus-visible {
+  transform: translateY(-2px);
+  background: #FFF4EB;
+  border-color: var(--orange);
+  border-bottom-color: var(--orange);
+  color: var(--orange);
+  box-shadow: 0 8px 18px rgba(245, 102, 35, 0.16);
+  outline: none;
+}
+
+.mobile-nav-link:hover .mnav-arrow {
+  background: var(--orange);
+  color: #FFFFFF;
+  transform: translateX(3px);
+}
+
+.mobile-nav-link:active {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+/* 当前所在板块：实心亮橙立体高亮 */
+.mobile-nav-link.is-active,
+.mobile-nav-link.is-featured.is-active {
+  background: var(--orange);
+  color: #FFFFFF;
+  border-color: var(--orange);
+  border-bottom: 3.5px solid #C94A10;
+  box-shadow: 0 8px 20px rgba(245, 102, 35, 0.3);
+}
+
+.mobile-nav-link.is-active .mnav-arrow,
+.mobile-nav-link.is-featured.is-active .mnav-arrow {
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}

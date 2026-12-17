@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=3" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 </head>
 <body>
   <!-- ==================== TOP HEADER ==================== -->
@@ -78,12 +78,18 @@
 
     <!-- Mobile Dropdown Menu -->
     <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="手机端导航" hidden>
-      <a href="#about" class="mobile-nav-link" data-nav="about">关于 MORE AI</a>
-      <a href="#solutions" class="mobile-nav-link" data-nav="solutions">AI 业务方案</a>
-      <a href="#teaching" class="mobile-nav-link" data-nav="teaching">实战教学</a>
-      <a href="#projects" class="mobile-nav-link" data-nav="projects">实战项目</a>
-      <a href="#knowledge" class="mobile-nav-link is-highlight" data-nav="knowledge">实战资料库（免费查阅）</a>
-      <a href="#cooperate" class="mobile-nav-link" data-nav="cooperate">怎么合作</a>
+      <a href="#about" class="mobile-nav-link" data-nav="about"><span>关于 MORE AI</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="#solutions" class="mobile-nav-link" data-nav="solutions"><span>AI 业务方案</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="#teaching" class="mobile-nav-link" data-nav="teaching"><span>实战教学</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="#projects" class="mobile-nav-link" data-nav="projects"><span>实战项目</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="#knowledge" class="mobile-nav-link is-featured" data-nav="knowledge">
+        <span class="mnav-label-row">
+          <span>实战资料库</span>
+          <em class="mnav-free-badge">免费查阅</em>
+        </span>
+        <span class="mnav-arrow" aria-hidden="true">→</span>
+      </a>
+      <a href="#cooperate" class="mobile-nav-link" data-nav="cooperate"><span>怎么合作</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
     </nav>
   </header>
 
@@ -626,8 +632,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=3"></script>
-  <script src="./articles.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./data.js?v=4"></script>
+  <script src="./articles.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
