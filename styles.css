@@ -3243,3 +3243,24 @@ button, input, select, textarea {
     font-size: 14px;
   }
 }
+
+
+/* Hero 圆形徽章：黑金 MORE AI 完整 Logo 适配（不裁切文字） */
+.portrait-wrap-logo {
+  width: 82%;
+  height: 82%;
+  background: #000000;
+  border: 6px solid #FFFFFF;
+  box-shadow:
+    0 0 0 2px rgba(255, 193, 7, 0.55),
+    0 22px 48px rgba(21, 21, 21, 0.18),
+    0 8px 20px rgba(245, 102, 35, 0.14);
+  padding: 18px;
+}
+
+.hero-portrait-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
