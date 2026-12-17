@@ -260,6 +260,37 @@
   }
 
   // 5｜MORE AI 实战项目
+  function wfNodeIcon(badge) {
+    if (badge === '入口') {
+      return {
+        tone: 'is-orange',
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`
+      };
+    }
+    if (badge === 'AI CS') {
+      return {
+        tone: 'is-wa',
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8.5 11.5h7"/><path d="M8.5 14.5h4.5"/></svg>`
+      };
+    }
+    if (badge === 'Google Sheets') {
+      return {
+        tone: 'is-sheets',
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>`
+      };
+    }
+    if (badge === 'Google Calendar') {
+      return {
+        tone: 'is-cal',
+        svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>`
+      };
+    }
+    return {
+      tone: 'is-orange',
+      svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>`
+    };
+  }
+
   function renderProjectVisual(p) {
     if (p.visualType === 'videos') {
       return `
@@ -293,21 +324,42 @@
         </div>`;
     }
 
+    const canvasTitle =
+      p.visualType === 'flow-wa' ? '自动化流程 · WhatsApp 报名' : '自动化流程 · 咨询预约管理';
+
     return `
-      <div class="workflow-diagram">
-        ${(p.steps || [])
-          .map(
-            (st, i) => `
-          <div class="wf-step">
-            <span class="wf-badge">${st.badge}</span>
-            <div class="wf-body">
-              <strong>${st.title}</strong>
-              <span>${st.desc}</span>
-            </div>
+      <div class="wf-canvas">
+        <div class="wf-canvas-bar">
+          <div class="wf-dots" aria-hidden="true">
+            <i class="dot-r"></i><i class="dot-y"></i><i class="dot-g"></i>
           </div>
-          ${i < p.steps.length - 1 ? '<div class="wf-arrow" aria-hidden="true">↓</div>' : ''}`
-          )
-          .join('')}
+          <span class="wf-canvas-title">${canvasTitle}</span>
+          <span class="wf-status-pill"><i aria-hidden="true"></i>自动运行</span>
+        </div>
+
+        <div class="wf-timeline">
+          ${(p.steps || [])
+            .map((st, i) => {
+              const icon = wfNodeIcon(st.badge);
+              const isLast = i === p.steps.length - 1;
+              return `
+              <div class="wf-node ${isLast ? 'is-last' : ''}">
+                <div class="wf-rail" aria-hidden="true">
+                  <span class="wf-icon-tile ${icon.tone}">${icon.svg}</span>
+                  ${!isLast ? '<span class="wf-line"></span>' : ''}
+                </div>
+                <div class="wf-card">
+                  <div class="wf-card-top">
+                    <span class="wf-step-num">STEP 0${i + 1}</span>
+                    <span class="wf-tool-pill ${icon.tone}">${st.badge}</span>
+                  </div>
+                  <strong class="wf-card-title">${st.title}</strong>
+                  <p class="wf-card-desc">${st.desc}</p>
+                </div>
+              </div>`;
+            })
+            .join('')}
+        </div>
       </div>`;
   }
 
