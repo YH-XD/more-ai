@@ -7,6 +7,8 @@ window.KAIGE_DATA = {
     // 如有当期活动，把正式报名链接填在下面（例如 'https://...'），页面会自动显示「活动报名」按钮
     currentEventUrl: '',
     currentEventLabel: '活动报名',
+    // 如想换成自己的背景音乐，把 MP3 放进 assets/bgm.mp3 并把下面改成 './assets/bgm.mp3'；留空则播放内置原创轻音乐
+    bgmUrl: '',
     // 访问与点击统计配置（填入后自动汇总所有外部访客的真实数据）
     analytics: {
       // Google Analytics 4 衡量 ID（例如 'G-XXXXXXXXXX'），留空则不启用

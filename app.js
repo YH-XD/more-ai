@@ -68,6 +68,9 @@
     modalBackdrop.hidden = true;
     modalBody.innerHTML = '';
     document.body.style.overflow = '';
+    if (window._moreAiAudio && window._moreAiAudio.resumeAfterVideo) {
+      window._moreAiAudio.resumeAfterVideo();
+    }
   }
 
   document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -296,6 +299,9 @@
     const v = vidProj && vidProj.videos && vidProj.videos[idx];
     if (!v) return;
     trackEvent('play_video', `video:${v.ep}`, `${v.ep} ${v.title}`);
+    if (window._moreAiAudio && window._moreAiAudio.pauseForVideo) {
+      window._moreAiAudio.pauseForVideo();
+    }
 
     const renderWithPlayer = (useLocal) => {
       const playerHtml = useLocal
@@ -463,6 +469,9 @@
       const orig = btn.textContent;
       btn.textContent = '已复制 ✓';
       btn.classList.add('is-copied');
+      if (window._moreAiAudio && window._moreAiAudio.playChime) {
+        window._moreAiAudio.playChime();
+      }
       showToast('提示词已复制到剪贴板！');
       setTimeout(() => {
         btn.textContent = orig;
@@ -763,6 +772,197 @@
       showToast('已清空本机统计记录。');
     });
   }
+
+  // Gentle Ambient Music & Tactile Button Sound Effects (Web Audio API)
+  (() => {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const musicBtn = document.getElementById('float-music-btn');
+    if (!AudioCtx || !musicBtn) return;
+
+    let ctx = null;
+    let masterGain = null;
+    let bgmTimer = null;
+    let isBgmOn = false;
+    let wasPausedByVideo = false;
+    let lastHoverAt = 0;
+    let stepIdx = 0;
+    let customAudioEl = null;
+
+    // Warm uplifting lo-fi progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
+    const chords = [
+      [261.63, 329.63, 392.0, 493.88],
+      [220.0, 261.63, 329.63, 392.0],
+      [174.61, 220.0, 261.63, 329.63],
+      [196.0, 246.94, 293.66, 329.63]
+    ];
+    const melody = [523.25, 659.25, 587.33, 783.99, 659.25, 523.25, 440.0, 587.33];
+
+    function ensureCtx() {
+      if (!ctx) {
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 1;
+        masterGain.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playTone(freqStart, freqEnd, duration, peakGain, type = 'sine', delay = 0) {
+      try {
+        const c = ensureCtx();
+        const t0 = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, t0);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + duration);
+        }
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peakGain, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      } catch {}
+    }
+
+    function playHover() {
+      const now = performance.now();
+      if (now - lastHoverAt < 95) return;
+      lastHoverAt = now;
+      if (!ctx || ctx.state !== 'running') return;
+      playTone(540, 660, 0.045, 0.028, 'sine');
+    }
+
+    function playClick() {
+      playTone(620, 840, 0.075, 0.05, 'sine');
+    }
+
+    function playChime() {
+      playTone(784, 784, 0.14, 0.045, 'sine', 0);
+      playTone(1046.5, 1046.5, 0.22, 0.045, 'sine', 0.08);
+    }
+
+    function playPadBar() {
+      if (!isBgmOn || !ctx || ctx.state !== 'running') return;
+      const chord = chords[stepIdx % chords.length];
+      const c = ctx;
+      const now = c.currentTime;
+      const filter = c.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 680;
+      filter.connect(masterGain);
+
+      chord.forEach((freq) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.016, now + 0.9);
+        g.gain.linearRampToValueAtTime(0.012, now + 3.0);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        osc.stop(now + 4.2);
+      });
+
+      // Soft dreamy pentatonic bell notes
+      const n1 = melody[(stepIdx * 2) % melody.length];
+      const n2 = melody[(stepIdx * 2 + 1) % melody.length];
+      playTone(n1, n1, 1.3, 0.018, 'sine', 0.35);
+      playTone(n2, n2, 1.4, 0.015, 'sine', 2.15);
+      stepIdx += 1;
+    }
+
+    function syncBtn() {
+      musicBtn.classList.toggle('is-playing', isBgmOn);
+      musicBtn.setAttribute('aria-pressed', String(isBgmOn));
+      musicBtn.title = isBgmOn ? '关闭背景轻音乐' : '点击开启轻音乐';
+    }
+
+    function startBgm() {
+      const bgmUrl = data.config && data.config.bgmUrl;
+      isBgmOn = true;
+      syncBtn();
+      if (bgmUrl) {
+        if (!customAudioEl) {
+          customAudioEl = new Audio(bgmUrl);
+          customAudioEl.loop = true;
+          customAudioEl.volume = 0.25;
+        }
+        customAudioEl.play().catch(() => {});
+        return;
+      }
+      ensureCtx();
+      playPadBar();
+      clearInterval(bgmTimer);
+      bgmTimer = setInterval(playPadBar, 3800);
+    }
+
+    function stopBgm() {
+      isBgmOn = false;
+      syncBtn();
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+      if (customAudioEl) customAudioEl.pause();
+    }
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureCtx();
+      if (isBgmOn) {
+        stopBgm();
+        playTone(520, 390, 0.08, 0.04, 'sine');
+        showToast('已关闭背景轻音乐');
+      } else {
+        startBgm();
+        playChime();
+        showToast('已开启背景轻音乐');
+      }
+    });
+
+    // Unlock audio context on first user click so hover sound works smoothly
+    document.addEventListener('pointerdown', () => ensureCtx(), { once: true, passive: true });
+
+    const btnSelector = 'button, .btn-primary, .btn-ghost, .nav-link, .nav-cta, .dock-card, .filter-btn, .video-demo-card, .wa-float-btn, .mobile-nav-link';
+    document.addEventListener(
+      'pointerenter',
+      (e) => {
+        if (e.pointerType === 'mouse' && e.target.closest && e.target.closest(btnSelector)) {
+          playHover();
+        }
+      },
+      true
+    );
+    document.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest(btnSelector) && !e.target.closest('#float-music-btn')) {
+        playClick();
+      }
+    });
+
+    window._moreAiAudio = {
+      playChime,
+      pauseForVideo() {
+        if (isBgmOn) {
+          wasPausedByVideo = true;
+          stopBgm();
+        }
+      },
+      resumeAfterVideo() {
+        if (wasPausedByVideo) {
+          wasPausedByVideo = false;
+          startBgm();
+        }
+      }
+    };
+  })();
 
   // Init
   renderSolutions();

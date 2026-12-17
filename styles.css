@@ -3501,3 +3501,74 @@ button, input, select, textarea {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+   悬浮轻音乐开关按钮（与回到顶部、WhatsApp 统一排版）
+   ========================================================================== */
+.float-music-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(21, 21, 21, 0.12);
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.float-music-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+  transform: translateY(-2px);
+}
+
+.float-music-btn .music-bars {
+  display: none;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.float-music-btn .music-bars i {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  animation: musicBar 0.9s ease-in-out infinite;
+}
+
+.float-music-btn .music-bars i:nth-child(1) { height: 7px; animation-delay: 0s; }
+.float-music-btn .music-bars i:nth-child(2) { height: 15px; animation-delay: 0.2s; }
+.float-music-btn .music-bars i:nth-child(3) { height: 10px; animation-delay: 0.4s; }
+
+@keyframes musicBar {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+.float-music-btn.is-playing {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #FFFFFF;
+  box-shadow: 0 8px 24px rgba(245, 102, 35, 0.36);
+}
+
+.float-music-btn.is-playing .icon-music-off {
+  display: none;
+}
+
+.float-music-btn.is-playing .music-bars {
+  display: inline-flex;
+}
+
+@media (max-width: 760px) {
+  .float-music-btn {
+    width: 42px;
+    height: 42px;
+  }
+}
