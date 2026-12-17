@@ -783,6 +783,7 @@
     let masterGain = null;
     let bgmTimer = null;
     let isBgmOn = false;
+    let userMuted = false;
     let wasPausedByVideo = false;
     let lastHoverAt = 0;
     let stepIdx = 0;
@@ -855,7 +856,7 @@
       const now = c.currentTime;
       const filter = c.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 950;
+      filter.frequency.value = 760;
       filter.connect(masterGain);
 
       chord.forEach((freq) => {
@@ -864,8 +865,8 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.045, now + 0.9);
-        g.gain.linearRampToValueAtTime(0.032, now + 3.0);
+        g.gain.linearRampToValueAtTime(0.018, now + 0.9);
+        g.gain.linearRampToValueAtTime(0.013, now + 3.0);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
         osc.connect(g);
         g.connect(filter);
@@ -876,8 +877,8 @@
       // Soft dreamy pentatonic bell notes
       const n1 = melody[(stepIdx * 2) % melody.length];
       const n2 = melody[(stepIdx * 2 + 1) % melody.length];
-      playTone(n1, n1, 1.3, 0.055, 'sine', 0.35);
-      playTone(n2, n2, 1.4, 0.045, 'sine', 2.15);
+      playTone(n1, n1, 1.3, 0.022, 'sine', 0.35);
+      playTone(n2, n2, 1.4, 0.018, 'sine', 2.15);
       stepIdx += 1;
     }
 
@@ -895,7 +896,7 @@
         if (!customAudioEl) {
           customAudioEl = new Audio(bgmUrl);
           customAudioEl.loop = true;
-          customAudioEl.volume = 0.55;
+          customAudioEl.volume = 0.22;
         }
         customAudioEl.play().catch(() => {});
         return;
@@ -918,18 +919,51 @@
       e.stopPropagation();
       ensureCtx();
       if (isBgmOn) {
+        userMuted = true;
         stopBgm();
         playTone(520, 390, 0.08, 0.11, 'sine');
         showToast('已关闭背景轻音乐');
       } else {
+        userMuted = false;
         startBgm();
         playChime();
         showToast('已开启背景轻音乐');
       }
     });
 
-    // Unlock audio context on first user click so hover sound works smoothly
-    document.addEventListener('pointerdown', () => ensureCtx(), { once: true, passive: true });
+    // Default ON: try autoplay immediately; if blocked by browser, start on first user gesture
+    function tryAutoStart() {
+      if (userMuted || isBgmOn) return;
+      const bgmUrl = data.config && data.config.bgmUrl;
+      if (bgmUrl) {
+        if (!customAudioEl) {
+          customAudioEl = new Audio(bgmUrl);
+          customAudioEl.loop = true;
+          customAudioEl.volume = 0.22;
+        }
+        customAudioEl.play().then(() => {
+          isBgmOn = true;
+          syncBtn();
+        }).catch(() => {});
+        return;
+      }
+      const c = ensureCtx();
+      if (c.state === 'running') {
+        startBgm();
+      } else {
+        c.resume().then(() => {
+          if (!userMuted && !isBgmOn && c.state === 'running') startBgm();
+        }).catch(() => {});
+      }
+    }
+
+    tryAutoStart();
+    const onFirstGesture = (e) => {
+      if (e.target && e.target.closest && e.target.closest('#float-music-btn')) return;
+      tryAutoStart();
+    };
+    document.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+    document.addEventListener('keydown', onFirstGesture, { once: true, passive: true });
 
     const btnSelector = 'button, .btn-primary, .btn-ghost, .nav-link, .nav-cta, .dock-card, .filter-btn, .video-demo-card, .wa-float-btn, .mobile-nav-link';
     document.addEventListener(
