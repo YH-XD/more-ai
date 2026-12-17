@@ -836,16 +836,16 @@
       if (now - lastHoverAt < 95) return;
       lastHoverAt = now;
       if (!ctx || ctx.state !== 'running') return;
-      playTone(540, 660, 0.045, 0.028, 'sine');
+      playTone(540, 680, 0.055, 0.09, 'sine');
     }
 
     function playClick() {
-      playTone(620, 840, 0.075, 0.05, 'sine');
+      playTone(620, 860, 0.085, 0.15, 'sine');
     }
 
     function playChime() {
-      playTone(784, 784, 0.14, 0.045, 'sine', 0);
-      playTone(1046.5, 1046.5, 0.22, 0.045, 'sine', 0.08);
+      playTone(784, 784, 0.15, 0.14, 'sine', 0);
+      playTone(1046.5, 1046.5, 0.24, 0.14, 'sine', 0.08);
     }
 
     function playPadBar() {
@@ -855,7 +855,7 @@
       const now = c.currentTime;
       const filter = c.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 680;
+      filter.frequency.value = 950;
       filter.connect(masterGain);
 
       chord.forEach((freq) => {
@@ -864,8 +864,8 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.016, now + 0.9);
-        g.gain.linearRampToValueAtTime(0.012, now + 3.0);
+        g.gain.linearRampToValueAtTime(0.045, now + 0.9);
+        g.gain.linearRampToValueAtTime(0.032, now + 3.0);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
         osc.connect(g);
         g.connect(filter);
@@ -876,8 +876,8 @@
       // Soft dreamy pentatonic bell notes
       const n1 = melody[(stepIdx * 2) % melody.length];
       const n2 = melody[(stepIdx * 2 + 1) % melody.length];
-      playTone(n1, n1, 1.3, 0.018, 'sine', 0.35);
-      playTone(n2, n2, 1.4, 0.015, 'sine', 2.15);
+      playTone(n1, n1, 1.3, 0.055, 'sine', 0.35);
+      playTone(n2, n2, 1.4, 0.045, 'sine', 2.15);
       stepIdx += 1;
     }
 
@@ -895,7 +895,7 @@
         if (!customAudioEl) {
           customAudioEl = new Audio(bgmUrl);
           customAudioEl.loop = true;
-          customAudioEl.volume = 0.25;
+          customAudioEl.volume = 0.55;
         }
         customAudioEl.play().catch(() => {});
         return;
@@ -919,7 +919,7 @@
       ensureCtx();
       if (isBgmOn) {
         stopBgm();
-        playTone(520, 390, 0.08, 0.04, 'sine');
+        playTone(520, 390, 0.08, 0.11, 'sine');
         showToast('已关闭背景轻音乐');
       } else {
         startBgm();
