@@ -39,7 +39,12 @@
   }
 
   // Modal
-  function openModal({ kicker, title, html }) {
+  function openModal({ kicker, title, html, panelClass = '' }) {
+    const panel = modalBackdrop.querySelector('.modal-panel');
+    if (panel) {
+      panel.classList.remove('is-portrait', 'is-wide');
+      if (panelClass) panel.classList.add(panelClass);
+    }
     modalKicker.textContent = kicker || '';
     modalTitle.textContent = title || '';
     modalBody.innerHTML = html || '';
@@ -65,6 +70,8 @@
   }
 
   function closeModal() {
+    const panel = modalBackdrop.querySelector('.modal-panel');
+    if (panel) panel.classList.remove('is-portrait', 'is-wide');
     modalBackdrop.hidden = true;
     modalBody.innerHTML = '';
     document.body.style.overflow = '';
@@ -265,7 +272,10 @@
     if (!el) return;
     el.innerHTML = data.solutions
       .map(
-        (s) => `
+        (s) => {
+          const shortName = (s.title || '').split('｜')[0].trim();
+          const btnLabel = shortName ? `了解 ${shortName} 方案 →` : '了解这个方案 →';
+          return `
       <article class="item-card solution-card">
         <div>
           <div class="solution-top">
@@ -275,7 +285,13 @@
           <h3>${s.title}</h3>
           <p>${s.summary}</p>
         </div>
-      </article>`
+        <div class="card-actions solution-actions">
+          <a href="#wa-quick-box" class="btn-ghost solution-cta" data-inquire="${s.title}">
+            ${btnLabel}
+          </a>
+        </div>
+      </article>`;
+        }
       )
       .join('');
   }
@@ -468,6 +484,7 @@
       openModal({
         kicker: `AI 短视频成片 · ${v.ep}`,
         title: v.title,
+        panelClass: 'is-portrait',
         html: `
           <div class="video-modal-player">${playerHtml}</div>
           <div class="video-modal-caption">
@@ -479,6 +496,18 @@
             }
           </div>`
       });
+
+      if (useLocal) {
+        const vidEl = modalBody.querySelector('video');
+        const panel = modalBackdrop.querySelector('.modal-panel');
+        if (vidEl && panel) {
+          vidEl.addEventListener('loadedmetadata', () => {
+            if (vidEl.videoWidth > vidEl.videoHeight) {
+              panel.classList.remove('is-portrait');
+            }
+          });
+        }
+      }
     };
 
     if (v.localSrc && window.location.protocol !== 'file:') {
@@ -507,10 +536,42 @@
         </div>
         <div class="project-visual">
           ${renderProjectVisual(p)}
+          ${
+            idx === 0
+              ? `
+            <button type="button" class="proof-shot-card" data-proof-src="./assets/proof-sheets.jpg" data-proof-title="MORE AI 真实 Google Sheets 客户记录表" aria-label="点击放大查看真实 Google Sheets 客户记录表截图">
+              <div class="proof-shot-head">
+                <span class="proof-shot-badge">● 真实运行截图</span>
+                <span class="proof-shot-zoom">点击放大查看 ↗</span>
+              </div>
+              <div class="proof-shot-img-wrap">
+                <img src="./assets/proof-sheets.jpg" alt="MORE AI 真实 Google Sheets 客户发送记录与报名状态表（已隐藏姓名与电话）" loading="lazy" />
+              </div>
+              <p class="proof-shot-cap">已隐藏客户姓名与电话 · 实时记录触发代号（MORE1–MORE7）、意向与跟进状态</p>
+            </button>`
+              : ''
+          }
         </div>
       </article>`
       )
       .join('');
+
+    el.querySelectorAll('.proof-shot-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.proofSrc;
+        const title = btn.dataset.proofTitle || '真实运行截图';
+        openModal({
+          kicker: '真实项目实证 · 客户隐私已隐藏',
+          title,
+          panelClass: 'is-wide',
+          html: `
+            <div class="proof-lightbox-wrap">
+              <img src="${src}" alt="${title}" />
+            </div>
+            <p class="proof-lightbox-note">说明：表格中的姓名与电话列已提前隐藏，仅展示真实的触发代号、客户咨询需求、是否已发 Landing Page 与跟进备注。</p>`
+        });
+      });
+    });
   }
 
   // 6｜怎么合作
@@ -725,29 +786,43 @@
     return Number(n || 0).toLocaleString('en-US');
   }
 
+  const COUNT_SHOW_THRESHOLD = 10;
+
+  function buildCardCountInner(item) {
+    const isRead = item.kind === 'read';
+    const count = getItemCount(item);
+    if (count >= COUNT_SHOW_THRESHOLD) {
+      const icon = isRead
+        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
+        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+      const label = isRead ? '已阅读' : '已下载';
+      return `${icon}<span>${label} <strong class="card-count-num">${formatCount(count)}</strong> 次</span>`;
+    }
+    const metaIcon = isRead
+      ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+      : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`;
+    const metaText = isRead ? (item.readTime ? `免费 · ${item.readTime}` : '免费 · 约 5 分钟读完') : '免费 · Word 模板';
+    return `${metaIcon}<span>${metaText}</span>`;
+  }
+
   function renderCardCountRow(item) {
     const key = `${item.kind === 'read' ? 'read' : 'word'}:${item.id}`;
-    const isRead = item.kind === 'read';
-    const icon = isRead
-      ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
-      : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
-    const label = isRead ? '已阅读' : '已下载';
-    const val = formatCount(getItemCount(item));
-    return `
-      <div class="card-count-row" data-count-key="${key}">
-        ${icon}
-        <span>${label} <strong class="card-count-num">${val}</strong> 次</span>
-      </div>`;
+    return `<div class="card-count-row" data-count-key="${key}">${buildCardCountInner(item)}</div>`;
+  }
+
+  function refreshCardCountDom(item) {
+    const key = `${item.kind === 'read' ? 'read' : 'word'}:${item.id}`;
+    const html = buildCardCountInner(item);
+    document.querySelectorAll(`.card-count-row[data-count-key="${key}"]`).forEach((el) => {
+      el.innerHTML = html;
+    });
   }
 
   function bumpCardCountDom(key) {
     const item = data.library.find((d) => `${d.kind === 'read' ? 'read' : 'word'}:${d.id}` === key);
     if (!item) return;
     if (cloudItemCounts[key] != null) cloudItemCounts[key] = Number(cloudItemCounts[key]) + 1;
-    const nextStr = formatCount(getItemCount(item));
-    document.querySelectorAll(`.card-count-row[data-count-key="${key}"] .card-count-num`).forEach((el) => {
-      el.textContent = nextStr;
-    });
+    refreshCardCountDom(item);
   }
 
   function syncCloudCardCounts() {
@@ -760,13 +835,7 @@
         Object.keys(cloud.items).forEach((k) => {
           cloudItemCounts[k] = Number(cloud.items[k].count || 0);
         });
-        data.library.forEach((item) => {
-          const key = `${item.kind === 'read' ? 'read' : 'word'}:${item.id}`;
-          const nextStr = formatCount(getItemCount(item));
-          document.querySelectorAll(`.card-count-row[data-count-key="${key}"] .card-count-num`).forEach((el) => {
-            el.textContent = nextStr;
-          });
-        });
+        data.library.forEach((item) => refreshCardCountDom(item));
       })
       .catch(() => {});
   }
@@ -890,39 +959,11 @@
 
   function recalcFolderSticky() {
     if (viewHome.hidden) return;
-    const stickyTop = getStickyTop();
-    const vh = window.innerHeight;
-    const availH = vh - stickyTop;
-    const els = folderDefs.map((f) => document.getElementById(f.id)).filter(Boolean);
-
-    // Synchronously un-stick to measure exact natural document offsets
-    els.forEach((el) => {
-      el.style.position = 'static';
-      el.style.top = '';
-    });
     const scrollY = window.scrollY;
-    folderDefs.forEach((f, idx) => {
+    folderDefs.forEach((f) => {
       const el = document.getElementById(f.id);
       if (!el) return;
-      const rect = el.getBoundingClientRect();
-      folderNaturalTops[f.id] = rect.top + scrollY;
-      el.dataset.folderHeight = String(rect.height);
-      el.dataset.folderIdx = String(idx);
-    });
-    els.forEach((el) => {
-      el.style.position = '';
-    });
-
-    // Apply sticky top: short sections stick at shelf; tall sections scroll fully then stick at bottom
-    folderDefs.forEach((f, idx) => {
-      const el = document.getElementById(f.id);
-      if (!el || idx === folderDefs.length - 1) return;
-      const h = Number(el.dataset.folderHeight || el.offsetHeight || 0);
-      if (h > availH) {
-        el.style.top = `${Math.round(vh - h)}px`;
-      } else {
-        el.style.top = `${stickyTop}px`;
-      }
+      folderNaturalTops[f.id] = el.getBoundingClientRect().top + scrollY;
     });
   }
 
@@ -981,8 +1022,7 @@
       if (el) {
         el.classList.add('folder-section');
         if (idx === 0) el.classList.add('folder-section-first');
-        if (idx < folderDefs.length - 1) el.classList.add('folder-section-sticky');
-        else el.classList.add('folder-section-last');
+        if (idx === folderDefs.length - 1) el.classList.add('folder-section-last');
         el.style.zIndex = String(idx + 1);
         el.style.setProperty('--folder-bg', f.bg);
         el.style.setProperty('--ear-left', f.ear);
@@ -1363,7 +1403,7 @@
     let masterGain = null;
     let bgmTimer = null;
     let isBgmOn = false;
-    let userMuted = false;
+    let userMuted = true;
     let wasPausedByVideo = false;
     let lastHoverAt = 0;
     let stepIdx = 0;
@@ -1511,39 +1551,8 @@
       }
     });
 
-    // Default ON: try autoplay immediately; if blocked by browser, start on first user gesture
-    function tryAutoStart() {
-      if (userMuted || isBgmOn) return;
-      const bgmUrl = data.config && data.config.bgmUrl;
-      if (bgmUrl) {
-        if (!customAudioEl) {
-          customAudioEl = new Audio(bgmUrl);
-          customAudioEl.loop = true;
-          customAudioEl.volume = 0.22;
-        }
-        customAudioEl.play().then(() => {
-          isBgmOn = true;
-          syncBtn();
-        }).catch(() => {});
-        return;
-      }
-      const c = ensureCtx();
-      if (c.state === 'running') {
-        startBgm();
-      } else {
-        c.resume().then(() => {
-          if (!userMuted && !isBgmOn && c.state === 'running') startBgm();
-        }).catch(() => {});
-      }
-    }
-
-    tryAutoStart();
-    const onFirstGesture = (e) => {
-      if (e.target && e.target.closest && e.target.closest('#float-music-btn')) return;
-      tryAutoStart();
-    };
-    document.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
-    document.addEventListener('keydown', onFirstGesture, { once: true, passive: true });
+    // Default OFF: stay muted until visitor explicitly clicks the music button
+    syncBtn();
 
     const btnSelector = 'button, .btn-primary, .btn-ghost, .nav-link, .nav-cta, .dock-card, .filter-btn, .video-demo-card, .wa-float-btn, .mobile-nav-link';
     document.addEventListener(

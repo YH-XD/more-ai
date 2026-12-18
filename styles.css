@@ -107,6 +107,8 @@ button, input, select, textarea {
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
   z-index: 50;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .header-inner {
@@ -4292,19 +4294,14 @@ button, input, select, textarea {
   box-shadow:
     0 -10px 28px rgba(23, 23, 23, 0.055),
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  margin-top: -18px;
-  padding-top: 66px !important;
-  padding-bottom: 112px !important;
+  margin-top: 0;
+  padding-top: 60px !important;
+  padding-bottom: 88px !important;
   background: var(--folder-bg, var(--bg)) !important;
 }
 
 .folder-section.folder-section-first {
-  margin-top: 22px;
-}
-
-.folder-section.folder-section-sticky {
-  position: sticky;
-  top: calc(var(--header-h) + var(--folder-shelf-h));
+  margin-top: 18px;
 }
 
 .folder-section.folder-section-last {
@@ -4426,5 +4423,443 @@ body.is-subview #contact .folder-ear {
 
   .folder-ear {
     left: 14px;
+  }
+}
+
+/* ==================== V14: REVIEW UPGRADES ==================== */
+/* 1. Compact music button inside top header */
+.header-music-btn {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid var(--border) !important;
+  color: #4A4036 !important;
+  box-shadow: 0 2px 8px rgba(23, 23, 23, 0.05) !important;
+  flex-shrink: 0;
+}
+
+.header-music-btn:hover {
+  border-color: #F56623 !important;
+  color: #F56623 !important;
+}
+
+.header-music-btn.is-playing {
+  background: #FFF1E6 !important;
+  border-color: #F56623 !important;
+  color: #F56623 !important;
+}
+
+@media (max-width: 768px) {
+  .header-music-btn {
+    width: 38px !important;
+    height: 38px !important;
+  }
+}
+
+/* 2. Hero WhatsApp AI CS Live Demo Phone (warm-white x orange brand match) */
+.wa-demo-stage {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  z-index: 2;
+}
+
+.wa-demo-glow {
+  position: absolute;
+  inset: -18px;
+  border-radius: 36px;
+  background: radial-gradient(circle at 60% 30%, rgba(245, 102, 35, 0.2) 0%, rgba(255, 196, 0, 0.12) 45%, transparent 72%);
+  filter: blur(18px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wa-demo-phone {
+  position: relative;
+  z-index: 1;
+  background: #FFFFFF;
+  border: 1.5px solid #E8D7C5;
+  border-radius: 26px;
+  box-shadow:
+    0 20px 50px rgba(23, 23, 23, 0.1),
+    0 4px 14px rgba(245, 102, 35, 0.08);
+  overflow: hidden;
+}
+
+.wa-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #1E1C1A 0%, #2C2621 100%);
+  color: #FFFFFF;
+}
+
+.wa-demo-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #F56623 0%, #FF8243 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(245, 102, 35, 0.35);
+}
+
+.wa-demo-title-wrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.wa-demo-title-wrap strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #FFFFFF;
+}
+
+.wa-demo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #D6CEC6;
+  margin-top: 2px;
+}
+
+.wa-demo-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #25D366;
+  box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.22);
+}
+
+.wa-demo-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(245, 102, 35, 0.2);
+  border: 1px solid rgba(255, 146, 88, 0.45);
+  color: #FFB284;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.wa-demo-chat {
+  padding: 15px 14px;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(245, 102, 35, 0.04) 0%, transparent 50%),
+    #FAF5EF;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wa-msg {
+  max-width: 88%;
+  padding: 10px 13px 7px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  position: relative;
+  animation: waMsgPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wa-msg:nth-child(2) { animation-delay: 0.25s; }
+.wa-msg:nth-child(3) { animation-delay: 0.55s; }
+.wa-msg:nth-child(4) { animation-delay: 0.85s; }
+
+@keyframes waMsgPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.wa-msg p {
+  margin: 0;
+  color: #1F1B18;
+}
+
+.wa-msg time {
+  display: block;
+  text-align: right;
+  font-size: 10px;
+  color: #8A7F75;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wa-msg.is-user {
+  align-self: flex-end;
+  background: #FFE5D3;
+  border: 1px solid #F6C9AB;
+  border-bottom-right-radius: 5px;
+}
+
+.wa-msg.is-ai {
+  align-self: flex-start;
+  background: #FFFFFF;
+  border: 1px solid #E8D9C9;
+  border-bottom-left-radius: 5px;
+  box-shadow: 0 2px 8px rgba(23, 23, 23, 0.04);
+}
+
+.wa-ai-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #FFF1E6;
+  color: #D94E0F;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.wa-demo-flow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 11px 14px;
+  background: #FFFFFF;
+  border-top: 1px solid #EFE2D3;
+}
+
+.wa-flow-step {
+  flex: 1;
+  text-align: center;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: #FAF4EC;
+  border: 1px solid #EADBC9;
+}
+
+.wa-flow-step.is-highlight {
+  background: #FFF0E4;
+  border-color: #F56623;
+}
+
+.wa-flow-step strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  color: #171717;
+}
+
+.wa-flow-step em {
+  display: block;
+  font-style: normal;
+  font-size: 10.5px;
+  color: #665E56;
+  margin-top: 1px;
+}
+
+.wa-flow-arrow {
+  color: #F56623;
+  font-weight: 900;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.wa-demo-note {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: #7A6F65;
+}
+
+/* 3. Solution card CTA button */
+.solution-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.solution-actions {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #EFE2D3;
+}
+
+.solution-cta {
+  width: 100%;
+  justify-content: center;
+  font-size: 14px !important;
+  padding: 10px 16px !important;
+}
+
+.solution-cta:hover {
+  background: #F56623 !important;
+  border-color: #F56623 !important;
+  color: #FFFFFF !important;
+}
+
+/* 4. Real Google Sheets proof screenshot card & lightbox */
+.proof-shot-card {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1.5px solid #E5D4C1;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.proof-shot-card:hover {
+  transform: translateY(-2px);
+  border-color: #F56623;
+  box-shadow: 0 10px 24px rgba(245, 102, 35, 0.12);
+}
+
+.proof-shot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.proof-shot-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #E9F9EF;
+  color: #15803D;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.proof-shot-zoom {
+  font-size: 12px;
+  font-weight: 700;
+  color: #F56623;
+}
+
+.proof-shot-img-wrap {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #EFE2D3;
+  background: #FAF5EF;
+}
+
+.proof-shot-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.proof-shot-cap {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #665E56;
+  line-height: 1.45;
+}
+
+.modal-panel.is-wide {
+  max-width: min(94vw, 1040px) !important;
+  width: min(94vw, 1040px) !important;
+}
+
+.proof-lightbox-wrap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #FFFFFF;
+}
+
+.proof-lightbox-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.proof-lightbox-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+/* 5. Portrait 9:16 video modal (no black bars, no internal scrollbar) */
+.modal-panel.is-portrait {
+  max-width: min(92vw, 390px) !important;
+  width: min(92vw, 390px) !important;
+  max-height: 92vh !important;
+}
+
+.modal-panel.is-portrait .modal-body {
+  padding: 12px 16px !important;
+  overflow-y: visible !important;
+}
+
+.modal-panel.is-portrait .video-modal-player {
+  aspect-ratio: 9 / 16;
+  max-height: 62vh;
+  margin: 0 auto;
+  background: #000000;
+}
+
+.modal-panel.is-portrait .video-modal-player video {
+  width: 100%;
+  height: 100%;
+  max-height: 62vh;
+  object-fit: cover;
+}
+
+.modal-panel.is-portrait .video-modal-caption {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+}
+
+/* 6. Sleeker, less intrusive bottom-right floating stack */
+.float-stack {
+  gap: 8px !important;
+  right: 18px !important;
+  bottom: 18px !important;
+}
+
+.float-top-btn {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.wa-float-btn {
+  padding: 10px 15px !important;
+  font-size: 13.5px !important;
+}
+
+@media (max-width: 768px) {
+  .float-stack {
+    right: 12px !important;
+    bottom: 12px !important;
+  }
+
+  .wa-float-btn {
+    padding: 9px 13px !important;
+    font-size: 13px !important;
+  }
+
+  .wa-demo-stage {
+    max-width: 100%;
+  }
+
+  .wa-msg {
+    font-size: 12.5px;
   }
 }

@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=13" />
+  <link rel="stylesheet" href="./styles.css?v=14" />
 </head>
 <body>
   <!-- ==================== TOP HEADER ==================== -->
@@ -51,6 +51,23 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="float-music-btn header-music-btn"
+          id="float-music-btn"
+          aria-label="开启或关闭背景轻音乐"
+          title="点击开启背景轻音乐（默认静音）"
+          aria-pressed="false"
+        >
+          <svg class="icon-music-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span class="music-bars" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </span>
+        </button>
         <a
           href="#"
           class="btn-ghost btn-sm"
@@ -179,29 +196,62 @@
           </div>
 
           <div class="hero-visual">
-            <div class="viewfinder" aria-hidden="true">
-              <div class="vf-glow"></div>
-              <div class="vf-ring-outer"></div>
-              <div class="vf-ring-dashed"></div>
-            </div>
+            <div class="wa-demo-stage" aria-label="MORE AI WhatsApp 智能客服演示画面">
+              <div class="wa-demo-glow" aria-hidden="true"></div>
+              <div class="wa-demo-phone">
+                <div class="wa-demo-head">
+                  <div class="wa-demo-avatar" aria-hidden="true">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                      <path d="M4.5 17.5V7.8c0-.9 1.1-1.3 1.7-.6L12 13.5l5.8-6.3c.6-.7 1.7-.3 1.7.6v9.7" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      <circle cx="19" cy="5" r="2.2" fill="#FFC400"/>
+                    </svg>
+                  </div>
+                  <div class="wa-demo-title-wrap">
+                    <strong>MORE AI 智能客服</strong>
+                    <span class="wa-demo-status"><i aria-hidden="true"></i>在线 · AI 自动回复中</span>
+                  </div>
+                  <span class="wa-demo-pill">AI CS</span>
+                </div>
 
-            <div class="portrait-wrap portrait-wrap-logo">
-              <img
-                src="./assets/more-ai-hero-logo.jpg"
-                alt="MORE AI｜AI全球商脉共创圈"
-                class="hero-portrait hero-portrait-logo"
-                width="460"
-                height="460"
-              />
-            </div>
+                <div class="wa-demo-chat" id="wa-demo-chat">
+                  <div class="wa-msg is-user is-shown">
+                    <p>Hi，我想了解 MORE AI 的实战教学。</p>
+                    <time>10:02</time>
+                  </div>
+                  <div class="wa-msg is-ai is-shown">
+                    <span class="wa-ai-tag">AI 自动秒回</span>
+                    <p>Hi！欢迎来到 MORE AI 👋 请问你想看：<br/>1. 用 AI 改善生意<br/>2. 索取本期分享会详情</p>
+                    <time>10:02</time>
+                  </div>
+                  <div class="wa-msg is-user is-shown">
+                    <p>2，我要看分享会详情</p>
+                    <time>10:02</time>
+                  </div>
+                  <div class="wa-msg is-ai is-shown">
+                    <span class="wa-ai-tag">已发报名链接 · 已登记表格</span>
+                    <p>没问题！这是本期分享会详情与报名页，我已顺便帮你记录来源到跟进表，随时欢迎报名 ✨</p>
+                    <time>10:02</time>
+                  </div>
+                </div>
 
-            <div class="float-chip chip-top" aria-hidden="true">
-              <span class="chip-dot"></span>
-              <span>AI CS · WhatsApp 自动客服</span>
-            </div>
-            <div class="float-chip chip-bottom" aria-hidden="true">
-              <span class="chip-star">★</span>
-              <span>AI PA &amp; CRM · 实战工作流</span>
+                <div class="wa-demo-flow" aria-hidden="true">
+                  <span class="wa-flow-step">
+                    <strong>WhatsApp</strong>
+                    <em>客户咨询</em>
+                  </span>
+                  <span class="wa-flow-arrow">→</span>
+                  <span class="wa-flow-step is-highlight">
+                    <strong>AI CS</strong>
+                    <em>秒回发链接</em>
+                  </span>
+                  <span class="wa-flow-arrow">→</span>
+                  <span class="wa-flow-step">
+                    <strong>Sheets</strong>
+                    <em>自动登记</em>
+                  </span>
+                </div>
+              </div>
+              <p class="wa-demo-note">▲ 演示画面 · 实际接入你自己的 WhatsApp 与 Google Sheets</p>
             </div>
           </div>
         </div>
@@ -609,30 +659,12 @@
   <div class="float-stack">
     <button
       type="button"
-      class="float-music-btn"
-      id="float-music-btn"
-      aria-label="开启或关闭背景轻音乐与音效"
-      title="点击开启轻音乐"
-      aria-pressed="false"
-    >
-      <svg class="icon-music-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M9 18V5l12-2v13"/>
-        <circle cx="6" cy="18" r="3"/>
-        <circle cx="18" cy="16" r="3"/>
-      </svg>
-      <span class="music-bars" aria-hidden="true">
-        <i></i><i></i><i></i>
-      </span>
-    </button>
-
-    <button
-      type="button"
       class="float-top-btn"
       id="float-top-btn"
       aria-label="回到最顶端"
       title="回到最顶端"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 19V5"/>
         <path d="M5 12l7-7 7 7"/>
       </svg>
@@ -656,8 +688,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=12"></script>
-  <script src="./articles.js?v=12"></script>
-  <script src="./app.js?v=12"></script>
+  <script src="./data.js?v=14"></script>
+  <script src="./articles.js?v=14"></script>
+  <script src="./app.js?v=14"></script>
 </body>
 </html>
