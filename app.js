@@ -214,6 +214,9 @@
       e.preventDefault();
       closeMobileMenu();
       const rawTopic = inquireEl.dataset.inquire || '';
+      if (inquireEl.classList.contains('m-bar-claim')) {
+        trackEvent('mobile_bottom_bar_claim', 'mbar:claim', '手机底部固定栏 · 免费领取');
+      }
       if (isClaimTopic(rawTopic)) {
         openClaimModal({ isAll: true, topic: rawTopic, skillIdx: null, fromFlow: false });
       } else {
@@ -544,12 +547,7 @@
               data-video-idx="${idx}"
               aria-label="播放 ${v.ep} ${v.title}"
             >
-              <div class="video-thumb">
-                ${
-                  v.localSrc
-                    ? `<video class="video-thumb-preview" src="${v.localSrc}#t=0.8" muted playsinline preload="metadata" onerror="this.remove()"></video>`
-                    : ''
-                }
+              <div class="video-thumb is-lazy-poster">
                 <span class="play-badge" aria-hidden="true">▶</span>
                 <span class="video-ep">${v.ep}</span>
                 <span class="video-play-hint">点击播放</span>
@@ -676,7 +674,6 @@
                 .map(
                   (v, vIdx) => `
                 <button type="button" class="m-proj-mini-vid" data-video-idx="${vIdx}" aria-label="${lang === 'en' ? 'Play' : lang === 'ms' ? 'Main' : '播放'} ${v.ep}">
-                  <video src="${v.localSrc}#t=0.1" muted playsinline preload="metadata"></video>
                   <span class="m-proj-mini-vid-play">▶ ${v.ep}</span>
                 </button>`
                 )
@@ -734,16 +731,39 @@
       })
       .join('');
 
+    const hydrateProjectMedia = (card) => {
+      if (!card) return;
+      card.querySelectorAll('img[data-lazy-src]').forEach((img) => {
+        img.src = img.dataset.lazySrc;
+        img.removeAttribute('data-lazy-src');
+      });
+    };
+
+    // Defer collapsed project images on mobile; hydrate immediately on desktop
+    if (window.innerWidth <= 768) {
+      el.querySelectorAll('.project-card:not(.is-m-expanded) .project-visual img[src]').forEach((img) => {
+        img.dataset.lazySrc = img.getAttribute('src');
+        img.removeAttribute('src');
+      });
+    }
+
     el.querySelectorAll('.m-proj-toggle-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const card = btn.closest('.project-card');
         if (!card) return;
         const expanded = card.classList.toggle('is-m-expanded');
+        if (expanded) hydrateProjectMedia(card);
         btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         const curLang = getLang();
         const eTxt = curLang === 'en' ? 'See full workflow ↓' : curLang === 'ms' ? 'Lihat aliran penuh ↓' : '展开看完整流程 ↓';
         const cTxt = curLang === 'en' ? 'Collapse ↑' : curLang === 'ms' ? 'Tutup ↑' : '收起 ↑';
         btn.textContent = expanded ? cTxt : eTxt;
+        const pIdx = Number(card.dataset.projIdx || 0) + 1;
+        trackEvent(
+          'mobile_project_toggle',
+          `project:0${pIdx}:${expanded ? 'expand' : 'collapse'}`,
+          `PROJECT 0${pIdx} · ${expanded ? '展开' : '收起'}`
+        );
         setTimeout(() => {
           recalcFolderSticky();
           updateScrollSpy();
@@ -2265,11 +2285,16 @@
   }
 
   function initMobileCarousels() {
-    const selectors = ['#solutions-grid', '#teaching .teaching-visual-cards', '#featured-library-grid', '#cooperate-grid'];
+    const configs = [
+      { sel: '#solutions-grid', key: 'solutions', label: 'AI 业务方案' },
+      { sel: '#teaching .teaching-visual-cards', key: 'teaching', label: '实战教学方向' },
+      { sel: '#featured-library-grid', key: 'knowledge', label: '实战资料库' },
+      { sel: '#cooperate-grid', key: 'cooperate', label: '怎么合作' }
+    ];
     const hintText = getMobileSwipeHintText();
     const lang = getLang();
 
-    selectors.forEach((sel) => {
+    configs.forEach(({ sel, key, label }) => {
       const track = document.querySelector(sel);
       if (!track || !track.parentElement) return;
       const cards = Array.from(track.children).filter((c) => c.nodeType === 1);
@@ -2313,6 +2338,8 @@
       if (!track.dataset.carouselBound) {
         track.dataset.carouselBound = '1';
         let rafId = null;
+        let lastTrackedSlide = 0;
+        let trackTimer = null;
         track.addEventListener(
           'scroll',
           () => {
@@ -2336,6 +2363,15 @@
               wrap.querySelectorAll('.m-swipe-dot').forEach((dEl, idx) => {
                 dEl.classList.toggle('is-active', idx === best);
               });
+              if (best !== lastTrackedSlide) {
+                clearTimeout(trackTimer);
+                trackTimer = setTimeout(() => {
+                  if (best !== lastTrackedSlide) {
+                    lastTrackedSlide = best;
+                    trackEvent('mobile_swipe_card', `swipe:${key}:${best + 1}`, `${label} · 第 ${best + 1} 张`);
+                  }
+                }, 260);
+              }
             });
           },
           { passive: true }
@@ -2355,14 +2391,14 @@
   }
 
   function initMobileReadMore() {
-    const selectors = [
-      '.hero-sub',
-      '#about .about-body-text',
-      '#about .hong-profile-box p',
-      '#teaching .teaching-desc',
-      '#knowledge .section-lead'
+    const configs = [
+      { sel: '.hero-sub', key: 'hero', label: '首屏说明' },
+      { sel: '#about .about-body-text', key: 'about', label: '关于 MORE AI' },
+      { sel: '#about .hong-profile-box p', key: 'hong', label: 'Hong 介绍' },
+      { sel: '#teaching .teaching-desc', key: 'teaching', label: '实战教学' },
+      { sel: '#knowledge .section-lead', key: 'knowledge', label: '实战资料库' }
     ];
-    selectors.forEach((sel) => {
+    configs.forEach(({ sel, key, label }) => {
       const p = document.querySelector(sel);
       if (!p || p.dataset.clampInit) return;
       p.dataset.clampInit = '1';
@@ -2376,6 +2412,11 @@
         const expanded = p.classList.toggle('is-expanded');
         btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         refreshReadMoreLabels();
+        trackEvent(
+          'mobile_read_more',
+          `readmore:${key}:${expanded ? 'expand' : 'collapse'}`,
+          `${label} · ${expanded ? '展开' : '收起'}`
+        );
         recalcFolderSticky();
         updateScrollSpy();
       });
