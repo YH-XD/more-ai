@@ -658,10 +658,33 @@
   function renderProjects() {
     const el = document.getElementById('projects-list');
     if (!el) return;
+    const lang = getLang();
+    const miniFlows = [
+      lang === 'en' ? 'Ads / Invites → AI CS → Google Sheets' : lang === 'ms' ? 'Iklan / Jemputan → AI CS → Google Sheets' : '广告 / 邀约 → AI 客服 → Google Sheets',
+      lang === 'en' ? 'Booking → Google Calendar → Google Sheets' : lang === 'ms' ? 'Tempahan → Google Calendar → Google Sheets' : '预约登记 → Google Calendar → Google Sheets',
+      lang === 'en' ? 'Topic → Script → Final Cut' : lang === 'ms' ? 'Topik → Skrip → Video Siap' : '选题 → 脚本 → 成片'
+    ];
+    const expandTxt = lang === 'en' ? 'See full workflow ↓' : lang === 'ms' ? 'Lihat aliran penuh ↓' : '展开看完整流程 ↓';
+    const collapseTxt = lang === 'en' ? 'Collapse ↑' : lang === 'ms' ? 'Tutup ↑' : '收起 ↑';
+
     el.innerHTML = data.projects
-      .map(
-        (p, idx) => `
-      <article class="project-card">
+      .map((p, idx) => {
+        const isDefaultOpen = idx === 0;
+        const miniVideosHtml =
+          p.visualType === 'videos' && Array.isArray(p.videos)
+            ? `<div class="m-proj-mini-videos">${p.videos
+                .map(
+                  (v, vIdx) => `
+                <button type="button" class="m-proj-mini-vid" data-video-idx="${vIdx}" aria-label="${lang === 'en' ? 'Play' : lang === 'ms' ? 'Main' : '播放'} ${v.ep}">
+                  <video src="${v.localSrc}#t=0.1" muted playsinline preload="metadata"></video>
+                  <span class="m-proj-mini-vid-play">▶ ${v.ep}</span>
+                </button>`
+                )
+                .join('')}</div>`
+            : '';
+
+        return `
+      <article class="project-card ${isDefaultOpen ? 'is-m-expanded' : ''}" data-proj-idx="${idx}">
         <div class="project-copy">
           <div class="card-meta">
             <span class="badge">${p.tag}</span>
@@ -669,8 +692,15 @@
           </div>
           <h3>${p.title}</h3>
           <p>${p.summary}</p>
+          <div class="m-proj-summary-bar">
+            <div class="m-proj-mini-flow">${miniFlows[idx] || ''}</div>
+            ${miniVideosHtml}
+            <button type="button" class="m-proj-toggle-btn" aria-expanded="${isDefaultOpen ? 'true' : 'false'}">
+              ${isDefaultOpen ? collapseTxt : expandTxt}
+            </button>
+          </div>
         </div>
-        <div class="project-visual">
+        <div class="project-visual"><div class="project-visual-inner">
           ${renderProjectVisual(p)}
           ${
             idx === 0
@@ -699,10 +729,27 @@
             </div>`
               : ''
           }
-        </div>
-      </article>`
-      )
+        </div></div>
+      </article>`;
+      })
       .join('');
+
+    el.querySelectorAll('.m-proj-toggle-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.project-card');
+        if (!card) return;
+        const expanded = card.classList.toggle('is-m-expanded');
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        const curLang = getLang();
+        const eTxt = curLang === 'en' ? 'See full workflow ↓' : curLang === 'ms' ? 'Lihat aliran penuh ↓' : '展开看完整流程 ↓';
+        const cTxt = curLang === 'en' ? 'Collapse ↑' : curLang === 'ms' ? 'Tutup ↑' : '收起 ↑';
+        btn.textContent = expanded ? cTxt : eTxt;
+        setTimeout(() => {
+          recalcFolderSticky();
+          updateScrollSpy();
+        }, 300);
+      });
+    });
 
     el.querySelectorAll('.proof-shot-card').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1543,7 +1590,7 @@
     const ph = promo ? promo.getBoundingClientRect().height : 0;
     const header = document.querySelector('.site-header');
     const hh = header ? header.getBoundingClientRect().height : 76;
-    const sh = window.innerWidth <= 768 ? 44 : 48;
+    const sh = window.innerWidth <= 768 ? 36 : 48;
     return Math.round(ph + hh + sh);
   }
 
@@ -1599,6 +1646,18 @@
 
     if (show && folderShelfCounter) {
       folderShelfCounter.textContent = `${folderDefs[activeIdx].num} / 0${folderDefs.length}`;
+    }
+    if (show) {
+      const mCur = document.getElementById('m-shelf-current');
+      const mCnt = document.getElementById('m-shelf-count');
+      if (mCur) mCur.textContent = `${folderDefs[activeIdx].num} ${folderDefs[activeIdx].label}`;
+      if (mCnt) mCnt.textContent = `${folderDefs[activeIdx].num} / 0${folderDefs.length}`;
+      const mMenu = document.getElementById('m-shelf-menu');
+      if (mMenu) {
+        mMenu.querySelectorAll('.m-shelf-item').forEach((item, idx) => {
+          item.classList.toggle('is-active', idx === activeIdx);
+        });
+      }
     }
 
     if (activeIdx !== lastActiveFolderIdx) {
@@ -1700,6 +1759,13 @@
     }
     setActiveNav(current);
     updateFolderShelf(current);
+
+    // On mobile, show fixed bottom bar once scrolled past the hero claim button
+    const giftBtn = document.querySelector('.btn-gift-hero');
+    if (giftBtn) {
+      const rect = giftBtn.getBoundingClientRect();
+      document.body.classList.toggle('show-m-bottom-bar', rect.bottom < 0);
+    }
 
     // On mobile, hide floating WhatsApp button while Skill card is in first screen
     const skillPanel = document.getElementById('skill-drop-panel');
@@ -2190,6 +2256,191 @@
     };
   })();
 
+  // ==================== V31: MOBILE-ONLY ENHANCEMENTS (M2, M4, M6, M7) ====================
+  function getMobileSwipeHintText() {
+    const lang = getLang();
+    if (lang === 'en') return '← Swipe for more →';
+    if (lang === 'ms') return '← Leret untuk lagi →';
+    return '← 左右滑看更多 →';
+  }
+
+  function initMobileCarousels() {
+    const selectors = ['#solutions-grid', '#teaching .teaching-visual-cards', '#featured-library-grid', '#cooperate-grid'];
+    const hintText = getMobileSwipeHintText();
+    const lang = getLang();
+
+    selectors.forEach((sel) => {
+      const track = document.querySelector(sel);
+      if (!track || !track.parentElement) return;
+      const cards = Array.from(track.children).filter((c) => c.nodeType === 1);
+      if (cards.length < 2) return;
+
+      // Hint above
+      let hint = track.previousElementSibling;
+      if (!hint || !hint.classList.contains('m-swipe-hint')) {
+        hint = document.createElement('p');
+        hint.className = 'm-swipe-hint';
+        hint.setAttribute('aria-hidden', 'true');
+        track.parentElement.insertBefore(hint, track);
+      }
+      hint.textContent = hintText;
+
+      // Dots below
+      let dotsWrap = track.nextElementSibling;
+      if (!dotsWrap || !dotsWrap.classList.contains('m-swipe-dots')) {
+        dotsWrap = document.createElement('div');
+        dotsWrap.className = 'm-swipe-dots';
+        track.parentElement.insertBefore(dotsWrap, track.nextSibling);
+      }
+      dotsWrap.innerHTML = cards
+        .map(
+          (_, i) =>
+            `<button type="button" class="m-swipe-dot ${i === 0 ? 'is-active' : ''}" data-dot-idx="${i}" aria-label="${
+              lang === 'en' ? `Slide ${i + 1}` : lang === 'ms' ? `Slaid ${i + 1}` : `第 ${i + 1} 张`
+            }"></button>`
+        )
+        .join('');
+
+      const dots = Array.from(dotsWrap.querySelectorAll('.m-swipe-dot'));
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => {
+          const target = cards[i];
+          if (!target) return;
+          track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+        });
+      });
+
+      if (!track.dataset.carouselBound) {
+        track.dataset.carouselBound = '1';
+        let rafId = null;
+        track.addEventListener(
+          'scroll',
+          () => {
+            if (rafId) return;
+            rafId = requestAnimationFrame(() => {
+              rafId = null;
+              const kids = Array.from(track.children).filter((c) => c.nodeType === 1);
+              const wrap = track.nextElementSibling;
+              if (!wrap || !wrap.classList.contains('m-swipe-dots') || !kids.length) return;
+              const center = track.scrollLeft + track.clientWidth * 0.42;
+              let best = 0;
+              let bestDist = Infinity;
+              kids.forEach((k, idx) => {
+                const kCenter = k.offsetLeft - track.offsetLeft + k.offsetWidth / 2;
+                const d = Math.abs(kCenter - center);
+                if (d < bestDist) {
+                  bestDist = d;
+                  best = idx;
+                }
+              });
+              wrap.querySelectorAll('.m-swipe-dot').forEach((dEl, idx) => {
+                dEl.classList.toggle('is-active', idx === best);
+              });
+            });
+          },
+          { passive: true }
+        );
+      }
+    });
+  }
+
+  function refreshReadMoreLabels() {
+    const lang = getLang();
+    const more = lang === 'en' ? 'Read more' : lang === 'ms' ? 'Baca lagi' : '阅读更多';
+    const less = lang === 'en' ? 'Show less' : lang === 'ms' ? 'Ringkas' : '收起';
+    document.querySelectorAll('.m-readmore-btn').forEach((btn) => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.textContent = expanded ? less : more;
+    });
+  }
+
+  function initMobileReadMore() {
+    const selectors = [
+      '.hero-sub',
+      '#about .about-body-text',
+      '#about .hong-profile-box p',
+      '#teaching .teaching-desc',
+      '#knowledge .section-lead'
+    ];
+    selectors.forEach((sel) => {
+      const p = document.querySelector(sel);
+      if (!p || p.dataset.clampInit) return;
+      p.dataset.clampInit = '1';
+      p.classList.add('m-clamp-p');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'm-readmore-btn';
+      btn.setAttribute('aria-expanded', 'false');
+      p.insertAdjacentElement('afterend', btn);
+      btn.addEventListener('click', () => {
+        const expanded = p.classList.toggle('is-expanded');
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        refreshReadMoreLabels();
+        recalcFolderSticky();
+        updateScrollSpy();
+      });
+    });
+    refreshReadMoreLabels();
+  }
+
+  function renderMobileShelfMenu() {
+    const menu = document.getElementById('m-shelf-menu');
+    if (!menu) return;
+    menu.innerHTML = folderDefs
+      .map(
+        (f, idx) =>
+          `<button type="button" class="m-shelf-item ${idx === lastActiveFolderIdx ? 'is-active' : ''}" data-m-folder="${f.id}"><em>${f.num}</em><span>${f.label}</span></button>`
+      )
+      .join('');
+    menu.querySelectorAll('.m-shelf-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.mFolder;
+        menu.hidden = true;
+        const trig = document.getElementById('m-shelf-trigger');
+        if (trig) trig.setAttribute('aria-expanded', 'false');
+        scrollToSection(id);
+      });
+    });
+  }
+
+  function initMobileShelfAndBar() {
+    renderMobileShelfMenu();
+    const trig = document.getElementById('m-shelf-trigger');
+    const menu = document.getElementById('m-shelf-menu');
+    if (trig && menu && !trig.dataset.bound) {
+      trig.dataset.bound = '1';
+      trig.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nextOpen = menu.hidden;
+        menu.hidden = !nextOpen;
+        trig.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.hidden && !e.target.closest('#folder-shelf')) {
+          menu.hidden = true;
+          trig.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // M6: Hide bottom bar while typing in any input/select/textarea
+    if (!document.body.dataset.kbBound) {
+      document.body.dataset.kbBound = '1';
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.matches && e.target.matches('input, select, textarea')) {
+          document.body.classList.add('m-kb-open');
+        }
+      });
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const ae = document.activeElement;
+          const isField = ae && ae.matches && ae.matches('input, select, textarea');
+          if (!isField) document.body.classList.remove('m-kb-open');
+        }, 120);
+      });
+    }
+  }
+
   // Expose lightweight hooks for i18n.js language switching
   window._moreAiSkills = data.skills || [];
   window._moreAiFolders = folderDefs;
@@ -2258,6 +2509,9 @@
       }
     }
 
+    initMobileCarousels();
+    refreshReadMoreLabels();
+    renderMobileShelfMenu();
     recalcFolderSticky();
     updateScrollSpy();
   };
@@ -2271,6 +2525,9 @@
   renderLibrary();
   renderFooterSocials();
   initFolderStack();
+  initMobileCarousels();
+  initMobileReadMore();
+  initMobileShelfAndBar();
   syncFromHash();
   syncCloudCardCounts();
   if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {

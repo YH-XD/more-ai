@@ -860,6 +860,8 @@
     setText('mnavFree', '.mnav-free-badge', t.freeBadge, isZh);
     setText('headerCta', '.site-header .nav-cta span', t.headerCta, isZh);
     setText('floatWa', '.wa-float-btn span', t.floatWa, isZh);
+    setText('mBarClaim', '.m-bar-claim', lang === 'en' ? '🎁 Claim Free' : '🎁 Tebus Percuma', isZh);
+    setAttr('mBarClaimInq', '.m-bar-claim', 'data-inquire', !isZh && t.dyn.inquireAllSkills, isZh);
 
     // Hero
     setText('heroEyebrow', '.hero-eyebrow span:last-child', t.heroEyebrow, isZh);
@@ -1015,6 +1017,7 @@
       ['aria_dock', '.dock-nav', 'aria-label', 'Quick section navigation', 'Navigasi pantas bahagian'],
       ['aria_libf', '#library-filters', 'aria-label', 'Resource categories', 'Kategori sumber'],
       ['aria_mclose', '#modal-close', 'aria-label', 'Close', 'Tutup'],
+      ['aria_mbar', '#m-bottom-bar', 'aria-label', 'Quick actions', 'Tindakan pantas'],
       ['alt_hong', '#about .photo-frame img', 'alt', 'Hong · MORE AI Project Planning & AI Workflows', 'Hong · Perancangan Projek & Aliran Kerja AI MORE AI'],
       ['alt_aboutlogo', '.about-brand-logo', 'alt', 'MORE AI Official Logo', 'Logo Rasmi MORE AI']
     ];
