@@ -22,9 +22,20 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=18" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
 </head>
 <body>
+  <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
+  <a
+    href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E9%A2%86%E5%8F%96%2010%20%E4%B8%AA%E8%A1%8C%E4%B8%9A%20AI%20%E5%8A%A9%E7%90%86"
+    class="promo-bar"
+    target="_blank"
+    rel="noopener noreferrer"
+    data-wa-loc="顶部公告条"
+  >
+    <span>🎁 <strong>限时免费：</strong>10 个行业 AI 助理，点这里领取 →</span>
+  </a>
+
   <!-- ==================== TOP HEADER ==================== -->
   <header class="site-header" id="top">
     <div class="header-inner">
@@ -43,11 +54,11 @@
         <a href="#solutions" class="nav-link" data-nav="solutions">AI 业务方案</a>
         <a href="#teaching" class="nav-link" data-nav="teaching">实战教学</a>
         <a href="#projects" class="nav-link" data-nav="projects">实战项目</a>
-        <a href="#cooperate" class="nav-link" data-nav="cooperate">怎么合作</a>
         <a href="#knowledge" class="nav-link nav-link-featured" data-nav="knowledge">
           <span class="nav-dot" aria-hidden="true"></span>
           <span>实战资料库</span>
         </a>
+        <a href="#cooperate" class="nav-link" data-nav="cooperate">怎么合作</a>
       </nav>
 
       <div class="header-actions">
@@ -180,8 +191,14 @@
                 <span>WhatsApp 聊聊合作</span>
               </a>
 
-              <a href="#solutions" class="btn-ghost btn-lg" data-nav="solutions">
-                查看 AI 业务方案 →
+              <a
+                href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E9%A2%86%E5%8F%96%2010%20%E4%B8%AA%E8%A1%8C%E4%B8%9A%20AI%20%E5%8A%A9%E7%90%86"
+                class="btn-ghost btn-lg btn-gift-hero"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-wa-loc="首屏左侧领取按钮"
+              >
+                🎁 免费领取 10 个 AI 助理
               </a>
 
               <a
@@ -198,26 +215,40 @@
           <div class="hero-visual">
             <div class="skill-drop-stage" aria-label="Skill 大放送：10 个行业 AI 助理">
               <div class="skill-drop-glow" aria-hidden="true"></div>
-              <div class="skill-drop-panel">
+              <div class="skill-drop-panel" id="skill-drop-panel">
                 <div class="skill-drop-head">
-                  <div class="skill-drop-head-left">
-                    <span class="skill-drop-badge">🎁 免费大放送</span>
-                    <strong class="skill-drop-title">Skill 大放送 · 10 个行业 AI 助理</strong>
+                  <div class="skill-drop-head-top">
+                    <span class="skill-drop-badge">🎁 限时免费送 · Skill 大放送</span>
+                    <span class="skill-drop-hint"><i aria-hidden="true"></i>点卡片看流程</span>
                   </div>
-                  <span class="skill-drop-hint"><i aria-hidden="true"></i>点卡片看流程</span>
+                  <strong class="skill-drop-title">
+                    免费送你 <span class="skill-drop-ten">10</span> 个行业 AI 助理
+                  </strong>
+                  <p class="skill-drop-sub">把日常表格丢进去 → 直接给你可执行清单</p>
+                  <a
+                    href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E9%A2%86%E5%8F%96%2010%20%E4%B8%AA%E8%A1%8C%E4%B8%9A%20AI%20%E5%8A%A9%E7%90%86"
+                    class="skill-drop-all-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-wa-loc="首屏Skill卡片顶部领取按钮"
+                  >
+                    🎁 免费领取全套 10 个 →
+                  </a>
                 </div>
 
                 <div class="skill-drop-grid" id="skill-drop-grid"></div>
 
+                <button
+                  type="button"
+                  class="skill-drop-more-btn"
+                  id="skill-drop-more-btn"
+                  aria-expanded="false"
+                >
+                  看全部 10 个行业 ↓
+                </button>
+
                 <div class="skill-drop-foot">
-                  <span class="skill-drop-foot-note">🔥 输入日常表格 → 直接输出可执行清单</span>
-                  <a
-                    href="#wa-quick-box"
-                    class="skill-drop-all-btn"
-                    data-inquire="领取 Skill 大放送（10 个行业 AI 助理）"
-                  >
-                    免费领取全套 10 个 →
-                  </a>
+                  <span class="skill-drop-foot-note">👆 点击任意行业卡片，查看专属 3 步运作流程</span>
                 </div>
               </div>
             </div>
@@ -656,8 +687,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=17"></script>
-  <script src="./articles.js?v=17"></script>
-  <script src="./app.js?v=17"></script>
+  <script src="./data.js?v=19"></script>
+  <script src="./articles.js?v=19"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>

@@ -446,18 +446,55 @@
         });
         const primaryBtn = modalFoot.querySelector('.btn-primary');
         if (primaryBtn) {
-          const claimBtn = document.createElement('button');
-          claimBtn.type = 'button';
-          claimBtn.className = 'btn-primary';
-          claimBtn.textContent = `免费领取「${sk.title}」→`;
-          claimBtn.addEventListener('click', () => {
-            closeModal();
-            openInquiryWithTopic(`领取 Skill：${sk.industry}｜${sk.title}`);
-          });
-          primaryBtn.replaceWith(claimBtn);
+          const msg = `Hi，我想领取 10 个行业 AI 助理里的「${sk.industry} · ${sk.title}」`;
+          const directWa = `https://wa.me/601140535139?text=${encodeURIComponent(msg)}`;
+          primaryBtn.href = directWa;
+          primaryBtn.target = '_blank';
+          primaryBtn.rel = 'noopener noreferrer';
+          primaryBtn.textContent = `🎁 免费领取「${sk.title}」→`;
+          primaryBtn.dataset.waLoc = `Skill弹窗-${sk.industry}-${sk.title}`;
         }
       });
     });
+
+    // Mobile expand/collapse (first 4 vs all 10)
+    const moreBtn = document.getElementById('skill-drop-more-btn');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', () => {
+        const expanded = grid.classList.toggle('is-expanded');
+        moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        moreBtn.textContent = expanded ? '收起部分行业 ↑' : '看全部 10 个行业 ↓';
+        recalcFolderSticky();
+      });
+    }
+
+    // Subtle 2-second spotlight cycling across the 10 Skill cards (one at a time, pauses on hover)
+    const cards = Array.from(grid.querySelectorAll('.skill-drop-card'));
+    if (cards.length > 0) {
+      let spotIdx = 0;
+      let spotPaused = false;
+      const panel = document.getElementById('skill-drop-panel');
+      if (panel) {
+        panel.addEventListener('mouseenter', () => {
+          spotPaused = true;
+          cards.forEach((c) => c.classList.remove('is-spotlight'));
+        });
+        panel.addEventListener('mouseleave', () => {
+          spotPaused = false;
+        });
+      }
+      const applySpot = () => {
+        if (spotPaused || viewHome.hidden) return;
+        const limit = window.innerWidth <= 768 && !grid.classList.contains('is-expanded') ? 4 : cards.length;
+        cards.forEach((c) => c.classList.remove('is-spotlight'));
+        if (cards[spotIdx % limit]) {
+          cards[spotIdx % limit].classList.add('is-spotlight');
+        }
+        spotIdx = (spotIdx + 1) % limit;
+      };
+      applySpot();
+      setInterval(applySpot, 2000);
+    }
   }
 
   function renderSolutions() {
@@ -1151,10 +1188,12 @@
   let lastActiveFolderIdx = -2;
 
   function getStickyTop() {
+    const promo = document.querySelector('.promo-bar');
+    const ph = promo ? promo.getBoundingClientRect().height : 0;
     const header = document.querySelector('.site-header');
     const hh = header ? header.getBoundingClientRect().height : 76;
     const sh = window.innerWidth <= 768 ? 44 : 48;
-    return Math.round(hh + sh);
+    return Math.round(ph + hh + sh);
   }
 
   function hideFolderShelf() {
@@ -1310,6 +1349,13 @@
     }
     setActiveNav(current);
     updateFolderShelf(current);
+
+    // On mobile, hide floating WhatsApp button while Skill card is in first screen
+    const skillPanel = document.getElementById('skill-drop-panel');
+    if (skillPanel) {
+      const rect = skillPanel.getBoundingClientRect();
+      document.body.classList.toggle('past-hero-skill', rect.bottom < window.innerHeight * 0.45);
+    }
   }
   window.addEventListener(
     'scroll',

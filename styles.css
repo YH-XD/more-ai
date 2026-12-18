@@ -5480,3 +5480,249 @@ body.is-subview #contact .folder-ear {
   box-shadow: 0 10px 24px rgba(245, 102, 35, 0.45);
   color: #FFFFFF;
 }
+
+/* ==================== V19: PROMO BAR, SNAPPY NAV, GIFT-STYLE SKILL CARD & MOBILE UX ==================== */
+:root {
+  --promo-h: 36px;
+}
+
+.promo-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--promo-h);
+  z-index: 60;
+  background: linear-gradient(90deg, #E8520E 0%, #F56623 50%, #FF8424 100%);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 10px rgba(245, 102, 35, 0.25);
+  transform: translateZ(0);
+  transition: filter 0.15s ease;
+}
+
+.promo-bar:hover {
+  filter: brightness(1.06);
+}
+
+.promo-bar strong {
+  color: #FFE066;
+  font-weight: 900;
+}
+
+.site-header {
+  top: var(--promo-h) !important;
+}
+
+.folder-shelf {
+  top: calc(var(--promo-h) + var(--header-h)) !important;
+}
+
+main#app-main {
+  padding-top: calc(var(--promo-h) + var(--header-h)) !important;
+}
+
+/* Crisp one-off, one-on top nav highlight (no muddy multi-button transition) */
+.nav-link {
+  transition: background-color 0.08s ease, color 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease !important;
+}
+
+/* Hero left secondary button -> Gift claim style */
+.btn-gift-hero {
+  background: #FFF3E6 !important;
+  border: 1.5px solid #F56623 !important;
+  color: #D94E0F !important;
+  font-weight: 800 !important;
+}
+
+.btn-gift-hero:hover {
+  background: #FFE5CE !important;
+  color: #B83D06 !important;
+  transform: translateY(-2px);
+}
+
+/* Gift-style Skill Drop Header with giant "10" and full-width top CTA */
+.skill-drop-head {
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 18px 20px 16px !important;
+}
+
+.skill-drop-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.skill-drop-title {
+  position: relative;
+  z-index: 1;
+  font-size: 23px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.skill-drop-ten {
+  display: inline-block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 0.95;
+  color: #FFE066;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.24);
+  margin: 0 2px;
+}
+
+.skill-drop-sub {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.skill-drop-head .skill-drop-all-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: #FFC400 !important;
+  color: #151515 !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18), 0 0 0 0 rgba(255, 196, 0, 0.65);
+  animation: skillCtaBreathe 2.4s ease-in-out infinite;
+}
+
+.skill-drop-head .skill-drop-all-btn:hover {
+  background: #FFD033 !important;
+  color: #151515 !important;
+  transform: translateY(-2px);
+}
+
+@keyframes skillCtaBreathe {
+  0%, 100% { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18), 0 0 0 0 rgba(255, 224, 102, 0.65); }
+  50% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), 0 0 0 7px rgba(255, 224, 102, 0); }
+}
+
+/* 2-second spotlight highlight (one card at a time) */
+.skill-drop-card.is-spotlight {
+  border-color: #F56623 !important;
+  background: #FFF7EE !important;
+  transform: translateY(-2px) scale(1.018);
+  box-shadow: 0 10px 22px rgba(245, 102, 35, 0.2) !important;
+}
+
+.skill-drop-card.is-spotlight .skill-drop-ind {
+  background: #F56623;
+  color: #FFFFFF;
+}
+
+.skill-drop-card.is-spotlight .skill-drop-arrow {
+  color: #F56623;
+  transform: translate(1px, -1px);
+}
+
+/* Expand button (hidden on desktop, shown on mobile) */
+.skill-drop-more-btn {
+  display: none;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-top: 1px dashed #E5CEB6;
+  background: #FFF4E8;
+  color: #D94E0F;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.skill-drop-foot {
+  justify-content: center !important;
+  padding: 9px 14px !important;
+}
+
+.skill-drop-foot-note {
+  font-size: 12px !important;
+  color: #6B5E52 !important;
+  font-weight: 700 !important;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --promo-h: 34px;
+  }
+
+  .promo-bar {
+    font-size: 12px;
+  }
+
+  /* Save vertical space in mobile hero so Skill card is immediately visible */
+  .hero-copy .region-note {
+    display: none !important;
+  }
+
+  .skill-drop-head {
+    padding: 14px 15px 13px !important;
+  }
+
+  .skill-drop-title {
+    font-size: 19px !important;
+  }
+
+  .skill-drop-ten {
+    font-size: 30px;
+  }
+
+  .skill-drop-sub {
+    font-size: 12.5px;
+  }
+
+  .skill-drop-head .skill-drop-all-btn {
+    padding: 10px 14px;
+    font-size: 14px !important;
+  }
+
+  /* Show first 4 industry cards on mobile initially */
+  .skill-drop-grid:not(.is-expanded) .skill-drop-card:nth-child(n + 5) {
+    display: none;
+  }
+
+  .skill-drop-more-btn {
+    display: block;
+  }
+
+  /* Hide floating WhatsApp button on mobile until scrolled past Skill card */
+  body:not(.past-hero-skill):not(.is-subview) .wa-float-btn {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(14px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  body.past-hero-skill .wa-float-btn,
+  body.is-subview .wa-float-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+}
