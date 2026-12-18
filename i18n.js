@@ -946,7 +946,8 @@
     const fName = document.querySelector('#wa-quick-form input[name="name"]');
     const fComp = document.querySelector('#wa-quick-form select[name="company"]');
     const fOther = document.querySelector('#wa-quick-form input[name="company_other"]');
-    const fQ = document.querySelector('#wa-quick-form input[name="question"]');
+    const fQ = document.querySelector('#wa-quick-form select[name="question"]');
+    const fQOther = document.querySelector('#wa-quick-form input[name="question_other"]');
     const fTop = document.querySelector('#wa-quick-form input[name="topic"]');
     if (fName) {
       setText('fLbl_name', fName.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[0], isZh);
@@ -961,7 +962,10 @@
     }
     if (fQ) {
       setText('fLbl_q', fQ.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[2], isZh);
-      setAttr('fPh_q', fQ, 'placeholder', t.formPlaceholders && t.formPlaceholders[2], isZh);
+    }
+    if (fQOther) {
+      setText('fLbl_qother', fQOther.closest('.field').querySelector('.field-lbl-text'), lang === 'en' ? 'Please describe your problem' : 'Sila nyatakan masalah anda', isZh);
+      setAttr('fPh_qother', fQOther, 'placeholder', t.formPlaceholders && t.formPlaceholders[2], isZh);
     }
     if (fTop) {
       setText('fLbl_top', fTop.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[3], isZh);

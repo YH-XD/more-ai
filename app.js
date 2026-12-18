@@ -899,6 +899,80 @@
     if (form) toggleOtherIndustry(form);
   }
 
+  const problemOptions = [
+    {
+      id: 'wa-cs',
+      zh: 'WhatsApp 消息太多，想做自动回复 / 报名',
+      en: 'Too many WhatsApp messages — automate replies / signups',
+      ms: 'Terlalu banyak mesej WhatsApp — balas / daftar automatik'
+    },
+    {
+      id: 'crm-followup',
+      zh: '咨询过的客户没人跟进，想做自动记录（CRM）',
+      en: 'Leads not followed up — auto-tracking (CRM)',
+      ms: 'Prospek tiada susulan — rekod automatik (CRM)'
+    },
+    {
+      id: 'ops-sheets',
+      zh: '想减少库存、接单、采购、对账等重复表格工作',
+      en: 'Cut repetitive sheet work (stock, orders, PO, billing)',
+      ms: 'Kurangkan kerja jadual berulang (stok, pesanan, PO, akaun)'
+    },
+    {
+      id: 'content-video',
+      zh: '想做 AI 短视频 / 内容制作流程',
+      en: 'Build an AI short-video / content workflow',
+      ms: 'Bina aliran kerja video pendek / kandungan AI'
+    },
+    {
+      id: 'skill-product',
+      zh: '想把课程、方法或 SOP 做成可售的 AI Skill',
+      en: 'Turn my course, method or SOP into a sellable AI Skill',
+      ms: 'Tukar kursus, kaedah atau SOP jadi AI Skill boleh dijual'
+    },
+    {
+      id: 'learn-training',
+      zh: '想先了解 AI 实战教学，学会怎么用在生意上',
+      en: 'Learn how to apply AI to business (hands-on training)',
+      ms: 'Belajar cara guna AI dalam bisnes (latihan praktikal)'
+    },
+    {
+      id: 'not-sure',
+      zh: '想先聊聊，看生意最适合从哪里开始用 AI',
+      en: "Not sure where to start — let's chat first",
+      ms: 'Tak pasti mula di mana — mari berbincang dahulu'
+    }
+  ];
+
+  function populateQuestionSelect(selectEl, preserveVal) {
+    if (!selectEl) return;
+    const prev = preserveVal !== undefined ? preserveVal : selectEl.value;
+    const lang = getLang();
+    const ph =
+      lang === 'en' ? 'Please select the problem to solve' : lang === 'ms' ? 'Sila pilih masalah ingin diselesaikan' : '请选择你想解决的问题';
+    const otherLbl = lang === 'en' ? 'Other (type your own)' : lang === 'ms' ? 'Lain-lain (taip sendiri)' : '其他（自己填写）';
+    const opts = [`<option value="">${ph}</option>`];
+    problemOptions.forEach((opt) => {
+      opts.push(`<option value="${opt.id}">${opt[lang] || opt.zh}</option>`);
+    });
+    opts.push(`<option value="__other__">${otherLbl}</option>`);
+    selectEl.innerHTML = opts.join('');
+    if (prev && Array.from(selectEl.options).some((o) => o.value === prev)) {
+      selectEl.value = prev;
+    } else {
+      selectEl.value = '';
+    }
+    const form = selectEl.closest('form');
+    if (form) toggleOtherQuestion(form);
+  }
+
+  function toggleOtherQuestion(form) {
+    const sel = form.querySelector('select[name="question"]');
+    const otherWrap = form.querySelector('.field-question-other');
+    if (!sel || !otherWrap) return;
+    otherWrap.hidden = sel.value !== '__other__';
+  }
+
   function toggleOtherIndustry(form) {
     const sel = form.querySelector('select[name="company"]');
     const otherWrap = form.querySelector('.field-company-other');
@@ -945,7 +1019,8 @@
     const name = (fd.get('name') || '').toString().trim();
     const companyVal = (fd.get('company') || '').toString().trim();
     const companyOther = (fd.get('company_other') || '').toString().trim();
-    const question = (fd.get('question') || '').toString().trim();
+    const questionVal = (fd.get('question') || '').toString().trim();
+    const questionOther = (fd.get('question_other') || '').toString().trim();
     const topic = (fd.get('topic') || '').toString().trim();
     const claimMode = form.dataset.claimMode === '1' || isClaimTopic(topic);
 
@@ -955,6 +1030,15 @@
     } else if (companyVal) {
       const sk = (data.skills || []).find((x) => x.id === companyVal);
       company = sk ? sk.industry : companyVal;
+    }
+
+    let question = '';
+    if (questionVal === '__other__') {
+      question = questionOther;
+    } else if (questionVal) {
+      const lang = getLang();
+      const po = problemOptions.find((x) => x.id === questionVal);
+      question = po ? (po[lang] || po.zh) : questionVal;
     }
 
     // A2: Non-claim mode with all fields empty -> default WhatsApp URL
@@ -989,6 +1073,11 @@
       populateIndustrySelect(sel);
       sel.addEventListener('change', () => toggleOtherIndustry(form));
     }
+    const qSel = form.querySelector('select[name="question"]');
+    if (qSel) {
+      populateQuestionSelect(qSel);
+      qSel.addEventListener('change', () => toggleOtherQuestion(form));
+    }
     form.addEventListener('submit', (e) => handleInquirySubmit(form, e));
   }
 
@@ -1011,7 +1100,11 @@
         </label>
         <label class="field field-wide">
           <span><em class="field-lbl-text">${s.lbls.question}</em></span>
-          <input type="text" name="question" placeholder="${escapeAttr(s.phs.question)}" />
+          <select name="question" class="field-select"></select>
+        </label>
+        <label class="field field-wide field-question-other" hidden>
+          <span><em class="field-lbl-text">${getLang() === 'en' ? 'Please describe your problem' : getLang() === 'ms' ? 'Sila nyatakan masalah anda' : '请填写你想解决的问题'}</em></span>
+          <input type="text" name="question_other" placeholder="${escapeAttr(s.phs.question)}" />
         </label>
         <label class="field field-wide">
           <span><em class="field-lbl-text">${s.lbls.topic}</em></span>
@@ -1079,8 +1172,13 @@
     if (preserveValues) {
       if (preserveValues.name) form.querySelector('input[name="name"]').value = preserveValues.name;
       if (preserveValues.company_other) form.querySelector('input[name="company_other"]').value = preserveValues.company_other;
-      if (preserveValues.question) form.querySelector('input[name="question"]').value = preserveValues.question;
+      if (preserveValues.question !== undefined) {
+        const qSel = form.querySelector('select[name="question"]');
+        populateQuestionSelect(qSel, preserveValues.question);
+      }
+      if (preserveValues.question_other) form.querySelector('input[name="question_other"]').value = preserveValues.question_other;
       toggleOtherIndustry(form);
+      toggleOtherQuestion(form);
     }
     applyFormMode(null, form, { topic: topicText, skillIdx: sk ? skillIdx : null });
 
@@ -2125,6 +2223,8 @@
     if (bottomForm) {
       const sel = bottomForm.querySelector('select[name="company"]');
       populateIndustrySelect(sel);
+      const qSel = bottomForm.querySelector('select[name="question"]');
+      populateQuestionSelect(qSel);
       const topicEl = bottomForm.querySelector('input[name="topic"]');
       if (topicEl && bottomTopicMeta) topicEl.value = formatClaimTopicText(bottomTopicMeta);
       applyFormMode(bottomBox, bottomForm, { topic: topicEl ? topicEl.value : '' });
@@ -2138,7 +2238,8 @@
           name: (mf.querySelector('input[name="name"]') || {}).value || '',
           company: (mf.querySelector('select[name="company"]') || {}).value || '',
           company_other: (mf.querySelector('input[name="company_other"]') || {}).value || '',
-          question: (mf.querySelector('input[name="question"]') || {}).value || ''
+          question: (mf.querySelector('select[name="question"]') || {}).value || '',
+          question_other: (mf.querySelector('input[name="question_other"]') || {}).value || ''
         };
         openClaimModal({ ...activeClaimModalState, preserveValues: pv });
       }
