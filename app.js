@@ -834,7 +834,7 @@
     session_duration: '停留时长'
   };
 
-  if (analyticsCfg.gaMeasurementId) {
+  if (analyticsCfg.gaMeasurementId && typeof window.gtag !== 'function') {
     const s = document.createElement('script');
     s.async = true;
     s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(analyticsCfg.gaMeasurementId)}`;
@@ -897,7 +897,7 @@
     if (st.logs.length > 100) st.logs.length = 100;
     saveStats(st);
 
-    if (typeof window.gtag === 'function' && analyticsCfg.gaMeasurementId) {
+    if (typeof window.gtag === 'function' && analyticsCfg.gaMeasurementId && type !== 'page_view') {
       window.gtag('event', type, { item_id: id, item_label: label, ...extra });
     }
     if (analyticsCfg.webhookUrl) {
