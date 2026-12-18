@@ -267,6 +267,136 @@
     return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#FFE2CE" fill-opacity="0.65"/><path d="M7 15l3-3 2.5 2.5L17 10"/><circle cx="17" cy="10" r="1.4" fill="currentColor"/></svg>`;
   }
 
+  // 首屏右侧：Skill 大放送（10 个行业 AI 助理）
+  const heroSkills = [
+    {
+      industry: '五金批发',
+      title: '库存助理',
+      desc: '扣掉已经留货的数量，算出真正能卖多少。',
+      input: '库存表、未出货订单',
+      output: '可售数量和缺货清单'
+    },
+    {
+      industry: '食品批发',
+      title: '接单助理',
+      desc: '把客户发来的 WhatsApp 订单整理成销售单草稿，标出缺规格或单位不清的品项。',
+      input: '客户消息、SKU 表',
+      output: 'Sales Order 草稿'
+    },
+    {
+      industry: '连锁零售',
+      title: '补货助理',
+      desc: '看各店销量、现有库存和在途货，提出哪间店该调货、哪些品项该补。',
+      input: '门市销量、库存、在途 PO',
+      output: '调货与补货建议'
+    },
+    {
+      industry: '餐饮中央厨房',
+      title: '采购助理',
+      desc: '按门市需求汇总食材数量，核对供应商价目和到货日，再准备采购单。',
+      input: '门市订货表、供应商价目',
+      output: 'PO 草稿'
+    },
+    {
+      industry: '建材贸易',
+      title: '询价助理',
+      desc: '对齐不同供应商的包装单位、起订量和交期，让采购看清差别。',
+      input: '供应商报价、历史采购记录',
+      output: '比价表'
+    },
+    {
+      industry: '家具制造',
+      title: '备料助理',
+      desc: '按确认订单和物料清单检查哪款料不够，哪些生产批次可能受影响。',
+      input: '订单、BOM、库存表',
+      output: '缺料清单'
+    },
+    {
+      industry: '装修工程',
+      title: '变更助理',
+      desc: '找出这版图纸改了哪些尺寸和数量，整理给项目负责人复核。',
+      input: '前后版本、报价单',
+      output: '变更项目清单'
+    },
+    {
+      industry: '仓储物流',
+      title: '出货助理',
+      desc: '比对订单、出库记录和签收单，找出哪些品项少送或还没签收。',
+      input: '订单、DO、签收单',
+      output: '未交齐与异常清单'
+    },
+    {
+      industry: '汽车零件贸易',
+      title: '查件助理',
+      desc: '根据车型、年份和零件号查目录，列出候选件与还要确认的规格。',
+      input: '产品目录、适配资料',
+      output: '候选件和核对项'
+    },
+    {
+      industry: '设备经销',
+      title: '收款助理',
+      desc: '把入账记录和发票先配对，列出逾期、少付或暂时配不到的款项。',
+      input: 'Invoice、银行入账、账龄表',
+      output: '应收跟进清单'
+    }
+  ];
+
+  function renderHeroSkillDrop() {
+    const grid = document.getElementById('skill-drop-grid');
+    if (!grid) return;
+    grid.innerHTML = heroSkills
+      .map(
+        (sk, idx) => `
+      <button type="button" class="skill-drop-card" data-skill-idx="${idx}" aria-label="${sk.industry}：${sk.title}，点击查看详情">
+        <span class="skill-drop-top">
+          <span class="skill-drop-ind">${sk.industry}</span>
+          <span class="skill-drop-arrow" aria-hidden="true">↗</span>
+        </span>
+        <strong class="skill-drop-name">${sk.title}</strong>
+        <span class="skill-drop-out">→ ${sk.output}</span>
+      </button>`
+      )
+      .join('');
+
+    grid.querySelectorAll('.skill-drop-card').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sk = heroSkills[Number(btn.dataset.skillIdx)];
+        if (!sk) return;
+        trackEvent('view_skill', `skill:${sk.industry}-${sk.title}`, `${sk.industry}｜${sk.title}`);
+        openModal({
+          kicker: `🎁 Skill 大放送 · ${sk.industry}`,
+          title: `${sk.title}`,
+          html: `
+            <p class="skill-detail-desc">${sk.desc}</p>
+            <div class="skill-detail-io">
+              <div class="skill-io-box">
+                <span class="skill-io-label">你只需要丢给 AI</span>
+                <strong>${sk.input}</strong>
+              </div>
+              <span class="skill-io-arrow" aria-hidden="true">→</span>
+              <div class="skill-io-box is-out">
+                <span class="skill-io-label">AI 直接帮你产出</span>
+                <strong>${sk.output}</strong>
+              </div>
+            </div>
+            <p class="skill-detail-tip">想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。</p>`
+        });
+        const primaryBtn = modalFoot.querySelector('.btn-primary');
+        if (primaryBtn) {
+          const claimBtn = document.createElement('button');
+          claimBtn.type = 'button';
+          claimBtn.className = 'btn-primary';
+          claimBtn.textContent = `免费领取「${sk.title}」→`;
+          claimBtn.addEventListener('click', () => {
+            closeModal();
+            openInquiryWithTopic(`领取 Skill：${sk.industry}｜${sk.title}`);
+          });
+          primaryBtn.replaceWith(claimBtn);
+        }
+      });
+    });
+  }
+
   function renderSolutions() {
     const el = document.getElementById('solutions-grid');
     if (!el) return;
@@ -1605,6 +1735,7 @@
   renderProjects();
   renderFeaturedLibrary();
   renderCooperate();
+  renderHeroSkillDrop();
   renderLibrary();
   renderFooterSocials();
   initFolderStack();
