@@ -830,7 +830,8 @@
     copy_prompt: '复制提示词',
     click_whatsapp: 'WhatsApp 点击',
     select_topic: '选定合作项目',
-    click_social: '社交平台点击'
+    click_social: '社交平台点击',
+    session_duration: '停留时长'
   };
 
   if (analyticsCfg.gaMeasurementId) {
@@ -849,7 +850,7 @@
       const raw = localStorage.getItem(STATS_KEY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    return { views: 0, items: {}, logs: [] };
+    return { views: 0, totalSeconds: 0, sessionCount: 0, items: {}, logs: [] };
   }
 
   function saveStats(st) {
@@ -864,11 +865,24 @@
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
 
-  function trackEvent(type, id, label) {
+  function formatDuration(sec) {
+    const s = Math.round(Number(sec) || 0);
+    if (s <= 0) return '暂无';
+    if (s < 60) return `${s} 秒`;
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return rem ? `${m} 分 ${rem} 秒` : `${m} 分钟`;
+  }
+
+  function trackEvent(type, id, label, extra = {}) {
     const now = formatNow();
     const st = loadStats();
     if (type === 'page_view') {
       st.views = (st.views || 0) + 1;
+    } else if (type === 'session_duration') {
+      const sec = Math.max(0, Number(extra.seconds) || 0);
+      st.totalSeconds = (st.totalSeconds || 0) + sec;
+      st.sessionCount = (st.sessionCount || 0) + 1;
     } else {
       st.items = st.items || {};
       const prev = st.items[id] || { type, label, count: 0, lastAt: '' };
@@ -884,16 +898,22 @@
     saveStats(st);
 
     if (typeof window.gtag === 'function' && analyticsCfg.gaMeasurementId) {
-      window.gtag('event', type, { item_id: id, item_label: label });
+      window.gtag('event', type, { item_id: id, item_label: label, ...extra });
     }
     if (analyticsCfg.webhookUrl) {
+      const payload = JSON.stringify({ time: now, type, id, label, ...extra, page: window.location.href });
       try {
-        fetch(analyticsCfg.webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ time: now, type, id, label, page: window.location.href })
-        });
+        if (type === 'session_duration' && navigator.sendBeacon) {
+          navigator.sendBeacon(analyticsCfg.webhookUrl, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
+        } else {
+          fetch(analyticsCfg.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            keepalive: true,
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          });
+        }
       } catch {}
     }
   }
@@ -913,11 +933,13 @@
       banner.innerHTML = noteHtml;
     }
 
-    const items = Object.values(st.items || {}).filter((i) => i.type !== 'page_view' && i.type !== 'test');
+    const items = Object.values(st.items || {}).filter((i) => i.type !== 'page_view' && i.type !== 'test' && i.type !== 'session_duration');
     const sumBy = (t) => items.filter((i) => i.type === t).reduce((s, i) => s + Number(i.count || 0), 0);
+    const avgSec = st.sessionCount > 0 ? st.totalSeconds / st.sessionCount : (st.avgSeconds || 0);
 
     const kpis = [
       { label: '页面总浏览', val: Number(st.views || 0) },
+      { label: '平均停留时长', val: formatDuration(avgSec) },
       { label: '在线阅读次数', val: sumBy('read_article') },
       { label: 'Word 下载次数', val: sumBy('download_word') },
       { label: '视频播放次数', val: sumBy('play_video') },
@@ -1024,10 +1046,41 @@
   const resetBtn = document.getElementById('stats-reset-btn');
   if (resetBtn) {
     resetBtn.addEventListener('click', () => {
-      saveStats({ views: 0, items: {}, logs: [] });
+      saveStats({ views: 0, totalSeconds: 0, sessionCount: 0, items: {}, logs: [] });
       renderStats();
       showToast('已清空本机统计记录。');
     });
+  }
+
+  // Track session duration (fires reliably via sendBeacon on tab hide / close)
+  if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {
+    let activeSince = Date.now();
+    let accumulatedMs = 0;
+    let durationSent = false;
+
+    const flushDuration = () => {
+      if (durationSent) return;
+      if (activeSince) {
+        accumulatedMs += Date.now() - activeSince;
+        activeSince = 0;
+      }
+      const sec = Math.min(1800, Math.round(accumulatedMs / 1000));
+      if (sec >= 2) {
+        durationSent = true;
+        trackEvent('session_duration', 'session:duration', `${sec} 秒`, { seconds: sec });
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushDuration();
+      } else {
+        activeSince = Date.now();
+        accumulatedMs = 0;
+        durationSent = false;
+      }
+    });
+    window.addEventListener('pagehide', flushDuration);
   }
 
   // Gentle Ambient Music & Tactile Button Sound Effects (Web Audio API)

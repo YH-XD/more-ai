@@ -4046,3 +4046,11 @@ button, input, select, textarea {
     justify-content: center;
   }
 }
+
+
+/* 6 张统计 KPI 卡在桌面端改为 3×2 整齐排版 */
+@media (min-width: 1025px) {
+  .stats-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
