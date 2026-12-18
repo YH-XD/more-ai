@@ -6621,3 +6621,290 @@ html, body {
   background: #FFFFFF !important;
   border-color: #E4E4E7 !important;
 }
+
+/* ==================== V27: CONTRAST, TEXT LOGO, CLAIM MODAL & MOBILE POLISH ==================== */
+/* C1: Replace low-contrast light gold/yellow on light backgrounds with --gold-text (#8A6500, ~5.3:1) */
+.modal-kicker,
+.field input.is-prefilled,
+.text-action,
+.wf-node-badge,
+.wf-step-num,
+.prompt-num,
+.copy-btn,
+.article-meta-item,
+.article-list li::marker,
+.article-callout strong,
+.card-num,
+.back-link:hover,
+.skill-detail-ind,
+.skill-flow-io-mini,
+.skill-flow-conn,
+.section-kicker,
+.stats-kpi-label,
+.stats-kpi-val,
+.mnav-arrow,
+.doc-badge {
+  color: var(--gold-text) !important;
+}
+
+/* Keep yellow text bright on dark backgrounds */
+.teaching-banner .section-kicker,
+#contact .section-kicker,
+.teaching-banner .kw-orange,
+.promo-bar strong,
+.brand-wordmark em {
+  color: #FFC107 !important;
+}
+
+.field input.is-prefilled {
+  background: #FFFDF2 !important;
+  border-color: #E6C65C !important;
+  font-weight: 700;
+}
+
+/* C2: Clean text-only header logo ("MORE" black + "AI" gold + gold dot) */
+.brand-text-logo {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  text-decoration: none;
+}
+
+.brand-dot-icon {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #FFC107;
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.25);
+  flex-shrink: 0;
+}
+
+.brand-text-logo .brand-wordmark {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #151515 !important;
+  line-height: 1;
+}
+
+.brand-text-logo .brand-wordmark em {
+  font-style: normal;
+  color: #D49B00 !important;
+  background: #151515;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-left: 2px;
+  font-size: 20px;
+}
+
+@media (max-width: 768px) {
+  .brand-text-logo .brand-wordmark {
+    font-size: 18px;
+  }
+
+  .brand-text-logo .brand-wordmark em {
+    font-size: 16.5px;
+    padding: 2px 5px;
+  }
+
+  .brand-dot-icon {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+/* Full official logo inside About section (160-200px wide, dark sleek frame so white letters pop) */
+.about-brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #151515;
+  border: 1px solid rgba(255, 193, 7, 0.42);
+  margin-bottom: 16px;
+  box-shadow: 0 8px 20px rgba(21, 21, 21, 0.12);
+}
+
+.about-brand-logo {
+  display: block;
+  width: 184px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* C3: Mobile Skill Drop short badge (<= 600px) & 100% width aligned with hero buttons */
+.skill-drop-badge .badge-short {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .skill-drop-badge {
+    white-space: nowrap !important;
+  }
+
+  .skill-drop-badge .badge-full {
+    display: none;
+  }
+
+  .skill-drop-badge .badge-short {
+    display: inline;
+  }
+
+  .hero-visual,
+  .skill-drop-stage,
+  .skill-drop-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* C4: Single-line ellipsis on hero quick-jump dock subtitles with space for arrow */
+.dock-card .dock-text {
+  min-width: 0;
+  flex: 1;
+  padding-right: 6px;
+}
+
+.dock-card .dock-title,
+.dock-card .dock-desc {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-card .dock-arrow {
+  flex-shrink: 0;
+}
+
+/* A2 & A3: Form guidance, "Recommended" tag, and select dropdown */
+.claim-guide-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FFF8E1;
+  border: 1px solid #FFE082;
+  color: #5C4300;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.field > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.field-lbl-text {
+  font-style: normal;
+}
+
+.field-rec-tag {
+  font-style: normal;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  border: 1px solid #D4D4D8;
+  color: #52525B;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.field-select {
+  width: 100%;
+  height: 48px;
+  padding: 0 36px 0 14px;
+  border-radius: var(--radius-input);
+  border: 1.5px solid var(--border);
+  background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.field-select:focus {
+  outline: none;
+  border-color: #151515;
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.28);
+}
+
+/* A4: Claim modal & mobile scroll / keyboard safety */
+.modal-back-flow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #E4E4E7;
+  background: #F6F6F7;
+  color: #151515;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-back-flow-btn:hover {
+  background: #E4E4E7;
+}
+
+.modal-claim-head {
+  margin-bottom: 14px;
+}
+
+.modal-claim-head p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.modal-claim-form .wa-form-grid {
+  gap: 12px;
+}
+
+.modal-claim-form .wa-form-foot {
+  margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+  .modal-backdrop {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+
+  .modal-panel.is-claim-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh !important;
+    border-radius: 22px 22px 0 0 !important;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-panel.is-claim-modal .modal-body {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 28px !important;
+  }
+
+  .modal-panel.is-claim-modal .wa-form-foot {
+    position: sticky;
+    bottom: 0;
+    background: #FFFFFF;
+    padding: 12px 0 4px;
+    border-top: 1px solid #E5E5E7;
+  }
+}

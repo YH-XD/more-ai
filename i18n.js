@@ -27,6 +27,7 @@
       heroCtaWa: 'Chat on WhatsApp',
       heroCtaGift: '🎁 Claim 10 Free AI Assistants',
       skillBadge: '🎁 Free Gift · Skill Drop',
+      skillBadgeShort: '🎁 Free Gift',
       skillHint: '<i aria-hidden="true"></i>Tap to view flow',
       skillTitle: 'Get <span class="skill-drop-ten">10</span> Industry AI Assistants Free',
       skillSub: 'Drop in your daily sheets → get ready-to-use action lists',
@@ -37,10 +38,10 @@
       dockLabel: 'Quick Jump · Choose a section',
       dockHint: 'Click below to jump directly ↓',
       dock: [
-        { title: 'AI Solutions', desc: 'AI CS · AI PA · AI CRM' },
-        { title: 'Hands-On Training', desc: 'Sell before use, use before learn' },
-        { title: 'Real Projects', desc: 'Live workflows & video demos' },
-        { title: 'Resource Library', desc: '10 Guides · 48 Prompts' }
+        { title: 'AI Solutions', desc: 'CS · PA · CRM' },
+        { title: 'Hands-On Training', desc: 'Sell first, then learn' },
+        { title: 'Real Projects', desc: 'Workflows & demos' },
+        { title: 'Resource Library', desc: '10 guides · 48 prompts' }
       ],
       aboutKicker: 'ABOUT US',
       aboutHeading: 'About MORE AI',
@@ -122,6 +123,7 @@
         freeWord: 'Free · Word Template',
         readCount: (n) => `Read <strong class="card-count-num">${n}</strong> times`,
         wordCount: (n) => `Downloaded <strong class="card-count-num">${n}</strong> times`,
+        coopOption: (num) => `Option ${num}`,
         solBtn: (code) => `Ask about ${code} →`,
         wfStatus: 'Running',
         wfWaTitle: 'Automation · WhatsApp Signup',
@@ -177,6 +179,7 @@
       heroCtaWa: 'Sembang di WhatsApp',
       heroCtaGift: '🎁 Tebus 10 Pembantu AI Percuma',
       skillBadge: '🎁 Percuma · Koleksi Skill',
+      skillBadgeShort: '🎁 Percuma',
       skillHint: '<i aria-hidden="true"></i>Tekan lihat aliran',
       skillTitle: 'Percuma <span class="skill-drop-ten">10</span> Pembantu AI Industri',
       skillSub: 'Masukkan jadual harian → terus dapat senarai tindakan',
@@ -187,10 +190,10 @@
       dockLabel: 'Pintas Pantas · Pilih bahagian',
       dockHint: 'Klik di bawah untuk terus ke bahagian ↓',
       dock: [
-        { title: 'Solusi Bisnes AI', desc: 'AI CS · AI PA · AI CRM' },
-        { title: 'Latihan Praktikal', desc: 'Jual dulu, guna dulu, belajar kemudian' },
-        { title: 'Projek Sebenar', desc: 'Aliran kerja & demo video' },
-        { title: 'Pustaka Sumber', desc: '10 Panduan · 48 Prompt' }
+        { title: 'Solusi Bisnes AI', desc: 'CS · PA · CRM' },
+        { title: 'Latihan Praktikal', desc: 'Jual dulu, baru belajar' },
+        { title: 'Projek Sebenar', desc: 'Aliran kerja & demo' },
+        { title: 'Pustaka Sumber', desc: '10 panduan · 48 prompt' }
       ],
       aboutKicker: 'TENTANG KAMI',
       aboutHeading: 'Tentang MORE AI',
@@ -272,6 +275,7 @@
         freeWord: 'Percuma · Templat Word',
         readCount: (n) => `Dibaca <strong class="card-count-num">${n}</strong> kali`,
         wordCount: (n) => `Dimuat turun <strong class="card-count-num">${n}</strong> kali`,
+        coopOption: (num) => `Pilihan ${num}`,
         solBtn: (code) => `Tanya tentang ${code} →`,
         wfStatus: 'Aktif',
         wfWaTitle: 'Automasi · Pendaftaran WhatsApp',
@@ -336,7 +340,7 @@
           title: 'MORE AI Sharing | WhatsApp Signup Flow',
           summary: 'Visitors enter WhatsApp from ads or invites. AI CS sends the matching signup link by keyword and logs source & progress into Google Sheets for easy follow-up.',
           steps: [
-            { badge: '入口', title: 'Ads / Event Invites', desc: 'Visitor enters WhatsApp chat and sends a trigger keyword' },
+            { badge: 'Entry', title: 'Ads / Event Invites', desc: 'Visitor enters WhatsApp chat and sends a trigger keyword' },
             { badge: 'AI CS', title: 'Auto-Reply & Send Link', desc: 'Detects intent, answers FAQs, and sends the right signup page' },
             { badge: 'Google Sheets', title: 'Auto-Log Source & Status', desc: 'Writes channel source and signup status in real time for follow-up' }
           ]
@@ -346,7 +350,7 @@
           title: 'AI Marketing Consult | Booking Manager',
           summary: 'Manages consultation bookings with Google Sheets and Google Calendar — keeping time slots, meeting links, and booking status in one workflow.',
           steps: [
-            { badge: '预约登记', title: 'Collect Time & Needs', desc: 'Client confirms preferred date and key business question' },
+            { badge: 'Booking', title: 'Collect Time & Needs', desc: 'Client confirms preferred date and key business question' },
             { badge: 'Google Calendar', title: 'Sync Calendar & Link', desc: 'Auto-creates calendar event with online meeting link, zero double-booking' },
             { badge: 'Google Sheets', title: 'Track Booking Status', desc: 'Pending, confirmed, and completed at a glance for next follow-up' }
           ]
@@ -537,7 +541,7 @@
           title: 'Sesi Perkongsian MORE AI | Aliran Daftar WhatsApp',
           summary: 'Pengguna masuk ke WhatsApp dari iklan atau jemputan. AI CS menghantar pautan daftar mengikut kata kunci dan merekod sumber serta status ke Google Sheets.',
           steps: [
-            { badge: '入口', title: 'Iklan / Jemputan Acara', desc: 'Pelawat masuk ke WhatsApp dan hantar kata kunci pencetus' },
+            { badge: 'Masuk', title: 'Iklan / Jemputan Acara', desc: 'Pelawat masuk ke WhatsApp dan hantar kata kunci pencetus' },
             { badge: 'AI CS', title: 'Balas & Hantar Pautan', desc: 'Mengesan niat, menjawab soalan lazim dan menghantar halaman daftar' },
             { badge: 'Google Sheets', title: 'Rekod Sumber & Status', desc: 'Menulis sumber saluran dan status pendaftaran secara masa nyata' }
           ]
@@ -547,7 +551,7 @@
           title: 'Konsultasi AI Marketing | Urus Temujanji',
           summary: 'Mengurus tempahan konsultasi menggunakan Google Sheets dan Google Calendar — menyatukan masa, pautan mesyuarat dan status dalam satu aliran.',
           steps: [
-            { badge: '预约登记', title: 'Kumpul Masa & Keperluan', desc: 'Pelanggan sahkan tarikh sesuai dan isu bisnes utama' },
+            { badge: 'Tempahan', title: 'Kumpul Masa & Keperluan', desc: 'Pelanggan sahkan tarikh sesuai dan isu bisnes utama' },
             { badge: 'Google Calendar', title: 'Segerak Kalendar & Pautan', desc: 'Cipta acara kalendar dan pautan mesyuarat automatik tanpa bertindih' },
             { badge: 'Google Sheets', title: 'Pantau Status Tempahan', desc: 'Menunggu, disahkan dan selesai jelas dilihat untuk susulan' }
           ]
@@ -777,6 +781,7 @@
       if (p.steps && o.steps) {
         p.steps.forEach((st, j) => {
           const ts = t && t.steps && t.steps[j];
+          st.badge = ts && ts.badge ? ts.badge : o.steps[j].badge;
           st.title = ts ? ts.title : o.steps[j].title;
           st.desc = ts ? ts.desc : o.steps[j].desc;
         });
@@ -866,7 +871,8 @@
     setAttr('heroGiftInq', '.btn-gift-hero', 'data-inquire', !isZh && t.dyn.inquireAllSkills, isZh);
 
     // Skill drop card
-    setText('skillBadge', '.skill-drop-badge', t.skillBadge, isZh);
+    setText('skillBadge', '.skill-drop-badge .badge-full', t.skillBadge, isZh);
+    setText('skillBadgeShort', '.skill-drop-badge .badge-short', t.skillBadgeShort, isZh);
     setHtml('skillHint', '.skill-drop-hint', t.skillHint, isZh);
     setHtml('skillTitle', '.skill-drop-title', t.skillTitle, isZh);
     setText('skillSub', '.skill-drop-sub', t.skillSub, isZh);
@@ -937,10 +943,30 @@
     setText('coopL', '#cooperate .section-lead', t.coopLead, isZh);
     setText('formT', '#wa-quick-box .wa-quick-head h3', t.formTitle, isZh);
     setText('formS', '#wa-quick-box .wa-quick-head p', t.formSub, isZh);
-    document.querySelectorAll('#wa-quick-form .field').forEach((field, i) => {
-      setText(`fLbl_${i}`, field.querySelector('span'), t.formLabels && t.formLabels[i], isZh);
-      setAttr(`fPh_${i}`, field.querySelector('input'), 'placeholder', t.formPlaceholders && t.formPlaceholders[i], isZh);
-    });
+    const fName = document.querySelector('#wa-quick-form input[name="name"]');
+    const fComp = document.querySelector('#wa-quick-form select[name="company"]');
+    const fOther = document.querySelector('#wa-quick-form input[name="company_other"]');
+    const fQ = document.querySelector('#wa-quick-form input[name="question"]');
+    const fTop = document.querySelector('#wa-quick-form input[name="topic"]');
+    if (fName) {
+      setText('fLbl_name', fName.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[0], isZh);
+      setAttr('fPh_name', fName, 'placeholder', t.formPlaceholders && t.formPlaceholders[0], isZh);
+    }
+    if (fComp) {
+      setText('fLbl_comp', fComp.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[1], isZh);
+    }
+    if (fOther) {
+      setText('fLbl_other', fOther.closest('.field').querySelector('.field-lbl-text'), lang === 'en' ? 'Please enter your industry' : 'Sila nyatakan industri anda', isZh);
+      setAttr('fPh_other', fOther, 'placeholder', t.formPlaceholders && t.formPlaceholders[1], isZh);
+    }
+    if (fQ) {
+      setText('fLbl_q', fQ.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[2], isZh);
+      setAttr('fPh_q', fQ, 'placeholder', t.formPlaceholders && t.formPlaceholders[2], isZh);
+    }
+    if (fTop) {
+      setText('fLbl_top', fTop.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[3], isZh);
+      setAttr('fPh_top', fTop, 'placeholder', t.formPlaceholders && t.formPlaceholders[3], isZh);
+    }
     setText('formSubBtn', '#wa-quick-form button[type="submit"] span', t.formSubmit, isZh);
     setText('formHint', '#wa-quick-form .form-hint', t.formHint, isZh);
 
@@ -955,6 +981,46 @@
       setText(`libF_${f}`, btn, t.libFilters && t.libFilters[f], isZh);
     });
     setAttr('libSearch', '#library-search', 'placeholder', t.libSearch, isZh);
+
+    // B3: Update all wa.me direct links to current language greeting
+    const waNum = (window.KAIGE_DATA && window.KAIGE_DATA.config && window.KAIGE_DATA.config.whatsappNumber) || '601140535139';
+    const greeting =
+      lang === 'en'
+        ? "Hi, I'd like to know more about MORE AI."
+        : lang === 'ms'
+          ? 'Hi, saya nak tahu lebih lanjut tentang MORE AI.'
+          : (window.KAIGE_DATA && window.KAIGE_DATA.config && window.KAIGE_DATA.config.whatsappDefaultText) || '';
+    const langWaHref = `https://wa.me/${waNum}?text=${encodeURIComponent(greeting)}`;
+    document.querySelectorAll('a[href*="wa.me"]').forEach((a, i) => {
+      setAttr(`waHref_${i}`, a, 'href', langWaHref, isZh);
+    });
+
+    // B5: Translate aria-labels & image alts
+    const ariaMap = [
+      ['aria_brand', '.brand', 'aria-label', 'MORE AI Home', 'Laman Utama MORE AI'],
+      ['aria_topnav', '.top-nav', 'aria-label', 'Main navigation', 'Navigasi utama'],
+      ['aria_mnav', '.mobile-nav-drawer', 'aria-label', 'Mobile navigation', 'Navigasi mudah alih'],
+      ['aria_mbtn', '#mobile-menu-btn', 'aria-label', 'Open navigation menu', 'Buka menu navigasi'],
+      ['aria_music', '#float-music-btn', 'aria-label', 'Toggle background music', 'Tukar muzik latar'],
+      ['aria_music_t', '#float-music-btn', 'title', 'Toggle background music', 'Tukar muzik latar'],
+      ['aria_top', '#float-top-btn', 'aria-label', 'Back to top', 'Kembali ke atas'],
+      ['aria_top_t', '#float-top-btn', 'title', 'Back to top', 'Kembali ke atas'],
+      ['aria_fwa', '.wa-float-btn', 'aria-label', 'Chat on WhatsApp', 'Sembang di WhatsApp'],
+      ['aria_shelf', '#folder-shelf', 'aria-label', 'Current section navigation', 'Navigasi bahagian semasa'],
+      ['aria_skillstage', '.skill-drop-stage', 'aria-label', 'Skill Drop: 10 Industry AI Assistants', 'Koleksi Skill: 10 Pembantu AI Industri'],
+      ['aria_dock', '.dock-nav', 'aria-label', 'Quick section navigation', 'Navigasi pantas bahagian'],
+      ['aria_libf', '#library-filters', 'aria-label', 'Resource categories', 'Kategori sumber'],
+      ['aria_mclose', '#modal-close', 'aria-label', 'Close', 'Tutup'],
+      ['alt_hong', '#about .photo-frame img', 'alt', 'Hong · MORE AI Project Planning & AI Workflows', 'Hong · Perancangan Projek & Aliran Kerja AI MORE AI'],
+      ['alt_aboutlogo', '.about-brand-logo', 'alt', 'MORE AI Official Logo', 'Logo Rasmi MORE AI']
+    ];
+    ariaMap.forEach(([k, sel, attr, enVal, msVal]) => {
+      setAttr(k, sel, attr, lang === 'en' ? enVal : msVal, isZh);
+    });
+    setText('sr_search', '.search-box .sr-only', lang === 'en' ? 'Search resources' : 'Cari sumber', isZh);
+    // Translate data-inquire on static buttons so form topic & toast match language
+    setAttr('teachInq', '#teaching .teaching-actions a', 'data-inquire', lang === 'en' ? 'Explore Training' : 'Ketahui Latihan', isZh);
+    setAttr('headerEvt', '#header-event-btn', 'data-label', lang === 'en' ? 'Register' : 'Daftar', isZh);
 
     // Footer
     setText('ftK', '#contact .section-kicker', t.footerKicker, isZh);
@@ -979,6 +1045,12 @@
     document.querySelectorAll('.video-play-hint').forEach((el) => {
       el.textContent = dyn.playHint;
     });
+    document.querySelectorAll('.video-demo-card[aria-label]').forEach((card) => {
+      const cur = card.getAttribute('aria-label') || '';
+      if (cur.startsWith('播放 ')) {
+        card.setAttribute('aria-label', `${lang === 'en' ? 'Play' : 'Main'} ${cur.slice(3)}`);
+      }
+    });
     document.querySelectorAll('.video-nudge-text').forEach((el) => {
       el.textContent = dyn.videoNudge;
     });
@@ -991,21 +1063,27 @@
       const b = proofCards[0].querySelector('.proof-shot-badge');
       const z = proofCards[0].querySelector('.proof-shot-zoom');
       const c = proofCards[0].querySelector('.proof-shot-cap');
+      const img = proofCards[0].querySelector('img');
       if (b) b.textContent = dyn.proofAicsBadge;
       if (z) z.textContent = dyn.zoom;
       if (c) c.textContent = dyn.proofAicsCap;
       proofCards[0].dataset.proofTitle = dyn.proofAicsTitle;
       proofCards[0].dataset.proofNote = dyn.proofAicsNote;
+      proofCards[0].setAttribute('aria-label', `${dyn.proofAicsTitle} — ${dyn.zoom}`);
+      if (img) img.setAttribute('alt', dyn.proofAicsCap);
     }
     if (proofCards[1]) {
       const b = proofCards[1].querySelector('.proof-shot-badge');
       const z = proofCards[1].querySelector('.proof-shot-zoom');
       const c = proofCards[1].querySelector('.proof-shot-cap');
+      const img = proofCards[1].querySelector('img');
       if (b) b.textContent = dyn.proofSheetsBadge;
       if (z) z.textContent = dyn.zoom;
       if (c) c.textContent = dyn.proofSheetsCap;
       proofCards[1].dataset.proofTitle = dyn.proofSheetsTitle;
       proofCards[1].dataset.proofNote = dyn.proofSheetsNote;
+      proofCards[1].setAttribute('aria-label', `${dyn.proofSheetsTitle} — ${dyn.zoom}`);
+      if (img) img.setAttribute('alt', dyn.proofSheetsCap);
     }
   }
 

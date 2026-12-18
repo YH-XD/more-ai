@@ -11,6 +11,7 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151515'/%3E%3Cpath d='M14 46V19.5c0-2.2 2.7-3.3 4.2-1.6L32 33.5l13.8-15.6c1.5-1.7 4.2-.6 4.2 1.6V46' fill='none' stroke='%23FFFFFF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='5.5' fill='%23FFC107'/%3E%3C/svg%3E" />
   <title>MORE AI｜让 AI 帮你做事，也帮你做生意</title>
   <meta
     name="description"
@@ -22,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=26" />
+  <link rel="stylesheet" href="./styles.css?v=27" />
 </head>
 <body>
   <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
@@ -37,10 +38,9 @@
   <!-- ==================== TOP HEADER ==================== -->
   <header class="site-header" id="top">
     <div class="header-inner">
-      <a href="#top" class="brand" data-nav="top" aria-label="MORE AI 首页">
-        <span class="brand-logo-wrap">
-          <img src="./assets/more-ai-logo.png" alt="MORE AI" class="brand-logo-img" />
-        </span>
+      <a href="#top" class="brand brand-text-logo" data-nav="top" aria-label="MORE AI 首页">
+        <span class="brand-dot-icon" aria-hidden="true"></span>
+        <span class="brand-wordmark">MORE <em>AI</em></span>
       </a>
 
       <nav class="top-nav" aria-label="主导航">
@@ -220,7 +220,10 @@
               <div class="skill-drop-panel" id="skill-drop-panel">
                 <div class="skill-drop-head">
                   <div class="skill-drop-head-top">
-                    <span class="skill-drop-badge">🎁 限时免费送 · Skill 大放送</span>
+                    <span class="skill-drop-badge">
+                      <span class="badge-full">🎁 限时免费送 · Skill 大放送</span>
+                      <span class="badge-short">🎁 限时免费</span>
+                    </span>
                     <span class="skill-drop-hint"><i aria-hidden="true"></i>点卡片看流程</span>
                   </div>
                   <strong class="skill-drop-title">
@@ -334,6 +337,9 @@
         <div class="page-shell">
           <div class="about-grid">
             <div class="about-main-card">
+              <div class="about-brand-logo-wrap">
+                <img src="./assets/more-ai-logo.png" alt="MORE AI｜AI全球商脉共创圈" class="about-brand-logo" />
+              </div>
               <p class="section-kicker">ABOUT · 关于我们</p>
               <h2 class="section-heading">关于 MORE AI</h2>
               <p class="about-body-text">
@@ -486,21 +492,26 @@
             </div>
 
             <form class="wa-quick-form" id="wa-quick-form" novalidate>
+              <p class="claim-guide-note" hidden>留下称呼和行业，我们可以发给你更适合你行业的版本。</p>
               <div class="wa-form-grid">
                 <label class="field">
-                  <span>怎么称呼你</span>
+                  <span><em class="field-lbl-text">怎么称呼你</em><i class="field-rec-tag" hidden>建议填写</i></span>
                   <input type="text" name="name" placeholder="例如：陈先生 / May" />
                 </label>
                 <label class="field">
-                  <span>公司或行业</span>
-                  <input type="text" name="company" placeholder="例如：教育培训 / 本地零售 / 营销顾问" />
+                  <span><em class="field-lbl-text">公司或行业</em><i class="field-rec-tag" hidden>建议填写</i></span>
+                  <select name="company" class="field-select"></select>
+                </label>
+                <label class="field field-wide field-company-other" hidden>
+                  <span><em class="field-lbl-text">请填写你的行业</em></span>
+                  <input type="text" name="company_other" placeholder="例如：教育培训 / 餐饮 / 营销顾问" />
                 </label>
                 <label class="field field-wide">
-                  <span>想解决的问题</span>
+                  <span><em class="field-lbl-text">想解决的问题</em></span>
                   <input type="text" name="question" placeholder="例如：想做 WhatsApp 自动回复与报名记录 / 想把课程做成 AI Skill" />
                 </label>
                 <label class="field field-wide">
-                  <span>想了解的项目</span>
+                  <span><em class="field-lbl-text">想了解的项目</em></span>
                   <input type="text" name="topic" id="wa-topic-input" placeholder="点击上方按钮会自动填入（例如：了解实战教学 / 洽谈企业项目），也可手动修改" />
                 </label>
               </div>
@@ -690,9 +701,9 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=25"></script>
-  <script src="./articles.js?v=25"></script>
-  <script src="./app.js?v=26"></script>
-  <script src="./i18n.js?v=25"></script>
+  <script src="./data.js?v=27"></script>
+  <script src="./articles.js?v=27"></script>
+  <script src="./app.js?v=27"></script>
+  <script src="./i18n.js?v=27"></script>
 </body>
 </html>

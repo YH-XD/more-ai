@@ -39,31 +39,35 @@
   }
 
   // Modal
-  function openModal({ kicker, title, html, panelClass = '' }) {
+  function openModal({ kicker, title, html, panelClass = '', hideFoot = false }) {
     const panel = modalBackdrop.querySelector('.modal-panel');
     if (panel) {
-      panel.classList.remove('is-portrait', 'is-wide');
+      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal');
       if (panelClass) panel.classList.add(panelClass);
     }
     modalKicker.textContent = kicker || '';
     modalTitle.textContent = title || '';
     modalBody.innerHTML = html || '';
     modalFoot.innerHTML = '';
+    modalFoot.hidden = Boolean(hideFoot);
 
-    const waBtn = document.createElement('a');
-    waBtn.href = waUrl;
-    waBtn.target = '_blank';
-    waBtn.rel = 'noopener noreferrer';
-    waBtn.className = 'btn-primary';
-    waBtn.textContent = 'WhatsApp 聊聊合作';
-    modalFoot.appendChild(waBtn);
+    if (!hideFoot) {
+      const td = window.__MORE_AI_T__;
+      const waBtn = document.createElement('a');
+      waBtn.href = getDefaultWaUrl();
+      waBtn.target = '_blank';
+      waBtn.rel = 'noopener noreferrer';
+      waBtn.className = 'btn-primary';
+      waBtn.textContent = td ? td.modalWa : 'WhatsApp 聊聊合作';
+      modalFoot.appendChild(waBtn);
 
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'btn-ghost';
-    closeBtn.textContent = '关闭';
-    closeBtn.addEventListener('click', closeModal);
-    modalFoot.appendChild(closeBtn);
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-ghost';
+      closeBtn.textContent = td ? td.modalClose : '关闭';
+      closeBtn.addEventListener('click', closeModal);
+      modalFoot.appendChild(closeBtn);
+    }
 
     modalBackdrop.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -71,10 +75,12 @@
 
   function closeModal() {
     const panel = modalBackdrop.querySelector('.modal-panel');
-    if (panel) panel.classList.remove('is-portrait', 'is-wide');
+    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal');
     modalBackdrop.hidden = true;
     modalBody.innerHTML = '';
+    modalFoot.hidden = false;
     document.body.style.overflow = '';
+    activeClaimModalState = null;
     if (window._moreAiAudio && window._moreAiAudio.resumeAfterVideo) {
       window._moreAiAudio.resumeAfterVideo();
     }
@@ -206,7 +212,12 @@
     if (inquireEl) {
       e.preventDefault();
       closeMobileMenu();
-      openInquiryWithTopic(inquireEl.dataset.inquire);
+      const rawTopic = inquireEl.dataset.inquire || '';
+      if (isClaimTopic(rawTopic)) {
+        openClaimModal({ isAll: true, topic: rawTopic, skillIdx: null, fromFlow: false });
+      } else {
+        openInquiryWithTopic(rawTopic);
+      }
       return;
     }
     const routeEl = e.target.closest('[data-route]');
@@ -267,137 +278,68 @@
     return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#FFE2CE" fill-opacity="0.65"/><path d="M7 15l3-3 2.5 2.5L17 10"/><circle cx="17" cy="10" r="1.4" fill="currentColor"/></svg>`;
   }
 
-  // 首屏右侧：Skill 大放送（10 个行业 AI 助理）
-  const heroSkills = [
-    {
-      industry: '五金批发',
-      title: '库存助理',
-      desc: '扣掉已经留货的数量，算出真正能卖多少。',
-      input: '库存表、未出货订单',
-      output: '可售数量和缺货清单',
-      flow: [
-        { step: '01', name: '上传表格', detail: '丢入库存表和未出货订单' },
-        { step: '02', name: 'AI 扣除留货', detail: '按 SKU 扣掉已锁单数量，标出低于安全线的品项' },
-        { step: '03', name: '输出清单', detail: '生成「可售数量和缺货清单」，直接拿去报价或补货' }
-      ]
-    },
-    {
-      industry: '食品批发',
-      title: '接单助理',
-      desc: '把客户发来的 WhatsApp 订单整理成销售单草稿，标出缺规格或单位不清的品项。',
-      input: '客户消息、SKU 表',
-      output: 'Sales Order 草稿',
-      flow: [
-        { step: '01', name: '收到订单', detail: '粘贴客户 WhatsApp 消息，配对现有 SKU 表' },
-        { step: '02', name: 'AI 识别查漏', detail: '自动匹配货号与数量，高亮缺规格或单位不清的品项' },
-        { step: '03', name: '生成草稿', detail: '输出「Sales Order 草稿」与待确认问题，核对即可下单' }
-      ]
-    },
-    {
-      industry: '连锁零售',
-      title: '补货助理',
-      desc: '看各店销量、现有库存和在途货，提出哪间店该调货、哪些品项该补。',
-      input: '门市销量、库存、在途 PO',
-      output: '调货与补货建议',
-      flow: [
-        { step: '01', name: '汇总数据', detail: '丢入各门市销量、现有库存与在途 PO' },
-        { step: '02', name: 'AI 测算缺口', detail: '对比各店消化速度，先算内部调货，再算需补货量' },
-        { step: '03', name: '给出建议', detail: '生成「调货与补货建议」，哪间店该调该补一目了然' }
-      ]
-    },
-    {
-      industry: '餐饮中央厨房',
-      title: '采购助理',
-      desc: '按门市需求汇总食材数量，核对供应商价目和到货日，再准备采购单。',
-      input: '门市订货表、供应商价目',
-      output: 'PO 草稿',
-      flow: [
-        { step: '01', name: '汇总订货', detail: '收集各门市订货表，对照供应商价目与到货日' },
-        { step: '02', name: 'AI 合并拆分', detail: '合并相同食材总量，按供应商和起订规则分组' },
-        { step: '03', name: '准备采购单', detail: '生成「PO 草稿」，确认后直接发给对应供应商' }
-      ]
-    },
-    {
-      industry: '建材贸易',
-      title: '询价助理',
-      desc: '对齐不同供应商的包装单位、起订量和交期，让采购看清差别。',
-      input: '供应商报价、历史采购记录',
-      output: '比价表',
-      flow: [
-        { step: '01', name: '收集报价', detail: '丢入多家供应商报价单与历史采购记录' },
-        { step: '02', name: 'AI 统一口径', detail: '换算包装单位，对齐起订量与交期差异' },
-        { step: '03', name: '输出比价表', detail: '生成清晰「比价表」，一眼看清真实单价与差别' }
-      ]
-    },
-    {
-      industry: '家具制造',
-      title: '备料助理',
-      desc: '按确认订单和物料清单检查哪款料不够，哪些生产批次可能受影响。',
-      input: '订单、BOM、库存表',
-      output: '缺料清单',
-      flow: [
-        { step: '01', name: '载入单据', detail: '丢入已确认订单、物料清单（BOM）与库存表' },
-        { step: '02', name: 'AI 展开核料', detail: '拆算每批订单所需材料，标出不够的料与受影响批次' },
-        { step: '03', name: '列出缺料', detail: '生成「缺料清单」，提前预警采购与排产' }
-      ]
-    },
-    {
-      industry: '装修工程',
-      title: '变更助理',
-      desc: '找出这版图纸改了哪些尺寸和数量，整理给项目负责人复核。',
-      input: '前后版本、报价单',
-      output: '变更项目清单',
-      flow: [
-        { step: '01', name: '放入图纸', detail: '上传前后版本图纸或清单与原报价单' },
-        { step: '02', name: 'AI 逐项比对', detail: '找出改动过的尺寸、数量与增减项' },
-        { step: '03', name: '整理复核', detail: '输出「变更项目清单」，直接交给项目负责人确认' }
-      ]
-    },
-    {
-      industry: '仓储物流',
-      title: '出货助理',
-      desc: '比对订单、出库记录和签收单，找出哪些品项少送或还没签收。',
-      input: '订单、DO、签收单',
-      output: '未交齐与异常清单',
-      flow: [
-        { step: '01', name: '导入三单', detail: '丢入订单、出库记录（DO）与客户签收单' },
-        { step: '02', name: 'AI 三单核对', detail: '逐笔比对下单量、发出量与实收量，标出少送或未签收' },
-        { step: '03', name: '标出异常', detail: '生成「未交齐与异常清单」，方便团队立刻跟进补发' }
-      ]
-    },
-    {
-      industry: '汽车零件贸易',
-      title: '查件助理',
-      desc: '根据车型、年份和零件号查目录，列出候选件与还要确认的规格。',
-      input: '产品目录、适配资料',
-      output: '候选件和核对项',
-      flow: [
-        { step: '01', name: '输入车型', detail: '输入车型、年份与零件号，读取产品目录与适配资料' },
-        { step: '02', name: 'AI 检索筛选', detail: '筛选匹配型号，标出容易买错的年份与规格差异' },
-        { step: '03', name: '输出候选', detail: '列出「候选件和核对项」，帮销售快速确认不出错' }
-      ]
-    },
-    {
-      industry: '设备经销',
-      title: '收款助理',
-      desc: '把入账记录和发票先配对，列出逾期、少付或暂时配不到的款项。',
-      input: 'Invoice、银行入账、账龄表',
-      output: '应收跟进清单',
-      flow: [
-        { step: '01', name: '放入账目', detail: '丢入 Invoice、银行入账记录与账龄表' },
-        { step: '02', name: 'AI 自动对账', detail: '先配对金额与单号，揪出逾期、少付或未匹配款项' },
-        { step: '03', name: '产出跟进表', detail: '生成「应收跟进清单」，直接安排财务或销售跟进' }
-      ]
+  // 首屏右侧：Skill 大放送（10 个行业 AI 助理，直接读取 data.js）
+  function openSkillFlowModal(idx) {
+    const skills = data.skills || [];
+    const sk = skills[idx];
+    if (!sk) return;
+    trackEvent('view_skill', `skill:${sk.industry}-${sk.title}`, `${sk.industry}｜${sk.title}`);
+    const flowHtml = (sk.flow || [])
+      .map(
+        (st, sIdx) => `
+        <div class="skill-flow-node ${sIdx === sk.flow.length - 1 ? 'is-final' : ''}">
+          <span class="skill-flow-num">${st.step}</span>
+          <div class="skill-flow-text">
+            <strong>${st.name}</strong>
+            <span>${st.detail}</span>
+          </div>
+        </div>
+        ${sIdx < sk.flow.length - 1 ? '<div class="skill-flow-conn" aria-hidden="true">↓</div>' : ''}`
+      )
+      .join('');
+    const td = window.__MORE_AI_T__;
+    activeClaimModalState = null;
+    openModal({
+      kicker: td ? td.skillModalKicker : '🎁 Skill 大放送',
+      title: `${sk.industry} · ${sk.title}`,
+      html: `
+        <div class="skill-detail-summary">
+          <span class="skill-detail-ind">${sk.industry}</span>
+          <h4 class="skill-detail-heading">${sk.title}</h4>
+          <p class="skill-detail-desc">${sk.desc}</p>
+        </div>
+        <div class="skill-flow-box">
+          <div class="skill-flow-head">
+            <span class="skill-flow-badge">${td ? td.skillFlowBadge : '✦ 简单运作流程'}</span>
+            <span class="skill-flow-io-mini">${sk.input} → ${sk.output}</span>
+          </div>
+          <div class="skill-flow-steps">${flowHtml}</div>
+        </div>
+        <p class="skill-detail-tip">${td ? td.skillModalTip(sk.industry, sk.title) : `想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。`}</p>`
+    });
+    const primaryBtn = modalFoot.querySelector('.btn-primary');
+    if (primaryBtn) {
+      const claimBtn = document.createElement('button');
+      claimBtn.type = 'button';
+      claimBtn.className = 'btn-primary';
+      claimBtn.textContent = td ? td.skillModalBtn(sk.title) : `🎁 免费领取「${sk.title}」→`;
+      claimBtn.addEventListener('click', () => {
+        openClaimModal({ isAll: false, skillIdx: idx, fromFlow: true });
+      });
+      primaryBtn.replaceWith(claimBtn);
     }
-  ];
+  }
 
   function renderHeroSkillDrop() {
     const grid = document.getElementById('skill-drop-grid');
     if (!grid) return;
-    grid.innerHTML = heroSkills
+    const skills = data.skills || [];
+    const lang = getLang();
+    const ariaSuffix = lang === 'en' ? ', tap for details' : lang === 'ms' ? ', tekan untuk butiran' : '，点击查看详情';
+    grid.innerHTML = skills
       .map(
         (sk, idx) => `
-      <button type="button" class="skill-drop-card" data-skill-idx="${idx}" aria-label="${sk.industry}：${sk.title}，点击查看详情">
+      <button type="button" class="skill-drop-card" data-skill-idx="${idx}" aria-label="${escapeAttr(sk.industry)}：${escapeAttr(sk.title)}${ariaSuffix}">
         <span class="skill-drop-top">
           <span class="skill-drop-ind">${sk.industry}</span>
           <span class="skill-drop-arrow" aria-hidden="true">↗</span>
@@ -410,53 +352,7 @@
 
     grid.querySelectorAll('.skill-drop-card').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const sk = heroSkills[Number(btn.dataset.skillIdx)];
-        if (!sk) return;
-        trackEvent('view_skill', `skill:${sk.industry}-${sk.title}`, `${sk.industry}｜${sk.title}`);
-        const flowHtml = (sk.flow || [])
-          .map(
-            (st, sIdx) => `
-            <div class="skill-flow-node ${sIdx === sk.flow.length - 1 ? 'is-final' : ''}">
-              <span class="skill-flow-num">${st.step}</span>
-              <div class="skill-flow-text">
-                <strong>${st.name}</strong>
-                <span>${st.detail}</span>
-              </div>
-            </div>
-            ${sIdx < sk.flow.length - 1 ? '<div class="skill-flow-conn" aria-hidden="true">↓</div>' : ''}`
-          )
-          .join('');
-        const td = window.__MORE_AI_T__;
-        openModal({
-          kicker: td ? td.skillModalKicker : `🎁 Skill 大放送`,
-          title: `${sk.industry} · ${sk.title}`,
-          html: `
-            <div class="skill-detail-summary">
-              <span class="skill-detail-ind">${sk.industry}</span>
-              <h4 class="skill-detail-heading">${sk.title}</h4>
-              <p class="skill-detail-desc">${sk.desc}</p>
-            </div>
-            <div class="skill-flow-box">
-              <div class="skill-flow-head">
-                <span class="skill-flow-badge">${td ? td.skillFlowBadge : '✦ 简单运作流程'}</span>
-                <span class="skill-flow-io-mini">${sk.input} → ${sk.output}</span>
-              </div>
-              <div class="skill-flow-steps">${flowHtml}</div>
-            </div>
-            <p class="skill-detail-tip">${td ? td.skillModalTip(sk.industry, sk.title) : `想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。`}</p>`
-        });
-        const primaryBtn = modalFoot.querySelector('.btn-primary');
-        if (primaryBtn) {
-          const claimBtn = document.createElement('button');
-          claimBtn.type = 'button';
-          claimBtn.className = 'btn-primary';
-          claimBtn.textContent = td ? td.skillModalBtn(sk.title) : `🎁 免费领取「${sk.title}」→`;
-          claimBtn.addEventListener('click', () => {
-            closeModal();
-            openInquiryWithTopic(`${td ? td.skillInquirePrefix : '领取 Skill：'}${sk.industry}｜${sk.title}`);
-          });
-          primaryBtn.replaceWith(claimBtn);
-        }
+        openSkillFlowModal(Number(btn.dataset.skillIdx));
       });
     });
 
@@ -537,7 +433,7 @@
 
   // 5｜MORE AI 实战项目
   function wfNodeIcon(badge) {
-    if (badge === '入口') {
+    if (badge === '入口' || badge === 'Entry' || badge === 'Masuk') {
       return {
         tone: 'is-orange',
         svg: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l4 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`
@@ -836,7 +732,7 @@
       <article class="item-card coop-way-card">
         <div>
           <div class="card-meta">
-            <span class="badge">合作方式 ${c.num}</span>
+            <span class="badge">${(window.__MORE_AI_T__ && window.__MORE_AI_T__.coopOption) ? window.__MORE_AI_T__.coopOption(c.num) : `合作方式 ${c.num}`}</span>
           </div>
           <h3>${c.title}</h3>
           <p>${c.summary}</p>
@@ -853,12 +749,360 @@
       .join('');
   }
 
+  // Shared Inquiry / Claim Form Helpers (A1–A5, B3–B4)
+  let activeClaimModalState = null;
+  let bottomTopicMeta = null;
+
+  function getLang() {
+    return window.__MORE_AI_LANG__ || 'zh';
+  }
+
+  function getDefaultGreeting() {
+    const lang = getLang();
+    if (lang === 'en') return "Hi, I'd like to know more about MORE AI.";
+    if (lang === 'ms') return 'Hi, saya nak tahu lebih lanjut tentang MORE AI.';
+    return data.config.whatsappDefaultText;
+  }
+
+  function getClaimGreeting() {
+    const lang = getLang();
+    if (lang === 'en') return "Hi, I'd like to claim the MORE AI industry AI assistant.";
+    if (lang === 'ms') return 'Hi, saya nak tebus Pembantu AI industri MORE AI.';
+    return 'Hi，我想领取 MORE AI 的行业 AI 助理。';
+  }
+
+  function getDefaultWaUrl() {
+    return `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(getDefaultGreeting())}`;
+  }
+
+  function isClaimTopic(topic) {
+    const s = (topic || '').trim();
+    return s.startsWith('领取') || /^claim\b/i.test(s) || /^tebus\b/i.test(s);
+  }
+
+  function formatClaimTopicText(meta) {
+    const lang = getLang();
+    if (!meta || meta.kind === 'all') {
+      if (lang === 'en') return 'Claim Skill Drop (10 Industry AI Assistants)';
+      if (lang === 'ms') return 'Tebus Koleksi Skill (10 Pembantu AI Industri)';
+      return '领取 Skill 大放送（10 个行业 AI 助理）';
+    }
+    const sk = (data.skills || [])[meta.skillIdx];
+    if (!sk) return formatClaimTopicText({ kind: 'all' });
+    if (lang === 'en') return `Claim Skill: ${sk.industry} | ${sk.title}`;
+    if (lang === 'ms') return `Tebus Skill: ${sk.industry} | ${sk.title}`;
+    return `领取 Skill：${sk.industry}｜${sk.title}`;
+  }
+
+  function getFormStrings(claimMode, skillTitle, isAll) {
+    const lang = getLang();
+    const rec = lang === 'en' ? 'Recommended' : lang === 'ms' ? 'Disyorkan' : '建议填写';
+    const guide =
+      lang === 'en'
+        ? 'Share your name and industry so we can send a version that fits your business.'
+        : lang === 'ms'
+          ? 'Kongsi nama dan industri anda supaya kami boleh hantar versi yang sesuai dengan bisnes anda.'
+          : '留下称呼和行业，我们可以发给你更适合你行业的版本。';
+    const selectPlaceholder =
+      lang === 'en' ? 'Please select your industry' : lang === 'ms' ? 'Sila pilih industri anda' : '请选择你的行业';
+    const otherLabel = lang === 'en' ? 'Other' : lang === 'ms' ? 'Lain-lain' : '其他';
+    const backFlow = lang === 'en' ? '← Back to Workflow' : lang === 'ms' ? '← Kembali ke Aliran' : '← 返回看流程';
+    const lbls =
+      lang === 'en'
+        ? { name: 'Your Name', company: 'Company or Industry', other: 'Please enter your industry', question: 'Problem to Solve', topic: 'Topic of Interest' }
+        : lang === 'ms'
+          ? { name: 'Nama Anda', company: 'Syarikat atau Industri', other: 'Sila nyatakan industri anda', question: 'Masalah Ingin Diselesaikan', topic: 'Perkara Yang Diminati' }
+          : { name: '怎么称呼你', company: '公司或行业', other: '请填写你的行业', question: '想解决的问题', topic: '想了解的项目' };
+    const phs =
+      lang === 'en'
+        ? { name: 'e.g. Mr. Tan / May', other: 'e.g. Education / F&B / Marketing', question: 'e.g. WhatsApp auto-reply / Turn course into AI Skill', topic: 'Auto-filled or type manually' }
+        : lang === 'ms'
+          ? { name: 'Cth: En. Ahmad / May', other: 'Cth: Pendidikan / F&B / Pemasaran', question: 'Cth: Balasan automatik WhatsApp / AI Skill', topic: 'Diisi automatik atau taip sendiri' }
+          : { name: '例如：陈先生 / May', other: '例如：教育培训 / 餐饮 / 营销顾问', question: '例如：想做 WhatsApp 自动回复与报名记录 / 想把课程做成 AI Skill', topic: '点击上方按钮会自动填入，也可手动修改' };
+    const waKeys =
+      lang === 'en'
+        ? { topic: 'Topic', name: 'Name', company: 'Company/Industry', question: 'Question' }
+        : lang === 'ms'
+          ? { topic: 'Perkara', name: 'Nama', company: 'Syarikat/Industri', question: 'Masalah' }
+          : { topic: '想了解的项目', name: '称呼', company: '公司/行业', question: '想解决的问题' };
+
+    if (claimMode) {
+      const title = isAll
+        ? lang === 'en'
+          ? '🎁 Fill in your details to claim all 10 Industry AI Assistants'
+          : lang === 'ms'
+            ? '🎁 Isi maklumat untuk tebus semua 10 Pembantu AI Industri'
+            : '🎁 填写资料，领取全套 10 个行业 AI 助理'
+        : lang === 'en'
+          ? `🎁 Fill in your details to claim「${skillTitle}」`
+          : lang === 'ms'
+            ? `🎁 Isi maklumat untuk tebus「${skillTitle}」`
+            : `🎁 填写资料，领取「${skillTitle}」`;
+      const sub =
+        lang === 'en'
+          ? "Submit and we'll send the Skill to you on WhatsApp."
+          : lang === 'ms'
+            ? 'Hantar dan kami akan kirim Skill melalui WhatsApp.'
+            : '填好后点按钮，我们会在 WhatsApp 把 Skill 发给你。';
+      const btn =
+        lang === 'en' ? 'Claim My AI Assistant →' : lang === 'ms' ? 'Tebus Pembantu AI Saya →' : '领取我的 AI 助理 →';
+      const hint =
+        lang === 'en'
+          ? 'Opens WhatsApp after submitting — just tap Send to claim.'
+          : lang === 'ms'
+            ? 'WhatsApp akan dibuka selepas hantar — tekan Hantar untuk menebus.'
+            : '提交后会打开 WhatsApp，确认后点发送即可领取。';
+      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys };
+    }
+
+    const title =
+      lang === 'en'
+        ? 'Want to organize your question before messaging WhatsApp?'
+        : lang === 'ms'
+          ? 'Mahu susun soalan dahulu sebelum hantar ke WhatsApp?'
+          : '想先整理好问题再发到 WhatsApp？';
+    const sub =
+      lang === 'en'
+        ? 'Fill in the optional fields below and click "Continue to WhatsApp" to generate a pre-filled message before sending.'
+        : lang === 'ms'
+          ? 'Isi maklumat di bawah (pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.'
+          : '填写下面信息（选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。';
+    const btn =
+      lang === 'en' ? 'Continue to WhatsApp →' : lang === 'ms' ? 'Teruskan ke WhatsApp →' : '继续到 WhatsApp →';
+    const hint =
+      lang === 'en'
+        ? 'Includes our default trigger line so the WhatsApp AI assistant can respond right away.'
+        : lang === 'ms'
+          ? 'Mengandungi ayat pencetus lalai supaya pembantu AI WhatsApp dapat membalas serta-merta.'
+          : '默认包含触发语「Hi，我想了解 MORE AI 的实战教学。」，方便 WhatsApp AI 助理第一时间响应。';
+    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys };
+  }
+
+  function populateIndustrySelect(selectEl, preserveVal) {
+    if (!selectEl) return;
+    const prev = preserveVal !== undefined ? preserveVal : selectEl.value;
+    const s = getFormStrings(false, '', true);
+    const skills = data.skills || [];
+    const opts = [`<option value="">${s.selectPlaceholder}</option>`];
+    skills.forEach((sk) => {
+      opts.push(`<option value="${escapeAttr(sk.id)}">${sk.industry}</option>`);
+    });
+    opts.push(`<option value="__other__">${s.otherLabel}</option>`);
+    selectEl.innerHTML = opts.join('');
+    if (prev && Array.from(selectEl.options).some((o) => o.value === prev)) {
+      selectEl.value = prev;
+    } else {
+      selectEl.value = '';
+    }
+    const form = selectEl.closest('form');
+    if (form) toggleOtherIndustry(form);
+  }
+
+  function toggleOtherIndustry(form) {
+    const sel = form.querySelector('select[name="company"]');
+    const otherWrap = form.querySelector('.field-company-other');
+    if (!sel || !otherWrap) return;
+    const isOther = sel.value === '__other__';
+    otherWrap.hidden = !isOther;
+  }
+
+  function applyFormMode(container, form, { topic = '', skillIdx = null } = {}) {
+    const claimMode = isClaimTopic(topic);
+    const skills = data.skills || [];
+    let resolvedSkill = typeof skillIdx === 'number' ? skills[skillIdx] : null;
+    if (!resolvedSkill && claimMode) {
+      resolvedSkill = skills.find((sk) => topic.includes(sk.title) || topic.includes(sk.industry)) || null;
+    }
+    const isAll = !resolvedSkill;
+    const s = getFormStrings(claimMode, resolvedSkill ? resolvedSkill.title : '', isAll);
+
+    if (container) {
+      const h3 = container.querySelector('.wa-quick-head h3');
+      const p = container.querySelector('.wa-quick-head p');
+      if (h3) h3.textContent = s.title;
+      if (p) p.textContent = s.sub;
+    }
+    const guideEl = form.querySelector('.claim-guide-note');
+    if (guideEl) {
+      guideEl.textContent = s.guide;
+      guideEl.hidden = !claimMode;
+    }
+    form.querySelectorAll('.field-rec-tag').forEach((tag) => {
+      tag.textContent = s.rec;
+      tag.hidden = !claimMode;
+    });
+    const submitSpan = form.querySelector('button[type="submit"] span');
+    if (submitSpan) submitSpan.textContent = s.btn;
+    const hintEl = form.querySelector('.form-hint');
+    if (hintEl) hintEl.textContent = s.hint;
+    form.dataset.claimMode = claimMode ? '1' : '0';
+  }
+
+  function handleInquirySubmit(form, e) {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const name = (fd.get('name') || '').toString().trim();
+    const companyVal = (fd.get('company') || '').toString().trim();
+    const companyOther = (fd.get('company_other') || '').toString().trim();
+    const question = (fd.get('question') || '').toString().trim();
+    const topic = (fd.get('topic') || '').toString().trim();
+    const claimMode = form.dataset.claimMode === '1' || isClaimTopic(topic);
+
+    let company = '';
+    if (companyVal === '__other__') {
+      company = companyOther;
+    } else if (companyVal) {
+      const sk = (data.skills || []).find((x) => x.id === companyVal);
+      company = sk ? sk.industry : companyVal;
+    }
+
+    // A2: Non-claim mode with all fields empty -> default WhatsApp URL
+    if (!claimMode && !name && !company && !question && !topic) {
+      trackEvent('click_whatsapp', 'wa:需求表单(空)', '快速表单 · 直接跳 WhatsApp');
+      window.open(getDefaultWaUrl(), '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    const s = getFormStrings(claimMode, '', true);
+    const finalTopic = topic || (claimMode ? formatClaimTopicText({ kind: 'all' }) : '');
+    const firstLine = claimMode ? getClaimGreeting() : getDefaultGreeting();
+    const lines = [firstLine];
+    if (finalTopic) lines.push(`${s.waKeys.topic}：${finalTopic}`);
+    if (name) lines.push(`${s.waKeys.name}：${name}`);
+    if (company) lines.push(`${s.waKeys.company}：${company}`);
+    if (question) lines.push(`${s.waKeys.question}：${question}`);
+
+    const tagPrefix = claimMode ? '领取 · 快速表单' : '快速表单';
+    const tagLabel = finalTopic ? `${tagPrefix} · ${finalTopic}` : `${tagPrefix} · 带资料跳 WhatsApp`;
+    trackEvent('click_whatsapp', `wa:${claimMode ? '领取表单' : '需求表单'}:${finalTopic || '通用'}`, tagLabel);
+
+    const customUrl = `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(customUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  function bindInquiryForm(form) {
+    if (!form || form.dataset.boundForm) return;
+    form.dataset.boundForm = '1';
+    const sel = form.querySelector('select[name="company"]');
+    if (sel) {
+      populateIndustrySelect(sel);
+      sel.addEventListener('change', () => toggleOtherIndustry(form));
+    }
+    form.addEventListener('submit', (e) => handleInquirySubmit(form, e));
+  }
+
+  function buildSharedFormFieldsHtml() {
+    const s = getFormStrings(true, '', true);
+    return `
+      <p class="claim-guide-note">${s.guide}</p>
+      <div class="wa-form-grid">
+        <label class="field">
+          <span><em class="field-lbl-text">${s.lbls.name}</em><i class="field-rec-tag">${s.rec}</i></span>
+          <input type="text" name="name" placeholder="${escapeAttr(s.phs.name)}" />
+        </label>
+        <label class="field">
+          <span><em class="field-lbl-text">${s.lbls.company}</em><i class="field-rec-tag">${s.rec}</i></span>
+          <select name="company" class="field-select"></select>
+        </label>
+        <label class="field field-wide field-company-other" hidden>
+          <span><em class="field-lbl-text">${s.lbls.other}</em></span>
+          <input type="text" name="company_other" placeholder="${escapeAttr(s.phs.other)}" />
+        </label>
+        <label class="field field-wide">
+          <span><em class="field-lbl-text">${s.lbls.question}</em></span>
+          <input type="text" name="question" placeholder="${escapeAttr(s.phs.question)}" />
+        </label>
+        <label class="field field-wide">
+          <span><em class="field-lbl-text">${s.lbls.topic}</em></span>
+          <input type="text" name="topic" class="is-prefilled" placeholder="${escapeAttr(s.phs.topic)}" />
+        </label>
+      </div>
+      <div class="wa-form-foot">
+        <button type="submit" class="btn-primary btn-lg">
+          <svg class="wa-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.05c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.44-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.4z"/>
+          </svg>
+          <span>${s.btn}</span>
+        </button>
+        <span class="form-hint">${s.hint}</span>
+      </div>`;
+  }
+
+  function focusNameSafely(form) {
+    const nameInput = form && form.querySelector('input[name="name"]');
+    if (!nameInput) return;
+    const isDesktop = window.innerWidth > 768 && (!window.matchMedia || window.matchMedia('(pointer: fine)').matches);
+    if (isDesktop) {
+      setTimeout(() => nameInput.focus({ preventScroll: true }), 120);
+    } else {
+      setTimeout(() => nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' }), 160);
+    }
+  }
+
+  function openClaimModal({ isAll = true, skillIdx = null, fromFlow = false, preserveValues = null } = {}) {
+    const skills = data.skills || [];
+    const sk = !isAll && typeof skillIdx === 'number' ? skills[skillIdx] : null;
+    const meta = sk ? { kind: 'skill', skillIdx } : { kind: 'all' };
+    const topicText = formatClaimTopicText(meta);
+    const s = getFormStrings(true, sk ? sk.title : '', !sk);
+    const td = window.__MORE_AI_T__;
+    activeClaimModalState = { isAll: !sk, skillIdx: sk ? skillIdx : null, fromFlow };
+
+    openModal({
+      kicker: td ? td.skillModalKicker : '🎁 Skill 大放送',
+      title: s.title,
+      panelClass: 'is-claim-modal',
+      hideFoot: true,
+      html: `
+        ${fromFlow && sk ? `<button type="button" class="modal-back-flow-btn" id="modal-back-flow-btn">${s.backFlow}</button>` : ''}
+        <div class="modal-claim-head"><p>${s.sub}</p></div>
+        <form class="wa-quick-form modal-claim-form" id="modal-claim-form" novalidate>
+          ${buildSharedFormFieldsHtml()}
+        </form>`
+    });
+
+    const form = document.getElementById('modal-claim-form');
+    bindInquiryForm(form);
+    const sel = form.querySelector('select[name="company"]');
+    const topicInput = form.querySelector('input[name="topic"]');
+    if (topicInput) topicInput.value = topicText;
+    if (sel) {
+      if (preserveValues && preserveValues.company !== undefined) {
+        populateIndustrySelect(sel, preserveValues.company);
+      } else if (sk) {
+        populateIndustrySelect(sel, sk.id);
+      } else {
+        populateIndustrySelect(sel, '');
+      }
+    }
+    if (preserveValues) {
+      if (preserveValues.name) form.querySelector('input[name="name"]').value = preserveValues.name;
+      if (preserveValues.company_other) form.querySelector('input[name="company_other"]').value = preserveValues.company_other;
+      if (preserveValues.question) form.querySelector('input[name="question"]').value = preserveValues.question;
+      toggleOtherIndustry(form);
+    }
+    applyFormMode(null, form, { topic: topicText, skillIdx: sk ? skillIdx : null });
+
+    const backBtn = document.getElementById('modal-back-flow-btn');
+    if (backBtn && sk) {
+      backBtn.addEventListener('click', () => openSkillFlowModal(skillIdx));
+    }
+    trackEvent('select_topic', `topic:领取:${sk ? sk.id : 'all'}`, topicText);
+    if (!preserveValues) focusNameSafely(form);
+  }
+
   function openInquiryWithTopic(topic) {
     const cleanTopic = (topic || '').replace(/\s*→\s*$/, '').trim();
+    if (isClaimTopic(cleanTopic)) {
+      openClaimModal({ isAll: true, topic: cleanTopic, skillIdx: null, fromFlow: false });
+      return;
+    }
     const wasHidden = viewHome.hidden;
     viewHome.hidden = false;
     viewLibrary.hidden = true;
     if (viewStats) viewStats.hidden = true;
+    document.body.classList.remove('is-subview');
+    bottomTopicMeta = null;
 
     const topicInput = document.getElementById('wa-topic-input');
     if (topicInput && cleanTopic) {
@@ -867,55 +1111,34 @@
     }
 
     const box = document.getElementById('wa-quick-box');
-    if (box) {
-      const y = box.getBoundingClientRect().top + window.scrollY - 92;
+    const waForm = document.getElementById('wa-quick-form');
+    if (box && waForm) {
+      applyFormMode(box, waForm, { topic: cleanTopic });
+      const y = box.getBoundingClientRect().top + window.scrollY - (getStickyTop() + 14);
       window.scrollTo({ top: Math.max(0, y), behavior: wasHidden ? 'instant' : 'smooth' });
       box.classList.remove('is-spotlight');
       void box.offsetWidth;
       box.classList.add('is-spotlight');
       setTimeout(() => box.classList.remove('is-spotlight'), 1800);
-      const nameInput = box.querySelector('input[name="name"]');
-      if (nameInput) {
-        setTimeout(() => nameInput.focus({ preventScroll: true }), 420);
-      }
+      focusNameSafely(waForm);
     }
 
     if (cleanTopic) {
       trackEvent('select_topic', `topic:${cleanTopic}`, cleanTopic);
-      showToast(`已为你选中「${cleanTopic}」，请补充下方信息后继续到 WhatsApp`);
+      const lang = getLang();
+      const msg =
+        lang === 'en'
+          ? `Selected "${cleanTopic}". Fill in the form below to continue to WhatsApp.`
+          : lang === 'ms'
+            ? `Dipilih "${cleanTopic}". Isi borang di bawah untuk terus ke WhatsApp.`
+            : `已为你选中「${cleanTopic}」，请补充下方信息后继续到 WhatsApp`;
+      showToast(msg);
     }
   }
 
-  // WhatsApp Quick Form (预填默认触发语并附带「想了解的项目」及资料)
+  // Bind bottom consultation form using the exact same shared logic
   const waForm = document.getElementById('wa-quick-form');
-  if (waForm) {
-    waForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const fd = new FormData(waForm);
-      const name = (fd.get('name') || '').toString().trim();
-      const company = (fd.get('company') || '').toString().trim();
-      const question = (fd.get('question') || '').toString().trim();
-      const topic = (fd.get('topic') || '').toString().trim();
-
-      if (!name && !company && !question && !topic) {
-        trackEvent('click_whatsapp', 'wa:需求表单(空)', '快速表单 · 直接跳 WhatsApp');
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
-
-      const tagLabel = topic ? `快速表单 · ${topic}` : '快速表单 · 带资料跳 WhatsApp';
-      trackEvent('click_whatsapp', `wa:需求表单:${topic || '通用'}`, tagLabel);
-
-      const lines = [data.config.whatsappDefaultText];
-      if (topic) lines.push(`想了解的项目：${topic}`);
-      if (name) lines.push(`称呼：${name}`);
-      if (company) lines.push(`公司/行业：${company}`);
-      if (question) lines.push(`想解决的问题：${question}`);
-
-      const customUrl = `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
-      window.open(customUrl, '_blank', 'noopener,noreferrer');
-    });
-  }
+  bindInquiryForm(waForm);
 
   // Library Rendering & Copy
   function escapeAttr(str) {
@@ -1855,7 +2078,7 @@
   })();
 
   // Expose lightweight hooks for i18n.js language switching
-  window._moreAiSkills = heroSkills;
+  window._moreAiSkills = data.skills || [];
   window._moreAiFolders = folderDefs;
   window._moreAiRerender = () => {
     renderSolutions();
@@ -1865,13 +2088,47 @@
     renderHeroSkillDrop();
     renderLibrary();
     renderFooterSocials();
+    const lang = getLang();
     folderDefs.forEach((f) => {
       const sec = document.getElementById(f.id);
-      const ear = sec && sec.querySelector(':scope > .folder-ear > span:last-child');
-      if (ear) ear.textContent = f.label;
+      const ear = sec && sec.querySelector(':scope > .folder-ear');
+      if (ear) {
+        const span = ear.querySelector('span:last-child');
+        if (span) span.textContent = f.label;
+        ear.setAttribute(
+          'aria-label',
+          lang === 'en' ? `Jump to section ${f.num}: ${f.label}` : lang === 'ms' ? `Lompat ke bahagian ${f.num}: ${f.label}` : `跳转到第 ${f.num} 部分：${f.label}`
+        );
+      }
       const tab = folderShelfTrack && folderShelfTrack.querySelector(`.folder-shelf-tab[data-folder-id="${f.id}"] > span:last-child`);
       if (tab) tab.textContent = f.label;
     });
+
+    // Refresh bottom form select options & claim mode copy
+    const bottomForm = document.getElementById('wa-quick-form');
+    const bottomBox = document.getElementById('wa-quick-box');
+    if (bottomForm) {
+      const sel = bottomForm.querySelector('select[name="company"]');
+      populateIndustrySelect(sel);
+      const topicEl = bottomForm.querySelector('input[name="topic"]');
+      if (topicEl && bottomTopicMeta) topicEl.value = formatClaimTopicText(bottomTopicMeta);
+      applyFormMode(bottomBox, bottomForm, { topic: topicEl ? topicEl.value : '' });
+    }
+
+    // Refresh open claim modal if currently displayed (preserving user's typed values!)
+    if (activeClaimModalState && !modalBackdrop.hidden) {
+      const mf = document.getElementById('modal-claim-form');
+      if (mf) {
+        const pv = {
+          name: (mf.querySelector('input[name="name"]') || {}).value || '',
+          company: (mf.querySelector('select[name="company"]') || {}).value || '',
+          company_other: (mf.querySelector('input[name="company_other"]') || {}).value || '',
+          question: (mf.querySelector('input[name="question"]') || {}).value || ''
+        };
+        openClaimModal({ ...activeClaimModalState, preserveValues: pv });
+      }
+    }
+
     recalcFolderSticky();
     updateScrollSpy();
   };
