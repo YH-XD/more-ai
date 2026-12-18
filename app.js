@@ -446,13 +446,15 @@
         });
         const primaryBtn = modalFoot.querySelector('.btn-primary');
         if (primaryBtn) {
-          const msg = `Hi，我想领取 10 个行业 AI 助理里的「${sk.industry} · ${sk.title}」`;
-          const directWa = `https://wa.me/601140535139?text=${encodeURIComponent(msg)}`;
-          primaryBtn.href = directWa;
-          primaryBtn.target = '_blank';
-          primaryBtn.rel = 'noopener noreferrer';
-          primaryBtn.textContent = `🎁 免费领取「${sk.title}」→`;
-          primaryBtn.dataset.waLoc = `Skill弹窗-${sk.industry}-${sk.title}`;
+          const claimBtn = document.createElement('button');
+          claimBtn.type = 'button';
+          claimBtn.className = 'btn-primary';
+          claimBtn.textContent = `🎁 免费领取「${sk.title}」→`;
+          claimBtn.addEventListener('click', () => {
+            closeModal();
+            openInquiryWithTopic(`领取 Skill：${sk.industry}｜${sk.title}`);
+          });
+          primaryBtn.replaceWith(claimBtn);
         }
       });
     });
