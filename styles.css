@@ -5831,3 +5831,721 @@ html[lang="ms"] .teaching-title {
     display: none;
   }
 }
+
+/* ==================== V25: PURE WHITE × OBSIDIAN BLACK × DREAM GOLD THEME ==================== */
+:root {
+  --bg: #FFFFFF !important;
+  --bg-header: rgba(255, 255, 255, 0.92) !important;
+  --surface: #FFFFFF !important;
+  --surface-soft: #F6F6F7 !important;
+  --border: #E5E5E7 !important;
+  --border-strong: #D4D4D8 !important;
+
+  --text-primary: #151515 !important;
+  --text-muted: #52525B !important;
+  --text-subtle: #71717A !important;
+
+  --orange: #FFC107 !important;
+  --orange-hover: #F5B400 !important;
+  --orange-soft: #FFF8DC !important;
+  --orange-tint: #FFECB3 !important;
+
+  --gold: #FFC107 !important;
+  --gold-soft: #FFF8DC !important;
+  --gold-text: #8A6500 !important;
+
+  --shadow-card: 0 6px 20px rgba(21, 21, 21, 0.05), 0 1px 4px rgba(21, 21, 21, 0.04) !important;
+  --shadow-card-hover: 0 14px 32px rgba(21, 21, 21, 0.1), 0 4px 10px rgba(255, 193, 7, 0.14) !important;
+  --shadow-btn: 0 6px 16px rgba(255, 193, 7, 0.3) !important;
+  --shadow-btn-hover: 0 10px 22px rgba(255, 193, 7, 0.42) !important;
+}
+
+html, body {
+  background: #FFFFFF !important;
+  color: #151515 !important;
+}
+
+/* Top announcement bar: Obsidian Black with Dream Gold highlight (crisp contrast) */
+.promo-bar {
+  background: #151515 !important;
+  color: #FFFFFF !important;
+  border-bottom: 1px solid rgba(255, 193, 7, 0.35);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18) !important;
+}
+
+.promo-bar strong {
+  color: #FFC107 !important;
+}
+
+/* Header & User's Transparent PNG Logo inside sleek dark obsidian pill */
+.site-header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid #E5E5E7 !important;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0 !important;
+}
+
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 4px 13px;
+  border-radius: 12px;
+  background: #151515;
+  border: 1px solid rgba(255, 193, 7, 0.48);
+  box-shadow: 0 3px 12px rgba(21, 21, 21, 0.14);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.brand-logo-wrap:hover {
+  transform: translateY(-1px);
+  border-color: #FFC107;
+}
+
+.brand-logo-img {
+  display: block;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  .brand-logo-wrap {
+    height: 42px;
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+}
+
+/* Language switcher & music button */
+.lang-switch,
+.mobile-lang-row {
+  background: #F4F4F5 !important;
+  border-color: #E4E4E7 !important;
+}
+
+.lang-btn {
+  color: #52525B !important;
+}
+
+.lang-btn.is-active {
+  background: #151515 !important;
+  color: #FFC107 !important;
+  box-shadow: 0 2px 8px rgba(21, 21, 21, 0.18) !important;
+}
+
+.header-music-btn {
+  background: #FFFFFF !important;
+  border-color: #E4E4E7 !important;
+  color: #151515 !important;
+}
+
+.header-music-btn:hover,
+.header-music-btn.is-playing {
+  background: #FFF8DC !important;
+  border-color: #FFC107 !important;
+  color: #151515 !important;
+}
+
+/* Navigation links */
+.nav-link {
+  color: #3F3F46 !important;
+}
+
+.nav-link:hover {
+  background: #F4F4F5 !important;
+  color: #151515 !important;
+}
+
+.nav-link.is-active {
+  background: #FFF8DC !important;
+  color: #151515 !important;
+  border-color: #FFC107 !important;
+}
+
+.nav-link-featured .nav-dot {
+  background: #FFC107 !important;
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3) !important;
+}
+
+.mobile-nav-drawer {
+  background: #FFFFFF !important;
+  border-top-color: #E5E5E7 !important;
+}
+
+.mobile-nav-link {
+  background: #F6F6F7 !important;
+  border-color: #E5E5E7 !important;
+  color: #151515 !important;
+}
+
+.mobile-nav-link.is-active {
+  background: #FFF8DC !important;
+  border-color: #FFC107 !important;
+  color: #151515 !important;
+}
+
+.mnav-free-badge,
+.dock-hot-badge {
+  background: #FFC107 !important;
+  color: #151515 !important;
+}
+
+/* Buttons: Dream Gold with Obsidian Black text, or Obsidian Black with White text */
+.btn-primary,
+.nav-cta {
+  background: #FFC107 !important;
+  border-color: #FFC107 !important;
+  color: #151515 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 6px 16px rgba(255, 193, 7, 0.28) !important;
+}
+
+.btn-primary:hover,
+.nav-cta:hover {
+  background: #F5B400 !important;
+  border-color: #F5B400 !important;
+  color: #151515 !important;
+  box-shadow: 0 10px 22px rgba(255, 193, 7, 0.4) !important;
+}
+
+.btn-ghost {
+  background: #FFFFFF !important;
+  border-color: #D4D4D8 !important;
+  color: #151515 !important;
+}
+
+.btn-ghost:hover {
+  background: #151515 !important;
+  border-color: #151515 !important;
+  color: #FFFFFF !important;
+}
+
+/* Hero secondary CTA -> solid Obsidian Black (matches mockup!) */
+.btn-gift-hero {
+  background: #151515 !important;
+  border: 1.5px solid #151515 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(21, 21, 21, 0.16) !important;
+}
+
+.btn-gift-hero:hover {
+  background: #27272A !important;
+  border-color: #27272A !important;
+  color: #FFC107 !important;
+}
+
+/* Hero background: crisp white with subtle precision dot-grid + faint gold aura */
+.hero-stage {
+  background: #FFFFFF !important;
+}
+
+.hero-mesh {
+  background:
+    radial-gradient(620px 420px at 82% 28%, rgba(255, 193, 7, 0.16) 0%, transparent 65%),
+    radial-gradient(480px 340px at 12% 18%, rgba(21, 21, 21, 0.03) 0%, transparent 60%) !important;
+}
+
+.hero-dots {
+  background-image: radial-gradient(rgba(21, 21, 21, 0.09) 1px, transparent 1px) !important;
+  background-size: 20px 20px !important;
+}
+
+.hero-blob-tr {
+  display: none !important;
+}
+
+.hero-eyebrow {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E5E7 !important;
+  color: #151515 !important;
+  box-shadow: 0 2px 8px rgba(21, 21, 21, 0.04) !important;
+}
+
+.eyebrow-dot,
+.dock-pulse {
+  background: #FFC107 !important;
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.32) !important;
+}
+
+/* Crisp gold highlighter underline on keywords (razor-sharp readability on white) */
+.kw-orange {
+  color: #151515 !important;
+  box-shadow: inset 0 -0.32em 0 #FFC107;
+  padding: 0 3px;
+}
+
+.region-note {
+  background: #F6F6F7 !important;
+  border-color: #E5E5E7 !important;
+  color: #3F3F46 !important;
+}
+
+.region-note svg {
+  color: #151515 !important;
+}
+
+/* Hero quick-jump 4-button dock */
+.dock-frame {
+  background: #F6F6F7 !important;
+  border: 1.5px solid #E5E5E7 !important;
+  box-shadow: 0 10px 28px rgba(21, 21, 21, 0.05) !important;
+}
+
+.dock-frame-label,
+.dock-frame-hint {
+  color: #52525B !important;
+}
+
+.dock-card {
+  background: #FFFFFF !important;
+  border-color: #E5E5E7 !important;
+}
+
+.dock-card:hover,
+.dock-card.is-featured {
+  border-color: #FFC107 !important;
+  box-shadow: 0 8px 20px rgba(255, 193, 7, 0.16) !important;
+}
+
+.dock-icon {
+  background: #151515 !important;
+  color: #FFC107 !important;
+}
+
+.dock-arrow {
+  color: #151515 !important;
+}
+
+/* Skill Drop card: keep exact 0a5ad9c structure, strictly Gold × White × Obsidian Black */
+.skill-drop-glow {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 193, 7, 0.36) 0%, transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(21, 21, 21, 0.14) 0%, transparent 60%) !important;
+}
+
+.skill-drop-panel {
+  border: 2.5px solid #151515 !important;
+  box-shadow:
+    0 0 0 5px rgba(255, 193, 7, 0.16),
+    0 24px 56px rgba(21, 21, 21, 0.16) !important;
+}
+
+.skill-drop-head {
+  background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%) !important;
+  color: #151515 !important;
+}
+
+.skill-drop-badge {
+  background: #151515 !important;
+  color: #FFC107 !important;
+}
+
+.skill-drop-hint {
+  background: rgba(21, 21, 21, 0.12) !important;
+  border-color: rgba(21, 21, 21, 0.2) !important;
+  color: #151515 !important;
+}
+
+.skill-drop-hint i {
+  background: #151515 !important;
+  box-shadow: 0 0 0 3px rgba(21, 21, 21, 0.18) !important;
+}
+
+.skill-drop-title {
+  color: #151515 !important;
+  text-shadow: none !important;
+}
+
+.skill-drop-ten {
+  color: #151515 !important;
+  background: #FFFFFF;
+  padding: 2px 10px;
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(21, 21, 21, 0.12);
+  text-shadow: none !important;
+  font-size: 30px !important;
+}
+
+.skill-drop-sub {
+  color: #27272A !important;
+}
+
+.skill-drop-head .skill-drop-all-btn {
+  background: #151515 !important;
+  color: #FFC107 !important;
+  box-shadow: 0 6px 18px rgba(21, 21, 21, 0.24) !important;
+  animation: none !important;
+}
+
+.skill-drop-head .skill-drop-all-btn:hover {
+  background: #27272A !important;
+  color: #FFD54F !important;
+}
+
+.skill-drop-grid {
+  background: #F6F6F7 !important;
+}
+
+.skill-drop-card {
+  border-color: #E4E4E7 !important;
+  border-left: 3.5px solid #FFC107 !important;
+  background: #FFFFFF !important;
+}
+
+.skill-drop-card:hover,
+.skill-drop-card.is-spotlight {
+  border-color: #151515 !important;
+  background: #FFFDF2 !important;
+  box-shadow: 0 10px 22px rgba(21, 21, 21, 0.12) !important;
+}
+
+.skill-drop-ind {
+  background: #F4F4F5 !important;
+  color: #3F3F46 !important;
+}
+
+.skill-drop-card.is-spotlight .skill-drop-ind {
+  background: #151515 !important;
+  color: #FFC107 !important;
+}
+
+.skill-drop-card.is-spotlight .skill-drop-arrow,
+.skill-drop-card:hover .skill-drop-arrow {
+  color: #151515 !important;
+}
+
+.skill-drop-more-btn {
+  background: #FFF8DC !important;
+  border-top-color: #E4E4E7 !important;
+  color: #151515 !important;
+}
+
+.skill-drop-foot {
+  background: #FFFFFF !important;
+  border-top-color: #E4E4E7 !important;
+}
+
+/* Section kickers, badges, icons */
+.section-kicker {
+  color: #8A6500 !important;
+}
+
+.badge,
+.hong-badge {
+  background: #FFF8DC !important;
+  border: 1px solid #FFE082 !important;
+  color: #151515 !important;
+}
+
+.badge.is-word {
+  background: #151515 !important;
+  border-color: #151515 !important;
+  color: #FFC107 !important;
+}
+
+.solution-icon {
+  background: #151515 !important;
+  color: #FFC107 !important;
+}
+
+.solution-icon svg [fill="#FFE2CE"] {
+  fill: rgba(255, 193, 7, 0.28) !important;
+}
+
+.solution-cta:hover {
+  background: #151515 !important;
+  border-color: #151515 !important;
+  color: #FFC107 !important;
+}
+
+/* About */
+.about-main-card,
+.about-photo-card {
+  background: #FFFFFF !important;
+  border-color: #E5E5E7 !important;
+}
+
+.hong-profile-box {
+  background: #F6F6F7 !important;
+  border-color: #E5E5E7 !important;
+}
+
+/* 4｜Teaching Dark Obsidian Contrast Banner (matches Image 1!) */
+.teaching-banner {
+  background:
+    radial-gradient(520px 320px at 85% 20%, rgba(255, 193, 7, 0.22) 0%, transparent 65%),
+    radial-gradient(400px 260px at 15% 85%, rgba(255, 193, 7, 0.1) 0%, transparent 60%),
+    #151515 !important;
+  border: 1px solid rgba(255, 193, 7, 0.35) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 24px 60px rgba(21, 21, 21, 0.22) !important;
+}
+
+.teaching-banner .section-kicker {
+  color: #FFC107 !important;
+}
+
+.teaching-banner .teaching-title {
+  color: #FFFFFF !important;
+}
+
+.teaching-banner .kw-orange {
+  color: #FFC107 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.teaching-banner .teaching-desc {
+  color: #D4D4D8 !important;
+}
+
+.teaching-banner .teaching-pills span {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #F4F4F5 !important;
+}
+
+.teaching-banner .mini-stage-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+.teaching-banner .mini-tag {
+  background: rgba(255, 193, 7, 0.18) !important;
+  color: #FFC107 !important;
+}
+
+.teaching-banner .mini-stage-card strong {
+  color: #FFFFFF !important;
+}
+
+.teaching-banner .mini-stage-card p {
+  color: #A1A1AA !important;
+}
+
+/* Knowledge showcase & library */
+.knowledge-showcase {
+  background: #FFFFFF !important;
+  border: 1.5px solid #E5E5E7 !important;
+  box-shadow: 0 12px 32px rgba(21, 21, 21, 0.05) !important;
+}
+
+.knowledge-summary-pills span {
+  background: #F6F6F7 !important;
+  border-color: #E5E5E7 !important;
+  color: #151515 !important;
+}
+
+.knowledge-summary-pills strong {
+  color: #151515 !important;
+}
+
+.filter-btn.is-active {
+  background: #151515 !important;
+  border-color: #151515 !important;
+  color: #FFC107 !important;
+}
+
+.page-view {
+  background: #FFFFFF !important;
+}
+
+.page-view .back-link {
+  color: #151515 !important;
+}
+
+/* Projects workflow accents & proof cards */
+.wf-canvas {
+  background: #FFFFFF !important;
+  border-color: #E5E5E7 !important;
+}
+
+.wf-node-icon.is-orange {
+  background: #FFF8DC !important;
+  color: #151515 !important;
+}
+
+.proof-shot-card {
+  border-color: #E5E5E7 !important;
+}
+
+.proof-shot-card:hover {
+  border-color: #FFC107 !important;
+  box-shadow: 0 10px 24px rgba(21, 21, 21, 0.08) !important;
+}
+
+.proof-shot-zoom {
+  color: #151515 !important;
+}
+
+/* Skill flow modal */
+.skill-detail-summary,
+.skill-flow-box {
+  background-color: #F6F6F7 !important;
+  border-color: #E5E5E7 !important;
+}
+
+.skill-detail-ind,
+.skill-flow-io-mini,
+.skill-flow-conn {
+  color: #8A6500 !important;
+}
+
+.skill-flow-node.is-final {
+  background: #FFF8DC !important;
+  border-color: #FFC107 !important;
+}
+
+.skill-flow-node.is-final .skill-flow-num {
+  background: #FFC107 !important;
+  color: #151515 !important;
+}
+
+/* Inquiry form */
+.wa-quick-box {
+  background: #FFFFFF !important;
+  border: 1.5px solid #E5E5E7 !important;
+  box-shadow: 0 12px 32px rgba(21, 21, 21, 0.06) !important;
+}
+
+/* Folder sections & progressive top shelf */
+.folder-shelf {
+  background: rgba(244, 244, 245, 0.96) !important;
+  border-bottom-color: #E4E4E7 !important;
+}
+
+.folder-shelf-tab {
+  background: #E4E4E7 !important;
+  color: #52525B !important;
+}
+
+.folder-shelf-tab.is-revealed {
+  border-color: #D4D4D8 !important;
+}
+
+.folder-shelf-tab.is-active {
+  background: var(--tab-bg, #FFFFFF) !important;
+  color: #151515 !important;
+  border-top: 3px solid #FFC107 !important;
+  box-shadow: 0 -4px 12px rgba(21, 21, 21, 0.08) !important;
+}
+
+.folder-shelf-tab.is-active[data-folder-id="contact"] {
+  background: #151515 !important;
+  color: #FFFFFF !important;
+}
+
+.folder-shelf-tab.is-active .folder-tab-num {
+  background: #FFC107 !important;
+  color: #151515 !important;
+}
+
+.folder-shelf-progress-bar {
+  background: linear-gradient(90deg, #151515 0%, #FFC107 100%) !important;
+}
+
+.folder-section {
+  border-top-color: #E4E4E7 !important;
+}
+
+.folder-ear {
+  border-color: #E4E4E7 !important;
+  color: #151515 !important;
+}
+
+.folder-ear-num {
+  background: #FFC107 !important;
+  color: #151515 !important;
+}
+
+#contact.folder-section {
+  border-top: 2px solid #FFC107 !important;
+}
+
+#contact .folder-ear {
+  background: #151515 !important;
+  border-color: #FFC107 !important;
+  color: #FFFFFF !important;
+}
+
+/* 7｜Dark Obsidian Footer (matches Image 1!) */
+#contact.site-footer {
+  background: #151515 !important;
+  color: #FFFFFF !important;
+}
+
+#contact .footer-cta-card {
+  background: #1E1E21 !important;
+  border: 1px solid rgba(255, 193, 7, 0.3) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3) !important;
+}
+
+#contact .section-kicker {
+  color: #FFC107 !important;
+}
+
+#contact .footer-cta-title {
+  color: #FFFFFF !important;
+}
+
+#contact .footer-cta-desc {
+  color: #D4D4D8 !important;
+}
+
+#contact .site-footer-social-row {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+#contact .footer-social-label {
+  color: #A1A1AA !important;
+}
+
+#contact .social-pill-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #FFFFFF !important;
+}
+
+#contact .social-pill-btn:hover {
+  background: #FFC107 !important;
+  border-color: #FFC107 !important;
+  color: #151515 !important;
+}
+
+#contact .site-footer-inner {
+  border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.footer-brand-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footer-logo-img {
+  height: 36px;
+  width: auto;
+  display: block;
+}
+
+#contact .footer-brand {
+  color: #A1A1AA !important;
+}
+
+#contact .back-to-top {
+  color: #FFC107 !important;
+}
+
+/* Subview article language note */
+.i18n-article-note {
+  background: #FFF8DC !important;
+  border-color: #FFE082 !important;
+  color: #151515 !important;
+}
