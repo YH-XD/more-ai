@@ -5315,3 +5315,168 @@ body.is-subview #contact .folder-ear {
   line-height: 1;
   padding: 4px 0;
 }
+
+/* ==================== V18: MAKE HERO SKILL DROP HIGH-IMPACT ==================== */
+.skill-drop-glow {
+  inset: -24px;
+  border-radius: 38px;
+  background:
+    radial-gradient(circle at 25% 15%, rgba(255, 196, 0, 0.34) 0%, transparent 55%),
+    radial-gradient(circle at 75% 80%, rgba(245, 102, 35, 0.34) 0%, transparent 60%);
+  filter: blur(22px);
+  animation: skillGlowPulse 3.6s ease-in-out infinite;
+}
+
+@keyframes skillGlowPulse {
+  0%, 100% { opacity: 0.82; transform: scale(0.99); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+.skill-drop-panel {
+  border: 2.5px solid #F56623;
+  box-shadow:
+    0 0 0 5px rgba(245, 102, 35, 0.1),
+    0 24px 60px rgba(245, 102, 35, 0.22),
+    0 8px 24px rgba(23, 23, 23, 0.12);
+}
+
+.skill-drop-head {
+  padding: 15px 18px;
+  background: linear-gradient(135deg, #F56623 0%, #FF782C 58%, #FF9B26 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-drop-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.24) 0%, transparent 52%);
+  pointer-events: none;
+}
+
+.skill-drop-badge {
+  background: #FFC400;
+  color: #151515;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+}
+
+.skill-drop-title {
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.skill-drop-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(21, 21, 21, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.skill-drop-hint i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFC400;
+  box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.35);
+}
+
+.skill-drop-grid {
+  background: linear-gradient(180deg, #FFF3E6 0%, #FAF5EF 100%);
+  padding: 13px;
+  gap: 9px;
+}
+
+.skill-drop-card {
+  border: 1.5px solid #EBD6C0;
+  border-left: 3.5px solid #F56623;
+  box-shadow: 0 3px 10px rgba(245, 102, 35, 0.06);
+  padding: 10px 12px;
+}
+
+.skill-drop-card:hover {
+  transform: translateY(-3px) scale(1.01);
+  border-color: #F56623;
+  background: #FFFFFF;
+  box-shadow: 0 12px 24px rgba(245, 102, 35, 0.2);
+}
+
+.skill-drop-ind {
+  display: inline-flex;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #FFF0E3;
+  color: #D94E0F;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.skill-drop-name {
+  font-size: 15.5px;
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.skill-drop-out {
+  font-size: 11.5px;
+  color: #5A4E43;
+}
+
+.skill-drop-foot {
+  padding: 12px 15px;
+  background: #FFF8F0;
+  border-top: 1.5px solid #F0D9C2;
+}
+
+.skill-drop-foot-note {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2B241E;
+}
+
+.skill-drop-all-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 9px 18px;
+  background: linear-gradient(135deg, #F56623 0%, #FF7B2E 100%);
+  border: none;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(245, 102, 35, 0.36);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.skill-drop-all-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-20deg);
+  animation: skillBtnShimmer 3.2s ease-in-out infinite;
+}
+
+@keyframes skillBtnShimmer {
+  0%, 60% { left: -80%; }
+  100% { left: 140%; }
+}
+
+.skill-drop-all-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(245, 102, 35, 0.45);
+  color: #FFFFFF;
+}
