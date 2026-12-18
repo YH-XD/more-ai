@@ -6908,3 +6908,28 @@ html, body {
     border-top: 1px solid #E5E5E7;
   }
 }
+
+/* V28: Cropped horizontal MORE AI black-gold header logo badge */
+.brand-logo-wrap.brand-logo-wide {
+  height: 46px;
+  padding: 2px 6px;
+  border-radius: 11px;
+  background: #000000;
+  border: 1px solid rgba(255, 193, 7, 0.45);
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+}
+
+.brand-logo-wrap.brand-logo-wide .brand-logo-img {
+  height: 100%;
+  width: auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .brand-logo-wrap.brand-logo-wide {
+    height: 40px;
+    padding: 2px 5px;
+    border-radius: 10px;
+  }
+}
