@@ -4054,3 +4054,15 @@ button, input, select, textarea {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+
+/* 页尾底部留出安全距离，彻底避免被右下角悬浮 WhatsApp 按钮遮挡 */
+.site-footer-inner {
+  padding-bottom: 92px;
+}
+
+@media (max-width: 760px) {
+  .site-footer-inner {
+    padding-bottom: 88px;
+  }
+}
