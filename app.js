@@ -1187,12 +1187,12 @@
 
   // Stacked Folder Sections & Progressive Top Tab Shelf
   const folderDefs = [
-    { id: 'about', num: '01', label: '关于 MORE AI', bg: '#F6F6F7', ear: '3.5%', earMd: '18px', earSm: '14px' },
-    { id: 'solutions', num: '02', label: 'AI 业务方案', bg: '#FFFFFF', ear: '16.5%', earMd: '22%', earSm: '16%' },
-    { id: 'teaching', num: '03', label: '实战教学', bg: '#FFFFFF', ear: '29.5%', earMd: '42%', earSm: '32%' },
-    { id: 'projects', num: '04', label: '实战项目', bg: '#F6F6F7', ear: '41.5%', earMd: '60%', earSm: '46%' },
-    { id: 'knowledge', num: '05', label: '实战资料库', bg: '#FFFFFF', ear: '53.5%', earMd: '18px', earSm: '14px' },
-    { id: 'cooperate', num: '06', label: '怎么合作', bg: '#F6F6F7', ear: '66.5%', earMd: '24%', earSm: '20%' },
+    { id: 'about', num: '01', label: '关于 MORE AI', bg: '#F4F4F6', ear: '3.5%', earMd: '18px', earSm: '14px' },
+    { id: 'solutions', num: '02', label: 'AI 业务方案', bg: '#FFF8E1', ear: '16.5%', earMd: '22%', earSm: '16%' },
+    { id: 'teaching', num: '03', label: '实战教学', bg: '#151515', ear: '29.5%', earMd: '42%', earSm: '32%' },
+    { id: 'projects', num: '04', label: '实战项目', bg: '#FFFFFF', ear: '41.5%', earMd: '60%', earSm: '46%' },
+    { id: 'knowledge', num: '05', label: '实战资料库', bg: '#FFF8E1', ear: '53.5%', earMd: '18px', earSm: '14px' },
+    { id: 'cooperate', num: '06', label: '怎么合作', bg: '#F4F4F6', ear: '66.5%', earMd: '24%', earSm: '20%' },
     { id: 'contact', num: '07', label: '联系我们', bg: '#151515', ear: '78.5%', earMd: '46%', earSm: '36%' }
   ];
   const folderShelf = document.getElementById('folder-shelf');

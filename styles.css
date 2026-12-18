@@ -6549,3 +6549,75 @@ html, body {
   border-color: #FFE082 !important;
   color: #151515 !important;
 }
+
+/* ==================== V26: DISTINCT ALTERNATING FOLDER TONES ==================== */
+/* 02 & 05: Cream Gold folders (#FFF8E1) with subtle warm gold top border */
+#solutions.folder-section,
+#knowledge.folder-section {
+  border-top: 2px solid #FFE082 !important;
+}
+
+#solutions .folder-ear,
+#knowledge .folder-ear {
+  background: #FFF8E1 !important;
+  border-color: #FFE082 !important;
+  color: #151515 !important;
+}
+
+.folder-shelf-tab.is-active[data-folder-id="solutions"],
+.folder-shelf-tab.is-active[data-folder-id="knowledge"] {
+  background: #FFF8E1 !important;
+  color: #151515 !important;
+  border-color: #FFE082 !important;
+  border-top: 3px solid #FFC107 !important;
+}
+
+/* 03: Teaching Dark Obsidian folder (#151515) matching 07 Contact */
+#teaching.folder-section {
+  border-top: 2px solid #FFC107 !important;
+  box-shadow: 0 -12px 32px rgba(21, 21, 21, 0.14) !important;
+}
+
+#teaching .folder-ear {
+  background: #151515 !important;
+  border-color: #FFC107 !important;
+  color: #FFFFFF !important;
+}
+
+.folder-shelf-tab.is-active[data-folder-id="teaching"] {
+  background: #151515 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 193, 7, 0.5) !important;
+  border-top: 3px solid #FFC107 !important;
+}
+
+#teaching .teaching-banner {
+  background:
+    radial-gradient(520px 320px at 85% 20%, rgba(255, 193, 7, 0.2) 0%, transparent 65%),
+    radial-gradient(400px 260px at 15% 85%, rgba(255, 193, 7, 0.08) 0%, transparent 60%),
+    #1D1D20 !important;
+  border: 1px solid rgba(255, 193, 7, 0.28) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Slight extra visual crispness on 01 & 06 soft gray folders */
+#about.folder-section,
+#cooperate.folder-section {
+  border-top: 1.5px solid #DCDCDE !important;
+}
+
+#about .folder-ear,
+#cooperate .folder-ear {
+  background: #F4F4F6 !important;
+  border-color: #DCDCDE !important;
+}
+
+/* 04: Pure white folder crisp edge */
+#projects.folder-section {
+  border-top: 1.5px solid #E4E4E7 !important;
+}
+
+#projects .folder-ear {
+  background: #FFFFFF !important;
+  border-color: #E4E4E7 !important;
+}
