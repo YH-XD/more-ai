@@ -426,8 +426,9 @@
             ${sIdx < sk.flow.length - 1 ? '<div class="skill-flow-conn" aria-hidden="true">↓</div>' : ''}`
           )
           .join('');
+        const td = window.__MORE_AI_T__;
         openModal({
-          kicker: `🎁 Skill 大放送`,
+          kicker: td ? td.skillModalKicker : `🎁 Skill 大放送`,
           title: `${sk.industry} · ${sk.title}`,
           html: `
             <div class="skill-detail-summary">
@@ -437,22 +438,22 @@
             </div>
             <div class="skill-flow-box">
               <div class="skill-flow-head">
-                <span class="skill-flow-badge">✦ 简单运作流程</span>
+                <span class="skill-flow-badge">${td ? td.skillFlowBadge : '✦ 简单运作流程'}</span>
                 <span class="skill-flow-io-mini">${sk.input} → ${sk.output}</span>
               </div>
               <div class="skill-flow-steps">${flowHtml}</div>
             </div>
-            <p class="skill-detail-tip">想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。</p>`
+            <p class="skill-detail-tip">${td ? td.skillModalTip(sk.industry, sk.title) : `想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。`}</p>`
         });
         const primaryBtn = modalFoot.querySelector('.btn-primary');
         if (primaryBtn) {
           const claimBtn = document.createElement('button');
           claimBtn.type = 'button';
           claimBtn.className = 'btn-primary';
-          claimBtn.textContent = `🎁 免费领取「${sk.title}」→`;
+          claimBtn.textContent = td ? td.skillModalBtn(sk.title) : `🎁 免费领取「${sk.title}」→`;
           claimBtn.addEventListener('click', () => {
             closeModal();
-            openInquiryWithTopic(`领取 Skill：${sk.industry}｜${sk.title}`);
+            openInquiryWithTopic(`${td ? td.skillInquirePrefix : '领取 Skill：'}${sk.industry}｜${sk.title}`);
           });
           primaryBtn.replaceWith(claimBtn);
         }
@@ -461,32 +462,38 @@
 
     // Mobile expand/collapse (first 4 vs all 10)
     const moreBtn = document.getElementById('skill-drop-more-btn');
-    if (moreBtn) {
+    if (moreBtn && !moreBtn.dataset.bound) {
+      moreBtn.dataset.bound = '1';
       moreBtn.addEventListener('click', () => {
         const expanded = grid.classList.toggle('is-expanded');
         moreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        moreBtn.textContent = expanded ? '收起部分行业 ↑' : '看全部 10 个行业 ↓';
+        const lang = window.__MORE_AI_LANG__ || 'zh';
+        if (lang === 'en') moreBtn.textContent = expanded ? 'Show Fewer ↑' : 'View All 10 Industries ↓';
+        else if (lang === 'ms') moreBtn.textContent = expanded ? 'Tutup Sebahagian ↑' : 'Lihat Semua 10 Industri ↓';
+        else moreBtn.textContent = expanded ? '收起部分行业 ↑' : '看全部 10 个行业 ↓';
         recalcFolderSticky();
       });
     }
 
     // Subtle 2-second spotlight cycling across the 10 Skill cards (one at a time, pauses on hover)
+    if (window._skillSpotTimer) clearInterval(window._skillSpotTimer);
     const cards = Array.from(grid.querySelectorAll('.skill-drop-card'));
     if (cards.length > 0) {
       let spotIdx = 0;
-      let spotPaused = false;
       const panel = document.getElementById('skill-drop-panel');
-      if (panel) {
+      if (panel && !panel.dataset.spotBound) {
+        panel.dataset.spotBound = '1';
+        window._skillSpotPaused = false;
         panel.addEventListener('mouseenter', () => {
-          spotPaused = true;
-          cards.forEach((c) => c.classList.remove('is-spotlight'));
+          window._skillSpotPaused = true;
+          grid.querySelectorAll('.skill-drop-card').forEach((c) => c.classList.remove('is-spotlight'));
         });
         panel.addEventListener('mouseleave', () => {
-          spotPaused = false;
+          window._skillSpotPaused = false;
         });
       }
       const applySpot = () => {
-        if (spotPaused || viewHome.hidden) return;
+        if (window._skillSpotPaused || viewHome.hidden) return;
         const limit = window.innerWidth <= 768 && !grid.classList.contains('is-expanded') ? 4 : cards.length;
         cards.forEach((c) => c.classList.remove('is-spotlight'));
         if (cards[spotIdx % limit]) {
@@ -495,7 +502,7 @@
         spotIdx = (spotIdx + 1) % limit;
       };
       applySpot();
-      setInterval(applySpot, 2000);
+      window._skillSpotTimer = setInterval(applySpot, 2000);
     }
   }
 
@@ -1036,17 +1043,23 @@
   function buildCardCountInner(item) {
     const isRead = item.kind === 'read';
     const count = getItemCount(item);
+    const td = window.__MORE_AI_T__;
     if (count >= COUNT_SHOW_THRESHOLD) {
       const icon = isRead
         ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
         : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+      if (td) {
+        return `${icon}<span>${isRead ? td.readCount(formatCount(count)) : td.wordCount(formatCount(count))}</span>`;
+      }
       const label = isRead ? '已阅读' : '已下载';
       return `${icon}<span>${label} <strong class="card-count-num">${formatCount(count)}</strong> 次</span>`;
     }
     const metaIcon = isRead
       ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
       : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`;
-    const metaText = isRead ? (item.readTime ? `免费 · ${item.readTime}` : '免费 · 约 5 分钟读完') : '免费 · Word 模板';
+    const metaText = td
+      ? (isRead ? td.freeRead : td.freeWord)
+      : (isRead ? (item.readTime ? `免费 · ${item.readTime}` : '免费 · 约 5 分钟读完') : '免费 · Word 模板');
     return `${metaIcon}<span>${metaText}</span>`;
   }
 
@@ -1840,6 +1853,28 @@
       }
     };
   })();
+
+  // Expose lightweight hooks for i18n.js language switching
+  window._moreAiSkills = heroSkills;
+  window._moreAiFolders = folderDefs;
+  window._moreAiRerender = () => {
+    renderSolutions();
+    renderProjects();
+    renderFeaturedLibrary();
+    renderCooperate();
+    renderHeroSkillDrop();
+    renderLibrary();
+    renderFooterSocials();
+    folderDefs.forEach((f) => {
+      const sec = document.getElementById(f.id);
+      const ear = sec && sec.querySelector(':scope > .folder-ear > span:last-child');
+      if (ear) ear.textContent = f.label;
+      const tab = folderShelfTrack && folderShelfTrack.querySelector(`.folder-shelf-tab[data-folder-id="${f.id}"] > span:last-child`);
+      if (tab) tab.textContent = f.label;
+    });
+    recalcFolderSticky();
+    updateScrollSpy();
+  };
 
   // Init
   renderSolutions();
