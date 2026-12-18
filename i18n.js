@@ -1139,12 +1139,8 @@
         kicker.textContent = dyn.proofKicker;
       }
       const body = document.getElementById('modal-body');
-      if (body && kicker && kicker.textContent.startsWith('在线阅读') && !body.querySelector('.i18n-article-note')) {
+      if (body && kicker && kicker.textContent.startsWith('在线阅读')) {
         kicker.textContent = kicker.textContent.replace('在线阅读', lang === 'en' ? 'Read Online' : 'Baca');
-        const note = document.createElement('p');
-        note.className = 'i18n-article-note';
-        note.textContent = dyn.articleLangNote;
-        body.prepend(note);
       }
     });
     mo.observe(modalBackdrop, { attributes: true, attributeFilter: ['hidden'] });

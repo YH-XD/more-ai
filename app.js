@@ -81,6 +81,7 @@
     modalFoot.hidden = false;
     document.body.style.overflow = '';
     activeClaimModalState = null;
+    activeArticleId = null;
     if (window._moreAiAudio && window._moreAiAudio.resumeAfterVideo) {
       window._moreAiAudio.resumeAfterVideo();
     }
@@ -1145,9 +1146,19 @@
     return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  let activeArticleId = null;
+
   function renderArticleHtml(item) {
-    const rich = (window.MORE_AI_ARTICLES || {})[item.id];
+    const lang = getLang();
+    const map =
+      lang === 'en' && window.MORE_AI_ARTICLES_EN
+        ? window.MORE_AI_ARTICLES_EN
+        : lang === 'ms' && window.MORE_AI_ARTICLES_MS
+          ? window.MORE_AI_ARTICLES_MS
+          : window.MORE_AI_ARTICLES || {};
+    const rich = map[item.id] || (window.MORE_AI_ARTICLES || {})[item.id];
     if (!rich) return `<p>${item.summary}</p>`;
+    const copyLabel = lang === 'en' ? 'Copy' : lang === 'ms' ? 'Salin' : '复制';
 
     const parts = [];
     if (rich.meta && rich.meta.length) {
@@ -1174,7 +1185,7 @@
           <div class="prompt-card">
             <div class="prompt-card-head">
               <span class="prompt-title"><em>#${p.id}</em> ${p.title}</span>
-              <button type="button" class="copy-btn" data-copy="${escapeAttr(p.text)}">复制</button>
+              <button type="button" class="copy-btn" data-copy="${escapeAttr(p.text)}">${copyLabel}</button>
             </div>
             <p class="prompt-text">${p.text}</p>
           </div>`
@@ -1195,12 +1206,13 @@
       const pTitle = card ? (card.querySelector('.prompt-title')?.textContent || '提示词').trim() : '提示词';
       trackEvent('copy_prompt', `prompt:${pTitle.slice(0, 24)}`, pTitle);
       const orig = btn.textContent;
-      btn.textContent = '已复制 ✓';
+      const lang = getLang();
+      btn.textContent = lang === 'en' ? 'Copied ✓' : lang === 'ms' ? 'Disalin ✓' : '已复制 ✓';
       btn.classList.add('is-copied');
       if (window._moreAiAudio && window._moreAiAudio.playChime) {
         window._moreAiAudio.playChime();
       }
-      showToast('提示词已复制到剪贴板！');
+      showToast(lang === 'en' ? 'Prompt copied to clipboard!' : lang === 'ms' ? 'Prompt disalin ke papan keratan!' : '提示词已复制到剪贴板！');
       setTimeout(() => {
         btn.textContent = orig;
         btn.classList.remove('is-copied');
@@ -1227,8 +1239,11 @@
     if (item.kind === 'read') {
       trackEvent('read_article', `read:${item.id}`, item.title);
       bumpCardCountDom(`read:${item.id}`);
+      const lang = getLang();
+      const readPrefix = lang === 'en' ? 'Read Online' : lang === 'ms' ? 'Baca' : '在线阅读';
+      activeArticleId = item.id;
       openModal({
-        kicker: `在线阅读 · ${item.tag}`,
+        kicker: `${readPrefix} · ${item.tag}`,
         title: item.title,
         html: renderArticleHtml(item)
       });
@@ -2126,6 +2141,19 @@
           question: (mf.querySelector('input[name="question"]') || {}).value || ''
         };
         openClaimModal({ ...activeClaimModalState, preserveValues: pv });
+      }
+    }
+
+    // Refresh open article modal if currently reading
+    if (activeArticleId && !modalBackdrop.hidden) {
+      const artItem = data.library.find((d) => d.id === activeArticleId);
+      if (artItem) {
+        const readPrefix = lang === 'en' ? 'Read Online' : lang === 'ms' ? 'Baca' : '在线阅读';
+        openModal({
+          kicker: `${readPrefix} · ${artItem.tag}`,
+          title: artItem.title,
+          html: renderArticleHtml(artItem)
+        });
       }
     }
 
