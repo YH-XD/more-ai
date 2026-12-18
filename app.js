@@ -398,12 +398,8 @@
       .map(
         (sk, idx) => `
       <button type="button" class="skill-drop-card" data-skill-idx="${idx}" aria-label="${sk.industry}：${sk.title}，点击查看详情">
-        <span class="skill-drop-top">
-          <span class="skill-drop-ind">${sk.industry}</span>
-          <span class="skill-drop-arrow" aria-hidden="true">↗</span>
-        </span>
+        <span class="skill-drop-ind">${sk.industry}</span>
         <strong class="skill-drop-name">${sk.title}</strong>
-        <span class="skill-drop-out">→ ${sk.output}</span>
       </button>`
       )
       .join('');
