@@ -975,6 +975,14 @@
     }
     setText('formSubBtn', '#wa-quick-form button[type="submit"] span', t.formSubmit, isZh);
     setText('formHint', '#wa-quick-form .form-hint', t.formHint, isZh);
+    setText(
+      'formConsent',
+      '#wa-quick-form .form-consent-note',
+      lang === 'en'
+        ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources.'
+        : 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta.',
+      isZh
+    );
 
     // Library subview
     setText('libBack', '#view-library .back-link', t.libBack, isZh);
@@ -1122,7 +1130,12 @@
   document.addEventListener('click', (e) => {
     const btn = e.target.closest && e.target.closest('.lang-btn[data-lang]');
     if (!btn) return;
-    setLang(btn.dataset.lang);
+    const nextLang = btn.dataset.lang;
+    setLang(nextLang);
+    if (typeof window._moreAiTrack === 'function') {
+      const label = nextLang === 'en' ? 'English' : nextLang === 'ms' ? 'Bahasa Melayu' : '中文';
+      window._moreAiTrack('switch_lang', `lang:${nextLang}`, label);
+    }
   });
 
   // Patch modal foot & article notice on language mode

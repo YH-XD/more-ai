@@ -4,7 +4,6 @@
 
   const viewHome = document.getElementById('view-home');
   const viewLibrary = document.getElementById('view-library');
-  const viewStats = document.getElementById('view-stats');
   const navLinks = document.querySelectorAll('.top-nav .nav-link, .mobile-nav-drawer .mobile-nav-link');
   const modalBackdrop = document.getElementById('modal-backdrop');
   const modalKicker = document.getElementById('modal-kicker');
@@ -107,7 +106,6 @@
   // Navigation & View Switching
   function showLibrary(pushHash = true) {
     viewHome.hidden = true;
-    if (viewStats) viewStats.hidden = true;
     viewLibrary.hidden = false;
     document.body.classList.add('is-subview');
     hideFolderShelf();
@@ -118,26 +116,10 @@
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  function showStats(pushHash = true) {
-    if (!viewStats) return;
-    viewHome.hidden = true;
-    viewLibrary.hidden = true;
-    viewStats.hidden = false;
-    document.body.classList.add('is-subview');
-    hideFolderShelf();
-    setActiveNav('');
-    renderStats();
-    if (pushHash && window.location.hash !== '#stats') {
-      history.pushState(null, '', '#stats');
-    }
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
   function scrollToSection(sectionId, pushHash = true) {
     const wasHidden = viewHome.hidden;
     viewHome.hidden = false;
     viewLibrary.hidden = true;
-    if (viewStats) viewStats.hidden = true;
     document.body.classList.remove('is-subview');
     setActiveNav(sectionId === 'top' ? '' : sectionId);
     if (wasHidden) recalcFolderSticky();
@@ -168,14 +150,11 @@
     const raw = (window.location.hash || '#top').replace(/^#/, '');
     if (raw === 'library') {
       showLibrary(false);
-    } else if (raw === 'stats') {
-      showStats(false);
     } else if (['about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate', 'contact'].includes(raw)) {
       scrollToSection(raw, false);
     } else {
       viewHome.hidden = false;
       viewLibrary.hidden = true;
-      if (viewStats) viewStats.hidden = true;
       document.body.classList.remove('is-subview');
       navLinks.forEach((l) => l.classList.remove('is-active'));
       recalcFolderSticky();
@@ -215,10 +194,19 @@
       closeMobileMenu();
       const rawTopic = inquireEl.dataset.inquire || '';
       if (inquireEl.classList.contains('m-bar-claim')) {
-        trackEvent('mobile_bottom_bar_claim', 'mbar:claim', '手机底部固定栏 · 免费领取');
+        trackEvent('bottom_bar', 'bottom_bar:claim', '手机底部栏 · 领取');
       }
       if (isClaimTopic(rawTopic)) {
-        openClaimModal({ isAll: true, topic: rawTopic, skillIdx: null, fromFlow: false });
+        const src = inquireEl.classList.contains('promo-bar')
+          ? '公告条'
+          : inquireEl.classList.contains('btn-gift-hero')
+            ? '首屏按钮'
+            : inquireEl.classList.contains('skill-drop-all-btn')
+              ? '卡片'
+              : inquireEl.classList.contains('m-bar-claim')
+                ? '底部栏'
+                : '其他';
+        openClaimModal({ isAll: true, topic: rawTopic, skillIdx: null, fromFlow: false, source: src });
       } else {
         openInquiryWithTopic(rawTopic);
       }
@@ -229,12 +217,6 @@
       e.preventDefault();
       closeMobileMenu();
       showLibrary();
-      return;
-    }
-    if (routeEl && routeEl.dataset.route === 'stats') {
-      e.preventDefault();
-      closeMobileMenu();
-      showStats();
       return;
     }
     const docEl = e.target.closest('[data-doc-id]');
@@ -252,6 +234,9 @@
     const waLink = e.target.closest('a[href*="wa.me"]');
     if (waLink) {
       const loc = waLink.dataset.waLoc || (waLink.textContent || 'WhatsApp 按钮').trim();
+      if (waLink.classList.contains('m-bar-wa')) {
+        trackEvent('bottom_bar', 'bottom_bar:whatsapp', '手机底部栏 · WhatsApp');
+      }
       trackEvent('click_whatsapp', `wa:${loc}`, loc);
       return;
     }
@@ -328,7 +313,7 @@
       claimBtn.className = 'btn-primary';
       claimBtn.textContent = td ? td.skillModalBtn(sk.title) : `🎁 免费领取「${sk.title}」→`;
       claimBtn.addEventListener('click', () => {
-        openClaimModal({ isAll: false, skillIdx: idx, fromFlow: true });
+        openClaimModal({ isAll: false, skillIdx: idx, fromFlow: true, source: '行业弹窗' });
       });
       primaryBtn.replaceWith(claimBtn);
     }
@@ -760,7 +745,7 @@
         btn.textContent = expanded ? cTxt : eTxt;
         const pIdx = Number(card.dataset.projIdx || 0) + 1;
         trackEvent(
-          'mobile_project_toggle',
+          'expand_project',
           `project:0${pIdx}:${expanded ? 'expand' : 'collapse'}`,
           `PROJECT 0${pIdx} · ${expanded ? '展开' : '收起'}`
         );
@@ -1124,8 +1109,18 @@
     if (company) lines.push(`${s.waKeys.company}：${company}`);
     if (question) lines.push(`${s.waKeys.question}：${question}`);
 
-    const tagPrefix = claimMode ? '领取 · 快速表单' : '快速表单';
-    const tagLabel = finalTopic ? `${tagPrefix} · ${finalTopic}` : `${tagPrefix} · 带资料跳 WhatsApp`;
+    const kindText = claimMode ? '领取' : '咨询';
+    const tagPrefix = claimMode ? '领取' : '咨询';
+    const tagLabel = finalTopic ? `${tagPrefix} · ${finalTopic}` : `${tagPrefix} · 表单提交`;
+    trackEvent('form_submit', `form:${claimMode ? 'claim' : 'consult'}:${finalTopic || 'general'}`, tagLabel, {
+      lead: {
+        name,
+        company,
+        question,
+        topic: finalTopic,
+        kind: kindText
+      }
+    });
     trackEvent('click_whatsapp', `wa:${claimMode ? '领取表单' : '需求表单'}:${finalTopic || '通用'}`, tagLabel);
 
     const customUrl = `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
@@ -1145,6 +1140,15 @@
       populateQuestionSelect(qSel);
       qSel.addEventListener('change', () => toggleOtherQuestion(form));
     }
+    let started = false;
+    const markStart = () => {
+      if (started) return;
+      started = true;
+      const isClaim = form.dataset.claimMode === '1';
+      trackEvent('form_start', `form_start:${isClaim ? 'claim' : 'consult'}`, isClaim ? '开始填表 · 领取' : '开始填表 · 咨询');
+    };
+    form.addEventListener('input', markStart, { passive: true });
+    form.addEventListener('change', markStart, { passive: true });
     form.addEventListener('submit', (e) => handleInquirySubmit(form, e));
   }
 
@@ -1186,7 +1190,14 @@
           <span>${s.btn}</span>
         </button>
         <span class="form-hint">${s.hint}</span>
-      </div>`;
+      </div>
+      <p class="form-consent-note">${
+        getLang() === 'en'
+          ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources.'
+          : getLang() === 'ms'
+            ? 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta.'
+            : '提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。'
+      }</p>`;
   }
 
   function focusNameSafely(form) {
@@ -1200,7 +1211,7 @@
     }
   }
 
-  function openClaimModal({ isAll = true, skillIdx = null, fromFlow = false, preserveValues = null } = {}) {
+  function openClaimModal({ isAll = true, skillIdx = null, fromFlow = false, source = '其他', preserveValues = null } = {}) {
     const skills = data.skills || [];
     const sk = !isAll && typeof skillIdx === 'number' ? skills[skillIdx] : null;
     const meta = sk ? { kind: 'skill', skillIdx } : { kind: 'all' };
@@ -1253,8 +1264,14 @@
     if (backBtn && sk) {
       backBtn.addEventListener('click', () => openSkillFlowModal(skillIdx));
     }
-    trackEvent('select_topic', `topic:领取:${sk ? sk.id : 'all'}`, topicText);
-    if (!preserveValues) focusNameSafely(form);
+    if (!preserveValues) {
+      trackEvent('open_claim', `claim:${source}:${sk ? sk.id : 'all'}`, `打开领取表单 · ${source}${sk ? ` (${sk.title})` : ''}`, {
+        claim_source: source,
+        skill_id: sk ? sk.id : 'all'
+      });
+      trackEvent('select_topic', `topic:领取:${sk ? sk.id : 'all'}`, topicText);
+      focusNameSafely(form);
+    }
   }
 
   function openInquiryWithTopic(topic) {
@@ -1266,7 +1283,6 @@
     const wasHidden = viewHome.hidden;
     viewHome.hidden = false;
     viewLibrary.hidden = true;
-    if (viewStats) viewStats.hidden = true;
     document.body.classList.remove('is-subview');
     bottomTopicMeta = null;
 
@@ -1487,18 +1503,7 @@
   }
 
   function syncCloudCardCounts() {
-    if (!analyticsCfg.webhookUrl) return;
-    fetch(`${analyticsCfg.webhookUrl}?action=get&_t=${Date.now()}`)
-      .then((r) => r.text())
-      .then((txt) => {
-        const cloud = JSON.parse(txt);
-        if (!cloud || !cloud.items) return;
-        Object.keys(cloud.items).forEach((k) => {
-          cloudItemCounts[k] = Number(cloud.items[k].count || 0);
-        });
-        data.library.forEach((item) => refreshCardCountDom(item));
-      })
-      .catch(() => {});
+    // Public site never reads statistics (S1+S2 security requirement).
   }
 
   function renderFeaturedLibrary() {
@@ -1858,51 +1863,215 @@
     } catch {}
   }
 
-  function formatNow() {
-    const d = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  // S4: Opt-out toggle via ?notrack=1 / ?notrack=0 (zero secrets, cross-origin safe)
+  const NOTRACK_KEY = 'moreai_notrack';
+  (() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.has('notrack')) {
+        const val = sp.get('notrack');
+        if (val === '1' || val === 'true') {
+          localStorage.setItem(NOTRACK_KEY, '1');
+          setTimeout(() => showToast('已开启「这台设备不计入统计」'), 400);
+        } else {
+          localStorage.removeItem(NOTRACK_KEY);
+          setTimeout(() => showToast('已恢复统计这台设备'), 400);
+        }
+        sp.delete('notrack');
+        const cleanQs = sp.toString();
+        const cleanUrl = window.location.pathname + (cleanQs ? `?${cleanQs}` : '') + window.location.hash;
+        history.replaceState(null, '', cleanUrl);
+      }
+    } catch {}
+  })();
+
+  function isTrackingDisabled() {
+    try {
+      return localStorage.getItem(NOTRACK_KEY) === '1';
+    } catch {
+      return false;
+    }
   }
 
-  function formatDuration(sec) {
-    const s = Math.round(Number(sec) || 0);
-    if (s <= 0) return '暂无';
-    if (s < 60) return `${s} 秒`;
-    const m = Math.floor(s / 60);
-    const rem = s % 60;
-    return rem ? `${m} 分 ${rem} 秒` : `${m} 分钟`;
+  // D: Malaysia time (Asia/Kuala_Lumpur) formatter
+  function formatNow() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || '00';
+      return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
+    } catch {
+      const d = new Date(Date.now() + 8 * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+    }
+  }
+
+  // D: Visitor ID, 30-min Session ID, is_new, sticky session source, device & browser
+  const VID_KEY = 'moreai_vid';
+  const SID_KEY = 'moreai_sid';
+  const STS_KEY = 'moreai_s_ts';
+  const SRC_KEY = 'moreai_src';
+  const SESSION_TTL_MS = 30 * 60 * 1000;
+  let _cachedIsNew = null;
+
+  function randId(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  function detectSource() {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const utmSource = (sp.get('utm_source') || '').trim();
+      const utmMed = (sp.get('utm_medium') || '').trim();
+      const utmCamp = (sp.get('utm_campaign') || '').trim();
+      if (utmSource) {
+        return [utmSource.toLowerCase(), utmMed, utmCamp].filter(Boolean).join(' / ').slice(0, 100);
+      }
+      const srcParam = (sp.get('src') || '').trim();
+      if (srcParam) return srcParam.toLowerCase().slice(0, 80);
+      const ref = (document.referrer || '').trim();
+      if (ref) {
+        const host = new URL(ref).hostname.toLowerCase();
+        if (host.includes(window.location.hostname.toLowerCase())) return '';
+        if (host.includes('facebook') || host.includes('fb.')) return 'facebook';
+        if (host.includes('instagram')) return 'instagram';
+        if (host.includes('tiktok')) return 'tiktok';
+        if (host.includes('google')) return 'google';
+        if (host.includes('youtube') || host.includes('youtu.be')) return 'youtube';
+        if (host.includes('whatsapp') || host.includes('wa.me')) return 'whatsapp';
+        if (host.includes('xiaohongshu') || host.includes('xhslink')) return 'xiaohongshu';
+        if (host.includes('t.me') || host.includes('telegram')) return 'telegram';
+        if (host.includes('linkedin')) return 'linkedin';
+        return host.replace(/^www\./, '').slice(0, 80);
+      }
+    } catch {}
+    return '直接打开';
+  }
+
+  function detectDeviceAndBrowser() {
+    const ua = navigator.userAgent || '';
+    const w = window.screen ? window.screen.width : window.innerWidth;
+    let device = '电脑';
+    if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) {
+      device = '平板';
+    } else if (/Mobi|Android|iPhone|iPod/i.test(ua) || w <= 768) {
+      device = '手机';
+    }
+    let browser = 'Other';
+    if (/Edg\//i.test(ua)) browser = 'Edge';
+    else if (/OPR\/|Opera/i.test(ua)) browser = 'Opera';
+    else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung';
+    else if (/Firefox/i.test(ua)) browser = 'Firefox';
+    else if (/Chrome|CriOS/i.test(ua)) browser = 'Chrome';
+    else if (/Safari/i.test(ua)) browser = 'Safari';
+    return { device, browser, screen_w: w, ua: ua.slice(0, 240) };
+  }
+
+  function getSessionContext() {
+    let vid = '';
+    let sid = '';
+    let isNew = false;
+    let source = '直接打开';
+    try {
+      vid = localStorage.getItem(VID_KEY) || '';
+      if (!vid) {
+        vid = randId('v');
+        localStorage.setItem(VID_KEY, vid);
+        _cachedIsNew = true;
+      } else if (_cachedIsNew === null) {
+        _cachedIsNew = false;
+      }
+      isNew = Boolean(_cachedIsNew);
+
+      const nowMs = Date.now();
+      const lastTs = Number(localStorage.getItem(STS_KEY) || 0);
+      sid = localStorage.getItem(SID_KEY) || '';
+      const expired = !sid || !lastTs || nowMs - lastTs > SESSION_TTL_MS;
+      const detected = detectSource();
+      if (expired) {
+        sid = randId('s');
+        localStorage.setItem(SID_KEY, sid);
+        source = detected || '直接打开';
+        localStorage.setItem(SRC_KEY, source);
+      } else {
+        source = localStorage.getItem(SRC_KEY) || detected || '直接打开';
+        if (detected && detected !== '直接打开' && (source === '直接打开' || new URLSearchParams(window.location.search).has('utm_source'))) {
+          source = detected;
+          localStorage.setItem(SRC_KEY, source);
+        }
+      }
+      localStorage.setItem(STS_KEY, String(nowMs));
+    } catch {
+      vid = vid || randId('v');
+      sid = sid || randId('s');
+    }
+    return { visitor_id: vid, session_id: sid, is_new: isNew, source };
   }
 
   function trackEvent(type, id, label, extra = {}) {
-    const now = formatNow();
-    const st = loadStats();
-    if (type === 'page_view') {
-      st.views = (st.views || 0) + 1;
-    } else if (type === 'session_duration') {
-      const sec = Math.max(0, Number(extra.seconds) || 0);
-      st.totalSeconds = (st.totalSeconds || 0) + sec;
-      st.sessionCount = (st.sessionCount || 0) + 1;
-    } else {
-      st.items = st.items || {};
-      const prev = st.items[id] || { type, label, count: 0, lastAt: '' };
-      prev.count += 1;
-      prev.label = label;
-      prev.type = type;
-      prev.lastAt = now;
-      st.items[id] = prev;
-    }
-    st.logs = st.logs || [];
-    st.logs.unshift({ time: now, type, id, label });
-    if (st.logs.length > 100) st.logs.length = 100;
-    saveStats(st);
+    if (isTrackingDisabled()) return;
+    try {
+      const now = formatNow();
+      const st = loadStats();
+      if (type === 'page_view') {
+        st.views = (st.views || 0) + 1;
+      } else if (type === 'session_duration') {
+        const sec = Math.max(0, Number(extra.seconds) || 0);
+        st.totalSeconds = (st.totalSeconds || 0) + sec;
+        st.sessionCount = (st.sessionCount || 0) + 1;
+      } else {
+        st.items = st.items || {};
+        const prev = st.items[id] || { type, label, count: 0, lastAt: '' };
+        prev.count += 1;
+        prev.label = label;
+        prev.type = type;
+        prev.lastAt = now;
+        st.items[id] = prev;
+      }
+      saveStats(st);
 
-    if (typeof window.gtag === 'function' && analyticsCfg.gaMeasurementId && type !== 'page_view') {
-      window.gtag('event', type, { item_id: id, item_label: label, ...extra });
-    }
-    if (analyticsCfg.webhookUrl) {
-      const payload = JSON.stringify({ time: now, type, id, label, ...extra, page: window.location.href });
-      try {
-        if (type === 'session_duration' && navigator.sendBeacon) {
+      const ctx = getSessionContext();
+      const env = detectDeviceAndBrowser();
+      const lang = getLang();
+      const pageUrl = `${window.location.origin}${window.location.pathname}${window.location.hash || ''}`.slice(0, 300);
+
+      if (typeof window.gtag === 'function' && analyticsCfg.gaMeasurementId && type !== 'page_view') {
+        window.gtag('event', type, {
+          item_id: id,
+          item_label: label,
+          traffic_source: ctx.source,
+          site_lang: lang
+        });
+      }
+
+      if (analyticsCfg.webhookUrl) {
+        const payload = JSON.stringify({
+          time: now,
+          type,
+          id: String(id || '').slice(0, 120),
+          label: String(label || '').slice(0, 200),
+          visitor_id: ctx.visitor_id,
+          session_id: ctx.session_id,
+          is_new: ctx.is_new,
+          source: ctx.source,
+          device: env.device,
+          browser: env.browser,
+          screen_w: env.screen_w,
+          lang,
+          page_url: pageUrl,
+          ua: env.ua,
+          extra: extra && Object.keys(extra).length ? extra : undefined
+        });
+        if ((type === 'session_duration' || type === 'form_submit') && navigator.sendBeacon) {
           navigator.sendBeacon(analyticsCfg.webhookUrl, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
         } else {
           fetch(analyticsCfg.webhookUrl, {
@@ -1911,145 +2080,69 @@
             keepalive: true,
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: payload
-          });
+          }).catch(() => {});
         }
-      } catch {}
-    }
-  }
-
-  let lastRenderedStats = null;
-
-  function paintStats(st, mode, noteHtml) {
-    lastRenderedStats = st;
-    const banner = document.getElementById('stats-mode-banner');
-    const kpiGrid = document.getElementById('stats-kpi-grid');
-    const tbody = document.getElementById('stats-items-body');
-    const logList = document.getElementById('stats-log-list');
-    if (!kpiGrid || !tbody || !logList) return;
-
-    if (banner) {
-      banner.className = `stats-mode-banner${mode === 'cloud' ? ' is-cloud' : ''}`;
-      banner.innerHTML = noteHtml;
-    }
-
-    const items = Object.values(st.items || {}).filter((i) => i.type !== 'page_view' && i.type !== 'test' && i.type !== 'session_duration');
-    const sumBy = (t) => items.filter((i) => i.type === t).reduce((s, i) => s + Number(i.count || 0), 0);
-    const avgSec = st.sessionCount > 0 ? st.totalSeconds / st.sessionCount : (st.avgSeconds || 0);
-
-    const kpis = [
-      { label: '页面总浏览', val: Number(st.views || 0) },
-      { label: '平均停留时长', val: formatDuration(avgSec) },
-      { label: '在线阅读次数', val: sumBy('read_article') },
-      { label: 'Word 下载次数', val: sumBy('download_word') },
-      { label: '视频播放次数', val: sumBy('play_video') },
-      { label: 'WhatsApp 点击', val: sumBy('click_whatsapp') }
-    ];
-    kpiGrid.innerHTML = kpis.map((k) => `<div class="stats-kpi"><span>${k.label}</span><strong>${k.val}</strong></div>`).join('');
-
-    const sorted = [...items].sort((a, b) => Number(b.count || 0) - Number(a.count || 0));
-    tbody.innerHTML = sorted.length
-      ? sorted
-          .map(
-            (i) => `
-          <tr>
-            <td><span class="badge">${TYPE_LABELS[i.type] || i.type}</span></td>
-            <td>${i.label}</td>
-            <td class="col-num">${i.count} 次</td>
-            <td>${i.lastAt || '-'}</td>
-          </tr>`
-          )
-          .join('')
-      : '<tr><td colspan="4" style="text-align:center;color:var(--text-subtle);padding:24px;">还没有点击记录，去首页点几张资料卡或下载一个 Word 试试！</td></tr>';
-
-    const logs = (st.logs || []).slice(0, 30);
-    logList.innerHTML = logs.length
-      ? logs
-          .map(
-            (l) => `
-          <li class="stats-log-item">
-            <span class="stats-log-time">${l.time}</span>
-            <strong>${TYPE_LABELS[l.type] || l.type}</strong> · ${l.label}
-          </li>`
-          )
-          .join('')
-      : '<li class="stats-log-item" style="color:var(--text-subtle);">暂无记录</li>';
-  }
-
-  async function renderStats() {
-    const localSt = loadStats();
-    if (!analyticsCfg.webhookUrl) {
-      paintStats(
-        localSt,
-        'local',
-        '<strong>当前为本机浏览器统计模式：</strong>此处目前仅记录你当前这台设备的浏览与点击。如需在任意电脑查看所有访客的真实数据，请在 <code>data.js</code> 中填入你的 Google Sheets 脚本链接。'
-      );
-      return;
-    }
-
-    paintStats(
-      localSt,
-      'local',
-      '<strong>正在从 Google Sheets 同步全球实时数据…</strong>（先暂显本机缓存）'
-    );
-
-    try {
-      const res = await fetch(`${analyticsCfg.webhookUrl}?action=get&_t=${Date.now()}`);
-      const text = await res.text();
-      const cloud = JSON.parse(text);
-      if (cloud && typeof cloud.views !== 'undefined') {
-        paintStats(
-          cloud,
-          'cloud',
-          '<strong>✓ 已同步云端全球实时数据（Google Sheets）：</strong>以下数字为所有访客（所有电脑与手机）的真实累计记录，你在任意设备打开 <code>#stats</code> 都能看到同一份数据。'
-        );
-        return;
       }
-      throw new Error('Unexpected response');
-    } catch {
-      paintStats(
-        localSt,
-        'local',
-        '<strong>已连接 Google Sheets 写入（但尚未开启云端读取）：</strong>当前所有访客数据已实时存入你的 Google Sheet 表格；若想直接在这个网页后台跨电脑查看，请在 Apps 脚本末尾加上 <code>doGet()</code> 函数并「管理部署 → 新版本」。下方暂显示本机缓存。'
+    } catch {}
+  }
+  window._moreAiTrack = trackEvent;
+
+  // E: Track section_view (01-07 + skill-drop-panel) and scroll_depth (25/50/75/100) once per session
+  function initSectionAndScrollTracking() {
+    const seenSections = new Set();
+    const seenDepths = new Set();
+    const targets = [
+      { sel: '#skill-drop-panel', id: 'section:skill_drop', label: '10 个 AI 助理卡片' },
+      ...folderDefs.map((f) => ({ sel: `#${f.id}`, id: `section:${f.num}_${f.id}`, label: `${f.num} ${f.label}` }))
+    ];
+    if (typeof IntersectionObserver !== 'undefined') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting || viewHome.hidden) return;
+            const tId = entry.target.dataset.trackSecId;
+            const tLbl = entry.target.dataset.trackSecLbl;
+            if (tId && !seenSections.has(tId)) {
+              seenSections.add(tId);
+              trackEvent('section_view', tId, tLbl);
+            }
+          });
+        },
+        { threshold: 0.2 }
       );
-    }
-  }
-
-  const refreshBtn = document.getElementById('stats-refresh-btn');
-  if (refreshBtn) {
-    refreshBtn.addEventListener('click', () => {
-      renderStats();
-      showToast('正在刷新云端数据…');
-    });
-  }
-
-  const exportBtn = document.getElementById('stats-export-btn');
-  if (exportBtn) {
-    exportBtn.addEventListener('click', () => {
-      const st = lastRenderedStats || loadStats();
-      const rows = [['类型', '项目名称', '累计次数', '最近一次']];
-      rows.push(['页面浏览', '网站总访问', String(st.views || 0), '']);
-      Object.values(st.items || {}).forEach((i) => {
-        rows.push([TYPE_LABELS[i.type] || i.type, i.label, String(i.count), i.lastAt || '']);
+      targets.forEach((t) => {
+        const el = document.querySelector(t.sel);
+        if (el) {
+          el.dataset.trackSecId = t.id;
+          el.dataset.trackSecLbl = t.label;
+          io.observe(el);
+        }
       });
-      const csv = '\uFEFF' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `moreai-stats-${formatNow().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('已导出 CSV 统计表！');
-    });
+    }
+
+    let depthTick = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (depthTick || viewHome.hidden) return;
+        depthTick = true;
+        requestAnimationFrame(() => {
+          depthTick = false;
+          const maxH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const pct = Math.min(100, Math.round(((window.scrollY + window.innerHeight * 0.2) / maxH) * 100));
+          [25, 50, 75, 100].forEach((mark) => {
+            if (pct >= mark && !seenDepths.has(mark)) {
+              seenDepths.add(mark);
+              trackEvent('scroll_depth', `scroll:${mark}`, `滑动深度 ${mark}%`, { depth: mark });
+            }
+          });
+        });
+      },
+      { passive: true }
+    );
   }
 
-  const resetBtn = document.getElementById('stats-reset-btn');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      saveStats({ views: 0, totalSeconds: 0, sessionCount: 0, items: {}, logs: [] });
-      renderStats();
-      showToast('已清空本机统计记录。');
-    });
-  }
+  // Public #stats rendering removed (S1+S2: private Google-authenticated Apps Script admin only).
 
   // Track session duration (fires reliably via sendBeacon on tab hide / close)
   if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {
@@ -2231,11 +2324,13 @@
         userMuted = true;
         stopBgm();
         playTone(520, 390, 0.08, 0.11, 'sine');
+        trackEvent('toggle_music', 'music:off', '关闭背景音乐');
         showToast('已关闭背景轻音乐');
       } else {
         userMuted = false;
         startBgm();
         playChime();
+        trackEvent('toggle_music', 'music:on', '开启背景音乐');
         showToast('已开启背景轻音乐');
       }
     });
@@ -2368,7 +2463,7 @@
                 trackTimer = setTimeout(() => {
                   if (best !== lastTrackedSlide) {
                     lastTrackedSlide = best;
-                    trackEvent('mobile_swipe_card', `swipe:${key}:${best + 1}`, `${label} · 第 ${best + 1} 张`);
+                    trackEvent('swipe_cards', `swipe:${key}:${best + 1}`, `${label} · 第 ${best + 1} 张`);
                   }
                 }, 260);
               }
@@ -2413,7 +2508,7 @@
         btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
         refreshReadMoreLabels();
         trackEvent(
-          'mobile_read_more',
+          'read_more',
           `readmore:${key}:${expanded ? 'expand' : 'collapse'}`,
           `${label} · ${expanded ? '展开' : '收起'}`
         );
@@ -2569,9 +2664,7 @@
   initMobileCarousels();
   initMobileReadMore();
   initMobileShelfAndBar();
+  initSectionAndScrollTracking();
   syncFromHash();
-  syncCloudCardCounts();
-  if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {
-    trackEvent('page_view', 'page:home', document.title);
-  }
+  trackEvent('page_view', 'page:home', document.title);
 })();

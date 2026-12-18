@@ -7499,3 +7499,11 @@ html, body {
     radial-gradient(circle at 20% 80%, rgba(255, 193, 7, 0.14) 0%, transparent 55%),
     linear-gradient(145deg, #1E1E22 0%, #111113 100%) !important;
 }
+
+/* V33: Form privacy consent line */
+.form-consent-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-subtle);
+  line-height: 1.5;
+}

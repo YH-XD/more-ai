@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=32" />
+  <link rel="stylesheet" href="./styles.css?v=33" />
 </head>
 <body>
   <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
@@ -539,6 +539,7 @@
                 </button>
                 <span class="form-hint">默认包含触发语「Hi，我想了解 MORE AI 的实战教学。」，方便 WhatsApp AI 助理第一时间响应。</span>
               </div>
+              <p class="form-consent-note">提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。</p>
             </form>
           </div>
         </div>
@@ -575,54 +576,6 @@
         </div>
 
         <div class="card-grid library-grid" id="library-grid"></div>
-      </div>
-    </section>
-    <!-- ==================== SUB-VIEW: OWNER STATS (#stats) ==================== -->
-    <section class="page-view" id="view-stats" data-view="stats" hidden>
-      <div class="page-shell">
-        <a href="#top" class="back-link" data-nav="top">← 返回首页</a>
-        <div class="page-head">
-          <p class="section-kicker">ADMIN · 访问与点击统计后台</p>
-          <h1 class="page-title">数据统计</h1>
-          <p class="page-lead">记录页面浏览、资料阅读、Word 下载、视频播放、提示词复制与 WhatsApp 点击次数。</p>
-        </div>
-
-        <div class="stats-mode-banner" id="stats-mode-banner"></div>
-
-        <div class="stats-kpi-grid" id="stats-kpi-grid"></div>
-
-        <div class="stats-panels">
-          <div class="stats-card">
-            <div class="stats-card-head">
-              <h3>各项点击 / 下载明细</h3>
-              <div class="stats-actions">
-                <button type="button" class="btn-ghost btn-sm" id="stats-refresh-btn">刷新云端数据</button>
-                <button type="button" class="btn-ghost btn-sm" id="stats-export-btn">导出 CSV</button>
-                <button type="button" class="btn-ghost btn-sm" id="stats-reset-btn">清空本机缓存</button>
-              </div>
-            </div>
-            <div class="stats-table-wrap">
-              <table class="stats-table">
-                <thead>
-                  <tr>
-                    <th>类型</th>
-                    <th>项目名称</th>
-                    <th class="col-num">累计次数</th>
-                    <th>最近一次</th>
-                  </tr>
-                </thead>
-                <tbody id="stats-items-body"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="stats-card">
-            <div class="stats-card-head">
-              <h3>最近 30 条操作记录</h3>
-            </div>
-            <ul class="stats-log-list" id="stats-log-list"></ul>
-          </div>
-        </div>
       </div>
     </section>
   </main>
@@ -739,11 +692,11 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=31"></script>
-  <script src="./articles.js?v=31"></script>
-  <script src="./articles-en.js?v=31"></script>
-  <script src="./articles-ms.js?v=31"></script>
-  <script src="./app.js?v=32"></script>
-  <script src="./i18n.js?v=31"></script>
+  <script src="./data.js?v=33"></script>
+  <script src="./articles.js?v=33"></script>
+  <script src="./articles-en.js?v=33"></script>
+  <script src="./articles-ms.js?v=33"></script>
+  <script src="./app.js?v=33"></script>
+  <script src="./i18n.js?v=33"></script>
 </body>
 </html>
