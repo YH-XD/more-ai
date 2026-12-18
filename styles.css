@@ -4066,3 +4066,32 @@ button, input, select, textarea {
     padding-bottom: 88px;
   }
 }
+
+
+/* 资料卡片按钮上方：已阅读 / 已下载次数行 */
+.card-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-count-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.card-count-row svg {
+  color: var(--text-subtle);
+  flex-shrink: 0;
+}
+
+.card-count-num {
+  color: var(--text-primary);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

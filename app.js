@@ -677,6 +677,7 @@
     if (!item) return;
     if (item.kind === 'read') {
       trackEvent('read_article', `read:${item.id}`, item.title);
+      bumpCardCountDom(`read:${item.id}`);
       openModal({
         kicker: `在线阅读 · ${item.tag}`,
         title: item.title,
@@ -684,6 +685,7 @@
       });
     } else {
       trackEvent('download_word', `word:${item.id}`, item.title);
+      bumpCardCountDom(`word:${item.id}`);
       const file = item.file || `${item.id}.docx`;
       const a = document.createElement('a');
       a.href = `./downloads/${encodeURIComponent(file)}`;
@@ -693,6 +695,67 @@
       a.remove();
       showToast(`正在下载：${item.title}（.docx）`);
     }
+  }
+
+  let cloudItemCounts = {};
+
+  function getItemCount(item) {
+    const key = `${item.kind === 'read' ? 'read' : 'word'}:${item.id}`;
+    const localSt = loadStats();
+    const localVal = Number((localSt.items && localSt.items[key] && localSt.items[key].count) || 0);
+    const cloudVal = Number(cloudItemCounts[key] || 0);
+    const baseVal = Number(item.baseCount || 0);
+    return baseVal + Math.max(localVal, cloudVal);
+  }
+
+  function formatCount(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  function renderCardCountRow(item) {
+    const key = `${item.kind === 'read' ? 'read' : 'word'}:${item.id}`;
+    const isRead = item.kind === 'read';
+    const icon = isRead
+      ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
+      : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+    const label = isRead ? '已阅读' : '已下载';
+    const val = formatCount(getItemCount(item));
+    return `
+      <div class="card-count-row" data-count-key="${key}">
+        ${icon}
+        <span>${label} <strong class="card-count-num">${val}</strong> 次</span>
+      </div>`;
+  }
+
+  function bumpCardCountDom(key) {
+    const item = data.library.find((d) => `${d.kind === 'read' ? 'read' : 'word'}:${d.id}` === key);
+    if (!item) return;
+    if (cloudItemCounts[key] != null) cloudItemCounts[key] = Number(cloudItemCounts[key]) + 1;
+    const nextStr = formatCount(getItemCount(item));
+    document.querySelectorAll(`.card-count-row[data-count-key="${key}"] .card-count-num`).forEach((el) => {
+      el.textContent = nextStr;
+    });
+  }
+
+  function syncCloudCardCounts() {
+    if (!analyticsCfg.webhookUrl) return;
+    fetch(`${analyticsCfg.webhookUrl}?action=get&_t=${Date.now()}`)
+      .then((r) => r.text())
+      .then((txt) => {
+        const cloud = JSON.parse(txt);
+        if (!cloud || !cloud.items) return;
+        Object.keys(cloud.items).forEach((k) => {
+          cloudItemCounts[k] = Number(cloud.items[k].count || 0);
+        });
+        data.library.forEach((item) => {
+          const key = `${item.kind === 'read' ? 'read' : 'word'}:${item.id}`;
+          const nextStr = formatCount(getItemCount(item));
+          document.querySelectorAll(`.card-count-row[data-count-key="${key}"] .card-count-num`).forEach((el) => {
+            el.textContent = nextStr;
+          });
+        });
+      })
+      .catch(() => {});
   }
 
   function renderFeaturedLibrary() {
@@ -711,10 +774,13 @@
           <h3>${item.title}</h3>
           <p>${item.summary}</p>
         </div>
-        <div class="card-actions">
-          <button type="button" class="${item.kind === 'read' ? 'btn-primary' : 'btn-ghost'}" data-doc-id="${item.id}">
-            ${item.action}
-          </button>
+        <div class="card-bottom">
+          ${renderCardCountRow(item)}
+          <div class="card-actions">
+            <button type="button" class="${item.kind === 'read' ? 'btn-primary' : 'btn-ghost'}" data-doc-id="${item.id}">
+              ${item.action}
+            </button>
+          </div>
         </div>
       </article>`
       )
@@ -752,10 +818,13 @@
           <h3>${item.title}</h3>
           <p>${item.summary}</p>
         </div>
-        <div class="card-actions">
-          <button type="button" class="${item.kind === 'read' ? 'btn-primary' : 'btn-ghost'}" data-doc-id="${item.id}">
-            ${item.action}
-          </button>
+        <div class="card-bottom">
+          ${renderCardCountRow(item)}
+          <div class="card-actions">
+            <button type="button" class="${item.kind === 'read' ? 'btn-primary' : 'btn-ghost'}" data-doc-id="${item.id}">
+              ${item.action}
+            </button>
+          </div>
         </div>
       </article>`
       )
@@ -1316,6 +1385,7 @@
   renderLibrary();
   renderFooterSocials();
   syncFromHash();
+  syncCloudCardCounts();
   if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {
     trackEvent('page_view', 'page:home', document.title);
   }
