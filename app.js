@@ -95,6 +95,8 @@
     viewHome.hidden = true;
     if (viewStats) viewStats.hidden = true;
     viewLibrary.hidden = false;
+    document.body.classList.add('is-subview');
+    hideFolderShelf();
     setActiveNav('library');
     if (pushHash && window.location.hash !== '#library') {
       history.pushState(null, '', '#library');
@@ -107,6 +109,8 @@
     viewHome.hidden = true;
     viewLibrary.hidden = true;
     viewStats.hidden = false;
+    document.body.classList.add('is-subview');
+    hideFolderShelf();
     setActiveNav('');
     renderStats();
     if (pushHash && window.location.hash !== '#stats') {
@@ -120,7 +124,9 @@
     viewHome.hidden = false;
     viewLibrary.hidden = true;
     if (viewStats) viewStats.hidden = true;
+    document.body.classList.remove('is-subview');
     setActiveNav(sectionId === 'top' ? '' : sectionId);
+    if (wasHidden) recalcFolderSticky();
 
     const hash = sectionId === 'top' ? '#top' : `#${sectionId}`;
     if (pushHash && window.location.hash !== hash) {
@@ -129,13 +135,17 @@
 
     if (sectionId === 'top') {
       window.scrollTo({ top: 0, behavior: wasHidden ? 'instant' : 'smooth' });
+      updateFolderShelf('');
       return;
     }
 
     const el = document.getElementById(sectionId);
     if (el) {
-      const headerOffset = 80;
-      const y = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+      const headerOffset = getStickyTop();
+      const naturalTop = typeof folderNaturalTops[sectionId] === 'number'
+        ? folderNaturalTops[sectionId]
+        : el.getBoundingClientRect().top + window.scrollY;
+      const y = naturalTop - headerOffset;
       window.scrollTo({ top: Math.max(0, y), behavior: wasHidden ? 'instant' : 'smooth' });
     }
   }
@@ -152,7 +162,10 @@
       viewHome.hidden = false;
       viewLibrary.hidden = true;
       if (viewStats) viewStats.hidden = true;
+      document.body.classList.remove('is-subview');
       navLinks.forEach((l) => l.classList.remove('is-active'));
+      recalcFolderSticky();
+      updateScrollSpy();
     }
   }
 
@@ -845,24 +858,212 @@
     renderLibrary();
   });
 
-  // Scroll-Spy: highlight the exact section currently in view (desktop + mobile drawer)
-  const spyIds = ['about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate'];
+  // Stacked Folder Sections & Progressive Top Tab Shelf
+  const folderDefs = [
+    { id: 'about', num: '01', label: '关于 MORE AI', bg: '#FFFFFF', ear: '3.5%', earMd: '18px', earSm: '14px' },
+    { id: 'solutions', num: '02', label: 'AI 业务方案', bg: '#FFF4E8', ear: '16.5%', earMd: '22%', earSm: '16%' },
+    { id: 'teaching', num: '03', label: '实战教学', bg: '#FFFFFF', ear: '29.5%', earMd: '42%', earSm: '32%' },
+    { id: 'projects', num: '04', label: '实战项目', bg: '#FFF4E8', ear: '41.5%', earMd: '60%', earSm: '46%' },
+    { id: 'knowledge', num: '05', label: '实战资料库', bg: '#FFF8F0', ear: '53.5%', earMd: '18px', earSm: '14px' },
+    { id: 'cooperate', num: '06', label: '怎么合作', bg: '#FFF4E8', ear: '66.5%', earMd: '24%', earSm: '20%' },
+    { id: 'contact', num: '07', label: '联系我们', bg: '#FFFFFF', ear: '78.5%', earMd: '46%', earSm: '36%' }
+  ];
+  const folderShelf = document.getElementById('folder-shelf');
+  const folderShelfTrack = document.getElementById('folder-shelf-track');
+  const folderShelfCounter = document.getElementById('folder-shelf-counter');
+  const folderShelfProgressBar = document.getElementById('folder-shelf-progress-bar');
+  const folderNaturalTops = {};
+  let lastActiveFolderIdx = -2;
+
+  function getStickyTop() {
+    const header = document.querySelector('.site-header');
+    const hh = header ? header.getBoundingClientRect().height : 76;
+    const sh = window.innerWidth <= 768 ? 44 : 48;
+    return Math.round(hh + sh);
+  }
+
+  function hideFolderShelf() {
+    if (!folderShelf) return;
+    folderShelf.classList.remove('is-visible');
+    folderShelf.setAttribute('aria-hidden', 'true');
+  }
+
+  function recalcFolderSticky() {
+    if (viewHome.hidden) return;
+    const stickyTop = getStickyTop();
+    const vh = window.innerHeight;
+    const availH = vh - stickyTop;
+    const els = folderDefs.map((f) => document.getElementById(f.id)).filter(Boolean);
+
+    // Synchronously un-stick to measure exact natural document offsets
+    els.forEach((el) => {
+      el.style.position = 'static';
+      el.style.top = '';
+    });
+    const scrollY = window.scrollY;
+    folderDefs.forEach((f, idx) => {
+      const el = document.getElementById(f.id);
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      folderNaturalTops[f.id] = rect.top + scrollY;
+      el.dataset.folderHeight = String(rect.height);
+      el.dataset.folderIdx = String(idx);
+    });
+    els.forEach((el) => {
+      el.style.position = '';
+    });
+
+    // Apply sticky top: short sections stick at shelf; tall sections scroll fully then stick at bottom
+    folderDefs.forEach((f, idx) => {
+      const el = document.getElementById(f.id);
+      if (!el || idx === folderDefs.length - 1) return;
+      const h = Number(el.dataset.folderHeight || el.offsetHeight || 0);
+      if (h > availH) {
+        el.style.top = `${Math.round(vh - h)}px`;
+      } else {
+        el.style.top = `${stickyTop}px`;
+      }
+    });
+  }
+
+  function updateFolderShelf(activeId) {
+    if (!folderShelf || !folderShelfTrack) return;
+    if (viewHome.hidden) {
+      hideFolderShelf();
+      return;
+    }
+
+    const activeIdx = folderDefs.findIndex((f) => f.id === activeId);
+    const show = activeIdx >= 0;
+    folderShelf.classList.toggle('is-visible', show);
+    folderShelf.setAttribute('aria-hidden', show ? 'false' : 'true');
+
+    if (folderShelfProgressBar) {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.max(0, Math.min(100, (window.scrollY / maxScroll) * 100));
+      folderShelfProgressBar.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    const tabs = folderShelfTrack.querySelectorAll('.folder-shelf-tab');
+    tabs.forEach((tab, idx) => {
+      const revealed = idx <= activeIdx;
+      const isActive = idx === activeIdx;
+      const isVisited = idx < activeIdx;
+      tab.classList.toggle('is-revealed', revealed);
+      tab.classList.toggle('is-active', isActive);
+      tab.classList.toggle('is-visited', isVisited);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    folderDefs.forEach((f, idx) => {
+      const el = document.getElementById(f.id);
+      if (el) el.classList.toggle('is-active-folder', idx === activeIdx);
+    });
+
+    if (show && folderShelfCounter) {
+      folderShelfCounter.textContent = `${folderDefs[activeIdx].num} / 0${folderDefs.length}`;
+    }
+
+    if (activeIdx !== lastActiveFolderIdx) {
+      lastActiveFolderIdx = activeIdx;
+      if (show && tabs[activeIdx]) {
+        tabs[activeIdx].scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
+    }
+  }
+
+  function initFolderStack() {
+    if (!folderShelfTrack) return;
+    folderShelfTrack.innerHTML = '';
+
+    folderDefs.forEach((f, idx) => {
+      const el = document.getElementById(f.id);
+      if (el) {
+        el.classList.add('folder-section');
+        if (idx === 0) el.classList.add('folder-section-first');
+        if (idx < folderDefs.length - 1) el.classList.add('folder-section-sticky');
+        else el.classList.add('folder-section-last');
+        el.style.zIndex = String(idx + 1);
+        el.style.setProperty('--folder-bg', f.bg);
+        el.style.setProperty('--ear-left', f.ear);
+        el.style.setProperty('--ear-left-md', f.earMd);
+        el.style.setProperty('--ear-left-sm', f.earSm);
+
+        if (!el.querySelector(':scope > .folder-ear')) {
+          const ear = document.createElement('button');
+          ear.type = 'button';
+          ear.className = 'folder-ear';
+          ear.dataset.nav = f.id;
+          ear.setAttribute('aria-label', `跳转到第 ${f.num} 部分：${f.label}`);
+          ear.innerHTML = `<span class="folder-ear-num">${f.num}</span><span>${f.label}</span>`;
+          el.prepend(ear);
+        }
+      }
+
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'folder-shelf-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', 'false');
+      tab.dataset.folderId = f.id;
+      tab.dataset.nav = f.id;
+      tab.style.setProperty('--tab-bg', f.bg);
+      tab.innerHTML = `<span class="folder-tab-num">${f.num}</span><span>${f.label}</span>`;
+      folderShelfTrack.appendChild(tab);
+    });
+
+    recalcFolderSticky();
+    updateScrollSpy();
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        recalcFolderSticky();
+        updateScrollSpy();
+      }, 120);
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          recalcFolderSticky();
+          updateScrollSpy();
+        }, 120);
+      });
+      ro.observe(viewHome);
+    }
+    window.addEventListener('load', () => {
+      recalcFolderSticky();
+      updateScrollSpy();
+    });
+  }
+
+  // Scroll-Spy: highlight the exact section currently in view (desktop + mobile drawer + folder shelf)
+  const spyIds = folderDefs.map((f) => f.id);
   let spyTicking = false;
   function updateScrollSpy() {
     spyTicking = false;
-    if (viewHome.hidden) return;
-    const scrollPos = window.scrollY + 180;
+    if (viewHome.hidden) {
+      hideFolderShelf();
+      return;
+    }
+    const triggerY = window.scrollY + getStickyTop() + 90;
     let current = '';
     for (const id of spyIds) {
-      const sec = document.getElementById(id);
-      if (sec && sec.offsetTop <= scrollPos) {
+      const top = typeof folderNaturalTops[id] === 'number'
+        ? folderNaturalTops[id]
+        : (document.getElementById(id)?.offsetTop ?? Infinity);
+      if (top <= triggerY) {
         current = id;
       }
     }
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
-      current = 'cooperate';
+      current = 'contact';
     }
     setActiveNav(current);
+    updateFolderShelf(current);
   }
   window.addEventListener(
     'scroll',
@@ -1384,6 +1585,7 @@
   renderCooperate();
   renderLibrary();
   renderFooterSocials();
+  initFolderStack();
   syncFromHash();
   syncCloudCardCounts();
   if ((window.location.hash || '').replace(/^#/, '') !== 'stats') {

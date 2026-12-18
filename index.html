@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=11" />
+  <link rel="stylesheet" href="./styles.css?v=13" />
 </head>
 <body>
   <!-- ==================== TOP HEADER ==================== -->
@@ -100,6 +100,19 @@
       <a href="#cooperate" class="mobile-nav-link" data-nav="cooperate"><span>怎么合作</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
     </nav>
   </header>
+
+  <!-- Progressive Folder Tab Shelf (stacked visited + active section tabs on scroll) -->
+  <div class="folder-shelf" id="folder-shelf" aria-label="当前板块导航" aria-hidden="true">
+    <div class="folder-shelf-inner">
+      <div class="folder-shelf-track" id="folder-shelf-track" role="tablist"></div>
+      <div class="folder-shelf-meta" aria-live="polite">
+        <span class="folder-shelf-counter" id="folder-shelf-counter">01 / 07</span>
+      </div>
+    </div>
+    <div class="folder-shelf-progress" aria-hidden="true">
+      <div class="folder-shelf-progress-bar" id="folder-shelf-progress-bar"></div>
+    </div>
+  </div>
 
   <main id="app-main">
     <!-- ==================== MAIN BRAND PAGE (SECTIONS 1–6) ==================== -->
@@ -643,8 +656,8 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=11"></script>
-  <script src="./articles.js?v=11"></script>
-  <script src="./app.js?v=11"></script>
+  <script src="./data.js?v=12"></script>
+  <script src="./articles.js?v=12"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

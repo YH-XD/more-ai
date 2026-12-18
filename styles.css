@@ -64,7 +64,7 @@ body {
   color: var(--text-primary);
   font-family: var(--font-rounded);
   font-weight: 400;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -4094,4 +4094,337 @@ button, input, select, textarea {
   color: var(--text-primary);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+}
+
+/* ==================== STACKED FOLDER SECTIONS & PROGRESSIVE TAB SHELF ==================== */
+:root {
+  --folder-shelf-h: 48px;
+}
+
+/* Progressive top folder tab bar (glued directly beneath fixed header) */
+.folder-shelf {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  height: var(--folder-shelf-h);
+  z-index: 40;
+  background: rgba(246, 236, 224, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #E1CEB8;
+  box-shadow: 0 4px 16px rgba(23, 23, 23, 0.05);
+  transform: translateY(-108%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.folder-shelf.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.folder-shelf-inner {
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.folder-shelf-track {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-top: 6px;
+}
+
+.folder-shelf-track::-webkit-scrollbar {
+  display: none;
+}
+
+.folder-shelf-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 0;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  border: 0 solid transparent;
+  border-radius: 11px 11px 0 0;
+  background: #ECE0D1;
+  color: #5E5348;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    margin 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    height 0.22s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.folder-shelf-tab.is-revealed {
+  max-width: 190px;
+  padding: 0 13px;
+  margin-right: 4px;
+  border-width: 1px 1px 0 1px;
+  border-color: #DAC5AD;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.folder-shelf-tab.is-visited:hover {
+  background: #F6ECE0;
+  color: #151515;
+  transform: translateY(-2px);
+}
+
+.folder-shelf-tab.is-active {
+  height: 41px;
+  padding: 0 16px;
+  background: var(--tab-bg, #FFFFFF);
+  color: #151515;
+  border-color: #DFCCB6;
+  border-top: 3px solid #F56623;
+  box-shadow: 0 -4px 14px rgba(245, 102, 35, 0.14);
+  margin-bottom: -1px;
+  z-index: 3;
+}
+
+.folder-tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(23, 23, 23, 0.08);
+  color: #5E5348;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.folder-shelf-tab.is-active .folder-tab-num {
+  background: #F56623;
+  color: #FFFFFF;
+}
+
+.folder-shelf-meta {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  flex-shrink: 0;
+}
+
+.folder-shelf-counter {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #DFCCB6;
+  color: #3A3530;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.folder-shelf-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2.5px;
+  background: rgba(245, 102, 35, 0.1);
+  pointer-events: none;
+}
+
+.folder-shelf-progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #F56623 0%, #FFC400 100%);
+  transition: width 0.12s linear;
+}
+
+/* Give hero extra bottom breathing room so Folder 01's ear never crowds the 4-button dock */
+#view-home .hero-stage {
+  padding-bottom: 58px;
+}
+
+/* Physical overlapping folder sections */
+.folder-section {
+  position: relative;
+  border-top-left-radius: 26px;
+  border-top-right-radius: 26px;
+  border-top: 1.5px solid #E4D2BE;
+  box-shadow:
+    0 -10px 28px rgba(23, 23, 23, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  margin-top: -18px;
+  padding-top: 66px !important;
+  padding-bottom: 112px !important;
+  background: var(--folder-bg, var(--bg)) !important;
+}
+
+.folder-section.folder-section-first {
+  margin-top: 22px;
+}
+
+.folder-section.folder-section-sticky {
+  position: sticky;
+  top: calc(var(--header-h) + var(--folder-shelf-h));
+}
+
+.folder-section.folder-section-last {
+  padding-top: 56px !important;
+  padding-bottom: 0 !important;
+}
+
+/* Protruding staggered folder ear on top edge of each section */
+.folder-ear {
+  position: absolute;
+  top: -33px;
+  left: max(18px, 3.5%);
+  height: 34px;
+  padding: 0 18px 0 12px;
+  border-radius: 13px 13px 0 0;
+  border: 1.5px solid #E4D2BE;
+  border-bottom: none;
+  background: var(--folder-bg, #FFFFFF);
+  box-shadow: 0 -6px 16px rgba(23, 23, 23, 0.045);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4A4036;
+  cursor: pointer;
+  white-space: nowrap;
+  z-index: 2;
+  transition: color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.folder-ear:hover {
+  color: #F56623;
+  transform: translateY(-2px);
+}
+
+.folder-ear-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #F56623;
+  color: #FFFFFF;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.folder-section.is-active-folder .folder-ear {
+  color: #151515;
+  border-color: #E8B898;
+}
+
+/* Hide folder styling on footer when viewing subviews (#library / #stats) */
+body.is-subview #contact.folder-section {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top: 1px solid var(--border);
+  box-shadow: none;
+  padding-top: 40px !important;
+}
+
+body.is-subview #contact .folder-ear {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .folder-shelf-inner {
+    padding: 0 18px;
+  }
+
+  .folder-ear {
+    left: 18px;
+    height: 31px;
+    top: -30px;
+    padding: 0 14px 0 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --folder-shelf-h: 44px;
+  }
+
+  .folder-shelf-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .folder-shelf-tab.is-revealed {
+    padding: 0 10px;
+    height: 33px;
+    font-size: 12px;
+  }
+
+  .folder-shelf-tab.is-active {
+    height: 37px;
+    padding: 0 12px;
+  }
+
+  .folder-shelf-counter {
+    height: 23px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+
+  .folder-section {
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding-top: 52px !important;
+    padding-bottom: 92px !important;
+  }
+
+  .folder-ear {
+    left: 14px;
+  }
 }
