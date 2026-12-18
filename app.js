@@ -539,16 +539,28 @@
           ${
             idx === 0
               ? `
-            <button type="button" class="proof-shot-card" data-proof-src="./assets/proof-sheets.jpg" data-proof-title="MORE AI 真实 Google Sheets 客户记录表" aria-label="点击放大查看真实 Google Sheets 客户记录表截图">
-              <div class="proof-shot-head">
-                <span class="proof-shot-badge">● 真实运行截图</span>
-                <span class="proof-shot-zoom">点击放大查看 ↗</span>
-              </div>
-              <div class="proof-shot-img-wrap">
-                <img src="./assets/proof-sheets.jpg" alt="MORE AI 真实 Google Sheets 客户发送记录与报名状态表（已隐藏姓名与电话）" loading="lazy" />
-              </div>
-              <p class="proof-shot-cap">已隐藏客户姓名与电话 · 实时记录触发代号（MORE1–MORE7）、意向与跟进状态</p>
-            </button>`
+            <div class="proof-shots-grid">
+              <button type="button" class="proof-shot-card" data-proof-src="./assets/proof-aics.jpg" data-proof-title="MORE AI 真实 WhatsApp AI 客服执行截图" data-proof-note="说明：已隐藏平台标识、手机号与账户余额，仅展示 AI 自动识别客户称呼并通过 WhatsApp 发送海报与文案的真实记录。" aria-label="点击放大查看真实 AI 客服执行截图">
+                <div class="proof-shot-head">
+                  <span class="proof-shot-badge">● AI 客服实拍</span>
+                  <span class="proof-shot-zoom">放大 ↗</span>
+                </div>
+                <div class="proof-shot-img-wrap">
+                  <img src="./assets/proof-aics.jpg" alt="MORE AI 真实 WhatsApp AI 客服自动发送海报与个性化称呼截图" loading="lazy" />
+                </div>
+                <p class="proof-shot-cap">AI 自动识别称呼并从 WhatsApp 发出海报与文案（已去敏）</p>
+              </button>
+              <button type="button" class="proof-shot-card" data-proof-src="./assets/proof-sheets.jpg" data-proof-title="MORE AI 真实 Google Sheets 客户记录表" data-proof-note="说明：表格中的姓名与电话列已提前隐藏，仅展示真实的触发代号、客户咨询需求、是否已发 Landing Page 与跟进备注。" aria-label="点击放大查看真实 Google Sheets 客户记录表截图">
+                <div class="proof-shot-head">
+                  <span class="proof-shot-badge">● Sheets 实拍</span>
+                  <span class="proof-shot-zoom">放大 ↗</span>
+                </div>
+                <div class="proof-shot-img-wrap">
+                  <img src="./assets/proof-sheets.jpg" alt="MORE AI 真实 Google Sheets 客户发送记录与报名状态表（已隐藏姓名与电话）" loading="lazy" />
+                </div>
+                <p class="proof-shot-cap">自动记录代号（MORE1–MORE7）、意向与跟进状态（已去敏）</p>
+              </button>
+            </div>`
               : ''
           }
         </div>
@@ -560,15 +572,16 @@
       btn.addEventListener('click', () => {
         const src = btn.dataset.proofSrc;
         const title = btn.dataset.proofTitle || '真实运行截图';
+        const note = btn.dataset.proofNote || '说明：客户隐私信息已提前隐藏。';
         openModal({
-          kicker: '真实项目实证 · 客户隐私已隐藏',
+          kicker: '真实项目实证 · 隐私已去敏',
           title,
           panelClass: 'is-wide',
           html: `
             <div class="proof-lightbox-wrap">
               <img src="${src}" alt="${title}" />
             </div>
-            <p class="proof-lightbox-note">说明：表格中的姓名与电话列已提前隐藏，仅展示真实的触发代号、客户咨询需求、是否已发 Landing Page 与跟进备注。</p>`
+            <p class="proof-lightbox-note">${note}</p>`
         });
       });
     });

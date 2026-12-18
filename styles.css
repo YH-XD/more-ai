@@ -4701,11 +4701,18 @@ body.is-subview #contact .folder-ear {
   color: #FFFFFF !important;
 }
 
-/* 4. Real Google Sheets proof screenshot card & lightbox */
+/* 4. Real proof screenshot cards & lightbox */
+.proof-shots-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
 .proof-shot-card {
   display: block;
   width: 100%;
-  margin-top: 14px;
+  margin-top: 0;
   padding: 12px;
   border-radius: 16px;
   background: #FFFFFF;
@@ -4861,5 +4868,9 @@ body.is-subview #contact .folder-ear {
 
   .wa-msg {
     font-size: 12.5px;
+  }
+
+  .proof-shots-grid {
+    grid-template-columns: 1fr;
   }
 }
