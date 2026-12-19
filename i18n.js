@@ -1122,6 +1122,7 @@
       window._moreAiRerender(lang);
     }
     applyDynamicDomPatch(lang);
+    if (typeof window.applyMoreAiPartnerProfile === 'function') window.applyMoreAiPartnerProfile(lang);
   }
 
   window.setMoreAiLang = setLang;
