@@ -4,6 +4,11 @@
   const profiles = Object.freeze({
     hong: Object.freeze({
       photo: './assets/hong-photo.jpg'
+    }),
+    leadon: Object.freeze({
+      name: 'Leadon',
+      photo: './assets/partners/leadon.webp',
+      whatsappNumber: '60162786857'
     })
     // Add approved partner profiles here; see PARTNER-PAGES.md.
   });

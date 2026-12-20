@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadon · MORE AI</title>
+<script>
+const destination = new URL('../', location.href);
+destination.search = location.search;
+destination.searchParams.set('partner', 'leadon');
+destination.hash = location.hash;
+location.replace(destination.href);
+</script>
+</head><body><a href="../?partner=leadon">打开 MORE AI / Open MORE AI</a></body></html>
