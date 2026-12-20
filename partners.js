@@ -7,8 +7,7 @@
     }),
     leadon: Object.freeze({
       name: 'Leadon',
-      photo: './assets/partners/leadon.webp',
-      whatsappNumber: '60162786857'
+      photo: './assets/partners/leadon.webp'
     })
     // Add approved partner profiles here; see PARTNER-PAGES.md.
   });
