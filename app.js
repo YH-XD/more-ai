@@ -2630,6 +2630,12 @@
       title: '最新活动',
       lead: '近期公开分享会、实战工作坊与线下交流，名额有限，欢迎直接在线报名。',
       mytSuffix: '（马来西亚时间）',
+      sessionsAvail: (n) => `${n} 场可选`,
+      sessionLabel: '选择场次',
+      sessionDatePh: '请先选择日期',
+      sessionDateSlots: (n) => `${n} 场`,
+      sessionTimeHint: '请选择时间（马来西亚时间）',
+      sessionPickDateFirst: '请先在上方选择日期',
       registerBtn: '立即报名',
       modalTitle: '活动报名',
       optionalSuffix: '（选填）',
@@ -2664,6 +2670,8 @@
         phone: '请填写有效的 WhatsApp 号码。',
         email: '请填写有效的邮箱地址。',
         field: (f) => `请填写必填项：${f || ''}`,
+        session: '请选择场次（该场可能已开始，请刷新后再选）',
+        already: '这个邮箱已经报过名了，要改场次请 WhatsApp 联系我们',
         closed: '该活动报名已结束或暂未开放。',
         busy: '当前提交人数较多，请稍后再试。',
         server: '提交失败，请稍后重试或直接通过 WhatsApp 联系我们。'
@@ -2674,6 +2682,12 @@
       title: 'Latest Events',
       lead: 'Upcoming workshops, live sessions, and meetups. Limited seats — register directly online.',
       mytSuffix: ' (MYT)',
+      sessionsAvail: (n) => `${n} sessions available`,
+      sessionLabel: 'Select Session',
+      sessionDatePh: 'Choose a date first',
+      sessionDateSlots: (n) => (n === 1 ? '1 slot' : `${n} slots`),
+      sessionTimeHint: 'Select a time slot (MYT)',
+      sessionPickDateFirst: 'Please select a date above first',
       registerBtn: 'Register Now',
       modalTitle: 'Event Registration',
       optionalSuffix: ' (Optional)',
@@ -2708,6 +2722,8 @@
         phone: 'Please enter a valid WhatsApp number.',
         email: 'Please enter a valid email address.',
         field: (f) => `Please fill in the required field: ${f || ''}`,
+        session: 'Please select a session (this slot may have already started — refresh to pick another).',
+        already: 'This email is already registered. Please WhatsApp us if you need to change your session.',
         closed: 'Registration for this event is closed.',
         busy: 'High traffic right now. Please try again in a moment.',
         server: 'Submission failed. Please try again or contact us on WhatsApp.'
@@ -2718,6 +2734,12 @@
       title: 'Acara Terkini',
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini. Tempat terhad — daftar terus di sini.',
       mytSuffix: ' (Waktu Malaysia)',
+      sessionsAvail: (n) => `${n} sesi tersedia`,
+      sessionLabel: 'Pilih Sesi',
+      sessionDatePh: 'Pilih tarikh dahulu',
+      sessionDateSlots: (n) => `${n} sesi`,
+      sessionTimeHint: 'Pilih masa (Waktu Malaysia)',
+      sessionPickDateFirst: 'Sila pilih tarikh di atas dahulu',
       registerBtn: 'Daftar Sekarang',
       modalTitle: 'Pendaftaran Acara',
       optionalSuffix: ' (Pilihan)',
@@ -2752,6 +2774,8 @@
         phone: 'Sila masukkan nombor WhatsApp yang sah.',
         email: 'Sila masukkan alamat e-mel yang sah.',
         field: (f) => `Sila isi ruangan wajib: ${f || ''}`,
+        session: 'Sila pilih sesi (sesi ini mungkin sudah bermula — muat semula untuk pilih yang lain).',
+        already: 'E-mel ini telah pun berdaftar. Sila hubungi kami di WhatsApp jika ingin tukar sesi.',
         closed: 'Pendaftaran untuk acara ini telah ditutup.',
         busy: 'Trafik tinggi buat masa ini. Sila cuba sebentar lagi.',
         server: 'Penghantaran gagal. Sila cuba lagi atau hubungi kami di WhatsApp.'
@@ -2900,12 +2924,52 @@
     return 'pin';
   }
 
+  function getEventSessions(ev) {
+    return ev && Array.isArray(ev.sessions) ? ev.sessions.filter((s) => s && s.id && s.date) : [];
+  }
+
+  function formatSessionSlotTime(sess) {
+    const start = String((sess && sess.start) || '').trim();
+    const end = String((sess && sess.end) || '').trim();
+    if (start && end) return `${start}–${end}`;
+    return start || end || '';
+  }
+
+  function parseReturnedSession(sessionStr, fallbackSess) {
+    const raw = String(sessionStr || '').trim();
+    if (raw) {
+      const m = /^(\d{4}-\d{1,2}-\d{1,2})(?:\s+(.+))?$/.exec(raw);
+      if (m) {
+        return { date: m[1], time: (m[2] || '').trim(), raw };
+      }
+      return { date: '', time: '', raw };
+    }
+    if (fallbackSess) {
+      const t = formatSessionSlotTime(fallbackSess);
+      return {
+        date: String(fallbackSess.date || '').trim(),
+        time: t,
+        raw: t ? `${fallbackSess.date} ${t}` : String(fallbackSess.date || '').trim()
+      };
+    }
+    return null;
+  }
+
   function buildEventInfoRows(ev, lang, copy) {
     const rows = [];
-    const dateText = formatEventDate(ev, lang);
-    if (dateText) rows.push({ icon: 'calendar', text: dateText });
-    const timeText = formatEventTime(ev, lang, copy, true);
-    if (timeText) rows.push({ icon: 'clock', text: timeText });
+    const sessions = getEventSessions(ev);
+    if (sessions.length > 0) {
+      const d1 = String(ev.date || sessions[0].date || '').trim();
+      const d2 = String(ev.endDate || sessions[sessions.length - 1].date || '').trim();
+      const dateText = formatEventDate({ date: d1, endDate: d2 }, lang);
+      if (dateText) rows.push({ icon: 'calendar', text: dateText });
+      rows.push({ icon: 'clock', text: copy.sessionsAvail(sessions.length) });
+    } else {
+      const dateText = formatEventDate(ev, lang);
+      if (dateText) rows.push({ icon: 'calendar', text: dateText });
+      const timeText = formatEventTime(ev, lang, copy, true);
+      if (timeText) rows.push({ icon: 'clock', text: timeText });
+    }
     const locText = formatEventLocation(ev);
     if (locText) rows.push({ icon: getEventLocationIconKind(ev), text: locText });
     return rows;
@@ -3178,18 +3242,24 @@
     return { wrap, select, input };
   }
 
-  function buildEventWaHref(eventTitle) {
-    const baseMsg = `Hi，我已报名「${String(eventTitle || '').trim()}」`;
+  function buildEventWaHref(eventTitle, sessionText = '') {
+    const cleanTitle = String(eventTitle || '').trim();
+    const cleanSess = String(sessionText || '').trim();
+    const baseMsg = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
     const msg = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(baseMsg) : baseMsg;
     const num = (data.config && data.config.whatsappNumber) || '601140535139';
     return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
   }
 
-  function renderEventSuccessInModal(ev, resJson) {
+  function renderEventSuccessInModal(ev, resJson, selectedSess = null) {
     const lang = getLang();
     const copy = getEventsCopy();
     const titleStr = String((resJson && resJson.title) || ev.title || '');
-    const waHref = buildEventWaHref(titleStr);
+    const parsedSess = parseReturnedSession(resJson && resJson.session, selectedSess);
+    const waSessionText = parsedSess
+      ? [parsedSess.date, parsedSess.time].filter(Boolean).join(' ')
+      : '';
+    const waHref = buildEventWaHref(titleStr, waSessionText);
 
     const panel = modalBackdrop.querySelector('.modal-panel');
     if (panel) panel.classList.add('is-event-success');
@@ -3231,7 +3301,22 @@
     sTitle.textContent = titleStr;
     summaryCard.appendChild(sTitle);
 
-    const infoRows = buildEventInfoRows(ev, lang, copy);
+    let infoRows;
+    if (parsedSess && (parsedSess.date || parsedSess.raw)) {
+      infoRows = [];
+      if (parsedSess.date) {
+        infoRows.push({ icon: 'calendar', text: formatSingleDate(parsedSess.date, lang) });
+      } else if (parsedSess.raw) {
+        infoRows.push({ icon: 'calendar', text: parsedSess.raw });
+      }
+      if (parsedSess.time) {
+        infoRows.push({ icon: 'clock', text: formatEventTime({ time: parsedSess.time }, lang, copy, true) });
+      }
+      const locText = formatEventLocation(ev);
+      if (locText) infoRows.push({ icon: getEventLocationIconKind(ev), text: locText });
+    } else {
+      infoRows = buildEventInfoRows(ev, lang, copy);
+    }
     if (infoRows.length) {
       const rowsWrap = document.createElement('div');
       rowsWrap.className = 'event-success-card-rows';
@@ -3374,10 +3459,19 @@
     const compactMeta = document.createElement('div');
     compactMeta.className = 'event-modal-summary-meta';
     const compactItems = [];
-    const dStr = formatEventDate(ev, lang);
-    if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
-    const tStr = formatEventTime(ev, lang, copy, false);
-    if (tStr) compactItems.push({ icon: 'clock', text: tStr });
+    const sessions = getEventSessions(ev);
+    if (sessions.length > 0) {
+      const d1 = String(ev.date || sessions[0].date || '').trim();
+      const d2 = String(ev.endDate || sessions[sessions.length - 1].date || '').trim();
+      const dStr = formatEventDate({ date: d1, endDate: d2 }, lang);
+      if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
+      compactItems.push({ icon: 'clock', text: copy.sessionsAvail(sessions.length) });
+    } else {
+      const dStr = formatEventDate(ev, lang);
+      if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
+      const tStr = formatEventTime(ev, lang, copy, false);
+      if (tStr) compactItems.push({ icon: 'clock', text: tStr });
+    }
     const lStr = formatEventLocation(ev);
     if (lStr) compactItems.push({ icon: getEventLocationIconKind(ev), text: lStr });
 
@@ -3433,6 +3527,128 @@
     form.appendChild(nameField.label);
     form.appendChild(phoneField.wrap);
     form.appendChild(emailField.label);
+
+    // Multi-session selector (grouped by date -> time pills) when ev.sessions is non-empty
+    let sessionPickerState = null;
+    if (sessions.length > 0) {
+      const grouped = new Map();
+      sessions.forEach((s) => {
+        const dKey = String(s.date).trim();
+        if (!grouped.has(dKey)) grouped.set(dKey, []);
+        grouped.get(dKey).push(s);
+      });
+      const dateKeys = Array.from(grouped.keys());
+
+      const pickerWrap = document.createElement('div');
+      pickerWrap.className = 'wa-field event-field event-session-field';
+
+      const lblEl = document.createElement('label');
+      lblEl.className = 'event-field-label';
+      lblEl.textContent = copy.sessionLabel;
+      const reqStar = document.createElement('em');
+      reqStar.className = 'event-req-mark';
+      reqStar.textContent = ' *';
+      lblEl.appendChild(reqStar);
+      pickerWrap.appendChild(lblEl);
+
+      const dateSel = document.createElement('select');
+      dateSel.name = 'session_date';
+      dateSel.className = 'event-session-date-select';
+      dateSel.setAttribute('aria-label', copy.sessionLabel);
+
+      const phOpt = document.createElement('option');
+      phOpt.value = '';
+      phOpt.textContent = copy.sessionDatePh;
+      dateSel.appendChild(phOpt);
+
+      dateKeys.forEach((dk) => {
+        const opt = document.createElement('option');
+        opt.value = dk;
+        const count = grouped.get(dk).length;
+        opt.textContent = `${formatSingleDate(dk, lang)}（${copy.sessionDateSlots(count)}）`;
+        dateSel.appendChild(opt);
+      });
+      pickerWrap.appendChild(dateSel);
+
+      const hiddenSessionInput = document.createElement('input');
+      hiddenSessionInput.type = 'hidden';
+      hiddenSessionInput.name = 'session';
+      pickerWrap.appendChild(hiddenSessionInput);
+
+      const timeHint = document.createElement('p');
+      timeHint.className = 'event-session-hint';
+      timeHint.textContent = copy.sessionPickDateFirst;
+      pickerWrap.appendChild(timeHint);
+
+      const slotsGrid = document.createElement('div');
+      slotsGrid.className = 'event-session-slots';
+      slotsGrid.setAttribute('role', 'radiogroup');
+      slotsGrid.setAttribute('aria-label', copy.sessionLabel);
+      pickerWrap.appendChild(slotsGrid);
+
+      let selectedSessionObj = null;
+
+      const renderSlotsForDate = (dk, preselectId = '') => {
+        slotsGrid.textContent = '';
+        selectedSessionObj = null;
+        hiddenSessionInput.value = '';
+        if (!dk || !grouped.has(dk)) {
+          timeHint.textContent = copy.sessionPickDateFirst;
+          return;
+        }
+        const daySlots = grouped.get(dk);
+        timeHint.textContent = copy.sessionTimeHint;
+        const autoPickId = preselectId || (daySlots.length === 1 ? String(daySlots[0].id) : '');
+
+        daySlots.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'event-slot-pill';
+          btn.setAttribute('role', 'radio');
+          btn.dataset.sessionId = String(s.id);
+          const timeLbl = formatSessionSlotTime(s) || formatSingleDate(dk, lang);
+          btn.textContent = timeLbl;
+
+          const selectThis = () => {
+            slotsGrid.querySelectorAll('.event-slot-pill').forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle('is-selected', active);
+              b.setAttribute('aria-checked', active ? 'true' : 'false');
+            });
+            selectedSessionObj = s;
+            hiddenSessionInput.value = String(s.id);
+          };
+
+          btn.addEventListener('click', selectThis);
+          slotsGrid.appendChild(btn);
+          if (autoPickId && String(s.id) === autoPickId) {
+            selectThis();
+          } else {
+            btn.setAttribute('aria-checked', 'false');
+          }
+        });
+      };
+
+      dateSel.addEventListener('change', () => {
+        renderSlotsForDate(dateSel.value);
+      });
+
+      // Restore preserved selection or auto-select if only 1 date exists
+      const prevDate = preserve && preserve.session_date && grouped.has(preserve.session_date)
+        ? preserve.session_date
+        : (dateKeys.length === 1 ? dateKeys[0] : '');
+      const prevSessId = preserve && preserve.session ? String(preserve.session) : '';
+      if (prevDate) {
+        dateSel.value = prevDate;
+        renderSlotsForDate(prevDate, prevSessId);
+      }
+
+      form.appendChild(pickerWrap);
+      sessionPickerState = {
+        dateSel,
+        getSelected: () => selectedSessionObj
+      };
+    }
 
     const dynamicInputs = [];
     const fields = Array.isArray(ev.fields) ? ev.fields : [];
@@ -3519,6 +3735,13 @@
         return;
       }
 
+      const selectedSession = sessionPickerState ? sessionPickerState.getSelected() : null;
+      if (sessionPickerState && !selectedSession) {
+        showErr(c.err.session);
+        sessionPickerState.dateSel.focus();
+        return;
+      }
+
       const answers = {};
       for (const item of dynamicInputs) {
         const v = item.input.value.trim();
@@ -3561,6 +3784,9 @@
           page_url: `${window.location.origin}${window.location.pathname}${window.location.hash || ''}`.slice(0, 300),
           ua: env.ua
         };
+        if (selectedSession) {
+          payload.session = String(selectedSession.id);
+        }
 
         const res = await fetch(webhookUrl, {
           method: 'POST',
@@ -3570,7 +3796,7 @@
         const resJson = await res.json();
 
         if (resJson && resJson.ok === true) {
-          renderEventSuccessInModal(ev, resJson);
+          renderEventSuccessInModal(ev, resJson, selectedSession);
           return;
         }
 
@@ -3665,7 +3891,14 @@
     } else if (activeEventModal && !modalBackdrop.hidden) {
       const ef = document.getElementById('event-reg-form');
       if (ef) {
-        const answers = {};
+        const selectedSession = sessionPickerState ? sessionPickerState.getSelected() : null;
+      if (sessionPickerState && !selectedSession) {
+        showErr(c.err.session);
+        sessionPickerState.dateSel.focus();
+        return;
+      }
+
+      const answers = {};
         ef.querySelectorAll('input[data-field-label]').forEach((inp) => {
           answers[inp.dataset.fieldLabel] = inp.value || '';
         });
@@ -3674,6 +3907,8 @@
           phone_code: (ef.querySelector('select[name="phone_code"]') || {}).value || '+60',
           phone: (ef.querySelector('input[name="phone"]') || {}).value || '',
           email: (ef.querySelector('input[name="email"]') || {}).value || '',
+          session_date: (ef.querySelector('select[name="session_date"]') || {}).value || '',
+          session: (ef.querySelector('input[name="session"]') || {}).value || '',
           answers
         });
       }

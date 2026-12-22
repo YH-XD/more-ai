@@ -8254,3 +8254,66 @@ html, body {
     display: none;
   }
 }
+
+
+/* ==================== MULTI-SESSION PICKER INSIDE EVENT MODAL ==================== */
+.event-session-date-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d4d4d8;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #151515;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.event-session-date-select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.22);
+}
+
+.event-session-hint {
+  margin: 8px 0 6px;
+  font-size: 12.5px;
+  color: #71717a;
+}
+
+.event-session-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.event-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #d4d4d8;
+  background: #ffffff;
+  color: #151515;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.event-slot-pill:hover {
+  border-color: var(--gold);
+  background: #fffdf5;
+}
+
+.event-slot-pill.is-selected {
+  border-color: #151515;
+  background: var(--gold, #ffc107);
+  color: #151515;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.28);
+}
