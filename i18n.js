@@ -30,13 +30,13 @@
       heroCtaGift: 'See real projects',
       skillBadge: '🎁 Free Gift · Skill Drop',
       skillBadgeShort: '🎁 Free Gift',
-      skillHint: '<i aria-hidden="true"></i>Tap to view flow',
+      skillHint: '<i aria-hidden="true"></i>Tap a card to see the result',
       skillTitle: 'Get <span class="skill-drop-ten">10</span> Industry AI Assistants Free',
       skillSub: 'Drop in your daily sheets → get ready-to-use action lists',
       skillClaimAll: '🎁 Claim All 10 For Free →',
       skillMore: 'View All 10 Industries ↓',
       skillLess: 'Show Fewer ↑',
-      skillFoot: '👆 Tap any industry card to view its 3-step workflow',
+      skillFoot: '👆 Tap any card to see how it works and what you get',
       dockLabel: 'Quick Jump · Choose a section',
       dockHint: 'Click below to jump directly ↓',
       dock: [
@@ -184,13 +184,13 @@
       heroCtaGift: 'Lihat projek sebenar',
       skillBadge: '🎁 Percuma · Koleksi Skill',
       skillBadgeShort: '🎁 Percuma',
-      skillHint: '<i aria-hidden="true"></i>Tekan lihat aliran',
+      skillHint: '<i aria-hidden="true"></i>Tekan kad untuk lihat hasil',
       skillTitle: 'Percuma <span class="skill-drop-ten">10</span> Pembantu AI Industri',
       skillSub: 'Masukkan jadual harian → terus dapat senarai tindakan',
       skillClaimAll: '🎁 Tebus Semua 10 Percuma →',
       skillMore: 'Lihat Semua 10 Industri ↓',
       skillLess: 'Tutup Sebahagian ↑',
-      skillFoot: '👆 Tekan mana-mana kad industri untuk lihat aliran 3 langkah',
+      skillFoot: '👆 Tekan mana-mana kad untuk lihat cara ia berfungsi dan hasilnya',
       dockLabel: 'Pintas Pantas · Pilih bahagian',
       dockHint: 'Klik di bawah untuk terus ke bahagian ↓',
       dock: [
@@ -981,12 +981,12 @@
     }
     setText('formSubBtn', '#wa-quick-form button[type="submit"] span', t.formSubmit, isZh);
     setText('formHint', '#wa-quick-form .form-hint', t.formHint, isZh);
-    setText(
+    setHtml(
       'formConsent',
       '#wa-quick-form .form-consent-note',
       lang === 'en'
-        ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources.'
-        : 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta.',
+        ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Privacy notice</a>'
+        : 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Notis privasi</a>',
       isZh
     );
 
@@ -1013,8 +1013,6 @@
       ['aria_topnav', '.top-nav', 'aria-label', 'Main navigation', 'Navigasi utama'],
       ['aria_mnav', '.mobile-nav-drawer', 'aria-label', 'Mobile navigation', 'Navigasi mudah alih'],
       ['aria_mbtn', '#mobile-menu-btn', 'aria-label', 'Open navigation menu', 'Buka menu navigasi'],
-      ['aria_music', '#float-music-btn', 'aria-label', 'Toggle background music', 'Tukar muzik latar'],
-      ['aria_music_t', '#float-music-btn', 'title', 'Toggle background music', 'Tukar muzik latar'],
       ['aria_top', '#float-top-btn', 'aria-label', 'Back to top', 'Kembali ke atas'],
       ['aria_top_t', '#float-top-btn', 'title', 'Back to top', 'Kembali ke atas'],
       ['aria_fwa', '.wa-float-btn', 'aria-label', 'Chat on WhatsApp', 'Sembang di WhatsApp'],
@@ -1040,6 +1038,7 @@
     setText('ftBtn', '#contact .footer-cta-action .btn-primary span', t.headerCta, isZh);
     setText('ftSoc', '.footer-social-label', t.footerSocialLabel, isZh);
     setText('ftBrand', '.footer-brand', t.footerBrand, isZh);
+    setText('ftPriv', '#footer-privacy-link', lang === 'en' ? 'Privacy notice' : 'Notis privasi', isZh);
     setText('ftTop', '#back-to-top', t.backToTop, isZh);
   }
 

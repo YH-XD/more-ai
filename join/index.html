@@ -433,7 +433,7 @@
 
         <label class="consent-row" for="f-consent">
           <input type="checkbox" id="f-consent" name="consent" />
-          <span id="lbl-consent">我同意我的名字和照片公开显示在我的专属页面，我的联络资料只给 MORE AI 团队使用。</span>
+          <span><span id="lbl-consent">我同意我的名字和照片公开显示在我的专属页面，我的联络资料只给 MORE AI 团队使用。</span> <a href="../privacy/" target="_blank" rel="noopener noreferrer" id="link-privacy" style="color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px;">隐私说明</a></span>
         </label>
 
         <div class="hp-wrap" aria-hidden="true">
@@ -489,6 +489,7 @@
           reason: '为什么想加入（选填）', reasonPh: '简单分享你的背景或推广想法',
           referrer: '推荐人（选填）', referrerPh: '如有推荐人请填写名字',
           consent: '我同意我的名字和照片公开显示在我的专属页面，我的联络资料只给 MORE AI 团队使用。',
+          privacyLink: '隐私说明',
           submit: '提交申请', submitting: '提交中…',
           sucTitle: '申请已收到！',
           sucMsg: '申请已收到，审核通过后我们会用 WhatsApp 发你的专属链接。',
@@ -528,6 +529,7 @@
           reason: 'Why do you want to join? (Optional)', reasonPh: 'Tell us briefly about your background or plan',
           referrer: 'Referrer (Optional)', referrerPh: 'Name of person who referred you',
           consent: 'I agree that my name and photo will be publicly displayed on my partner page, and my contact details will only be used by the MORE AI team.',
+          privacyLink: 'Privacy notice',
           submit: 'Submit Application', submitting: 'Submitting…',
           sucTitle: 'Application Received!',
           sucMsg: 'Application received. Once approved, we will send your personal link via WhatsApp.',
@@ -567,6 +569,7 @@
           reason: 'Kenapa anda ingin menyertai? (Pilihan)', reasonPh: 'Kongsi ringkas latar belakang atau perancangan anda',
           referrer: 'Perujuk (Pilihan)', referrerPh: 'Nama pihak yang memperkenalkan anda',
           consent: 'Saya bersetuju nama dan gambar saya dipaparkan secara umum di halaman khas saya, dan maklumat hubungan saya hanya digunakan oleh pasukan MORE AI.',
+          privacyLink: 'Notis privasi',
           submit: 'Hantar Permohonan', submitting: 'Menghantar…',
           sucTitle: 'Permohonan Diterima!',
           sucMsg: 'Permohonan telah diterima. Setelah diluluskan, kami akan hantar pautan khas anda melalui WhatsApp.',
@@ -717,6 +720,8 @@
         $('lbl-referrer').textContent = c.referrer;
         referrerEl.placeholder = c.referrerPh;
         $('lbl-consent').textContent = c.consent;
+        const privEl = $('link-privacy');
+        if (privEl) privEl.textContent = c.privacyLink;
         if (!submitBtn.disabled) submitBtn.textContent = c.submit;
         $('suc-title').textContent = c.sucTitle;
         $('suc-msg').textContent = c.sucMsg;

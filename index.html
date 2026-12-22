@@ -32,7 +32,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=41" />
+  <link rel="stylesheet" href="./styles.css?v=42" />
 </head>
 <body>
   <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
@@ -72,23 +72,6 @@
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
           <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false">BM</button>
         </div>
-        <button
-          type="button"
-          class="float-music-btn header-music-btn"
-          id="float-music-btn"
-          aria-label="开启或关闭背景轻音乐"
-          title="点击开启背景轻音乐（默认静音）"
-          aria-pressed="false"
-        >
-          <svg class="icon-music-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 18V5l12-2v13"/>
-            <circle cx="6" cy="18" r="3"/>
-            <circle cx="18" cy="16" r="3"/>
-          </svg>
-          <span class="music-bars" aria-hidden="true">
-            <i></i><i></i><i></i>
-          </span>
-        </button>
         <a
           href="#"
           class="btn-ghost btn-sm"
@@ -138,11 +121,6 @@
 
     <!-- Mobile Dropdown Menu -->
     <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="手机端导航" hidden>
-      <div class="mobile-lang-row" role="group" aria-label="Language / Bahasa / 语言">
-        <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中文</button>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
-        <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
-      </div>
       <a href="#events" class="mobile-nav-link" data-nav="events" id="mobile-nav-events" hidden><span>最新活动</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#solutions" class="mobile-nav-link" data-nav="solutions"><span>AI 业务方案</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#projects" class="mobile-nav-link" data-nav="projects"><span>实战项目</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
@@ -270,7 +248,7 @@
                       <span class="badge-full">🎁 免费送 · Skill 大放送</span>
                       <span class="badge-short">🎁 免费领取</span>
                     </span>
-                    <span class="skill-drop-hint"><i aria-hidden="true"></i>点卡片看流程</span>
+                    <span class="skill-drop-hint"><i aria-hidden="true"></i>点卡片看结果</span>
                   </div>
                   <strong class="skill-drop-title">
                     免费送你 <span class="skill-drop-ten">10</span> 个行业 AI 助理
@@ -297,7 +275,7 @@
                 </button>
 
                 <div class="skill-drop-foot">
-                  <span class="skill-drop-foot-note">👆 点击任意行业卡片，查看专属 3 步运作流程</span>
+                  <span class="skill-drop-foot-note">👆 点任何一张卡片，看它怎么做、做出来是什么样子</span>
                 </div>
               </div>
             </div>
@@ -413,6 +391,7 @@
           </div>
 
           <div class="projects-list" id="projects-list"></div>
+          <div class="demo-cases-block" id="demo-cases-block"></div>
         </div>
       </section>
 
@@ -422,7 +401,7 @@
           <div class="about-grid">
             <div class="about-main-card">
               <div class="about-brand-logo-wrap">
-                <img src="./assets/more-ai-logo.png" alt="MORE AI｜AI全球商脉共创圈" class="about-brand-logo" loading="lazy" />
+                <img src="./assets/more-ai-logo.webp" width="560" height="315" alt="MORE AI｜AI全球商脉共创圈" class="about-brand-logo" loading="lazy" />
               </div>
               <p class="section-kicker">ABOUT · 关于我们</p>
               <h2 class="section-heading">关于 MORE AI</h2>
@@ -546,6 +525,9 @@
 
           <div class="card-grid cooperate-grid" id="cooperate-grid"></div>
 
+          <!-- 常见问题 -->
+          <div class="faq-block" id="faq-block"></div>
+
           <!-- 可选快速整理需求并带入 WhatsApp -->
           <div class="wa-quick-box" id="wa-quick-box">
             <div class="wa-quick-head">
@@ -590,7 +572,7 @@
                 </button>
                 <span class="form-hint">会自动带上你填的内容，确认后再发送。</span>
               </div>
-              <p class="form-consent-note">提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。</p>
+              <p class="form-consent-note">提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。<a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">隐私说明</a></p>
             </form>
           </div>
         </div>
@@ -667,10 +649,13 @@
 
     <div class="site-footer-inner">
       <div class="footer-brand-wrap">
-        <img src="./assets/more-ai-logo.png" alt="MORE AI" class="footer-logo-img" loading="lazy" />
+        <img src="./assets/more-ai-logo.webp" width="560" height="315" alt="MORE AI" class="footer-logo-img" loading="lazy" />
         <span class="footer-brand">MORE AI · 让 AI 帮你做事，也帮你做生意（马来西亚 · 面向华语创业者与中小企业）</span>
       </div>
-      <a href="#top" class="back-to-top" id="back-to-top">回到顶部 ↑</a>
+      <div class="footer-bottom-links">
+        <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="footer-privacy-link" id="footer-privacy-link">隐私说明</a>
+        <a href="#top" class="back-to-top" id="back-to-top">回到顶部 ↑</a>
+      </div>
     </div>
   </footer>
 
@@ -747,12 +732,12 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=34"></script>
+  <script src="./data.js?v=35"></script>
   <script src="./partners.js?v=6"></script>
   <script src="./articles.js?v=33"></script>
   <script src="./articles-en.js?v=33"></script>
   <script src="./articles-ms.js?v=33"></script>
-  <script src="./app.js?v=43"></script>
-  <script src="./i18n.js?v=40"></script>
+  <script src="./app.js?v=44"></script>
+  <script src="./i18n.js?v=41"></script>
 </body>
 </html>

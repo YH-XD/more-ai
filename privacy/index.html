@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151515'/%3E%3Cpath d='M14 46V19.5c0-2.2 2.7-3.3 4.2-1.6L32 33.5l13.8-15.6c1.5-1.7 4.2-.6 4.2 1.6V46' fill='none' stroke='%23FFFFFF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='5.5' fill='%23FFC107'/%3E%3C/svg%3E" />
+  <title>隐私说明 · MORE AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F6F7;
+      --card: #FFFFFF;
+      --ink: #151515;
+      --muted: #52525B;
+      --border: #E4E4E7;
+      --gold: #FFC107;
+      --gold-text: #8A6500;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans SC", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #151515;
+      border-bottom: 2px solid var(--gold);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand img {
+      height: 34px;
+      width: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .back-home {
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .back-home:hover {
+      color: var(--gold);
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: #27272A;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #D4D4D8;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.is-active {
+      background: var(--gold);
+      color: #151515;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 28px;
+      box-shadow: 0 12px 32px rgba(21, 21, 21, 0.06);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3vw, 32px);
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .updated {
+      margin: 0 0 24px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .sec {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid #F1F1F3;
+    }
+    .sec:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .sec h2 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .sec p {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #27272A;
+    }
+    .sec p:last-child {
+      margin-bottom: 0;
+    }
+    .sec ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #27272A;
+    }
+    .sec li {
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+    .sec li:last-child {
+      margin-bottom: 0;
+    }
+    .foot-back {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #151515;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .home-btn:hover {
+      background: #27272A;
+      color: var(--gold);
+    }
+    @media (max-width: 520px) {
+      .card {
+        padding: 22px 18px;
+      }
+      .brand img {
+        height: 28px;
+      }
+      .back-home {
+        font-size: 13px;
+      }
+      .lang-btn {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="../" class="brand" aria-label="MORE AI">
+          <img src="../assets/more-ai-header-logo.jpg" alt="MORE AI" />
+        </a>
+        <a href="../" class="back-home" id="top-back">← 返回首页</a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true">中</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false">BM</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="card" id="privacy-content"></article>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_LANG = 'moreai_lang';
+      const CONTENT = {
+        zh: {
+          htmlLang: 'zh-CN',
+          pageTitle: '隐私说明 · MORE AI',
+          backHome: '← 返回首页',
+          heading: '隐私说明',
+          updated: '更新日期：2026 年 12 月 23 日',
+          sections: [
+            {
+              title: '1. 我们收什么资料',
+              list: [
+                '领取助理或 WhatsApp 表单：你的称呼、行业、想解决的问题。',
+                '活动报名：姓名、电话、邮箱、选择的场次和参加方式。',
+                '伙伴申请：姓名、电话、邮箱、照片、行业、申请原因和推荐人。',
+                '浏览记录：看了哪些页面、按了什么按钮、从哪里来、停留多久、用什么设备和浏览器，以及是哪一位伙伴介绍的。'
+              ]
+            },
+            {
+              title: '2. 用来做什么',
+              paragraphs: ['联系你、发送你要的资料、安排活动、处理伙伴申请，以及改善网站。']
+            },
+            {
+              title: '3. 谁看得到',
+              paragraphs: ['MORE AI 负责的同事。我们用 Google 的服务保存资料、发送邮件和统计浏览，用 WhatsApp 联系你，所以资料也会经过这些服务，可能存放在马来西亚以外。我们不会卖你的资料。通过审核的伙伴，名字和照片会公开在网站上，电话和邮箱不会公开。']
+            },
+            {
+              title: '4. 一定要给吗',
+              paragraphs: ['表单上写着必填的，没有填就不能报名或申请。其他可以不填。']
+            },
+            {
+              title: '5. 保存多久',
+              paragraphs: ['保存到不再需要，或你要求删除为止。']
+            },
+            {
+              title: '6. 你可以怎么做',
+              paragraphs: [
+                '你可以要求查看、更改或删除你的资料，也可以叫我们不要再联系你。请 WhatsApp +60 11-4053 5139。',
+                '清除浏览器的网站资料，就可以删掉存在你手机或电脑里的浏览记录编号。'
+              ]
+            }
+          ]
+        },
+        en: {
+          htmlLang: 'en',
+          pageTitle: 'Privacy notice · MORE AI',
+          backHome: '← Back to Home',
+          heading: 'Privacy notice',
+          updated: 'Updated: 23 December 2026',
+          sections: [
+            {
+              title: '1. What we collect',
+              list: [
+                'Assistant claim or WhatsApp form: your name, industry and the problem you want to solve.',
+                'Event registration: name, phone, email, chosen session and how you will attend.',
+                'Partner application: name, phone, email, photo, industry, reason for applying and referrer.',
+                'Browsing records: pages viewed, buttons tapped, where you came from, time spent, device and browser, and which partner referred you.'
+              ]
+            },
+            {
+              title: '2. Why we use it',
+              paragraphs: ['To contact you, send what you asked for, run events, handle partner applications and improve the website.']
+            },
+            {
+              title: '3. Who can see it',
+              paragraphs: ["MORE AI team members in charge. We use Google services to store data, send email and measure visits, and WhatsApp to contact you, so data also passes through these services and may be stored outside Malaysia. We do not sell your data. Approved partners' names and photos are shown on the website. Their phone and email are not."]
+            },
+            {
+              title: '4. Is it compulsory',
+              paragraphs: ['Fields marked as required are needed to register or apply. Everything else is optional.']
+            },
+            {
+              title: '5. How long we keep it',
+              paragraphs: ['Until it is no longer needed, or until you ask us to delete it.']
+            },
+            {
+              title: '6. Your choices',
+              paragraphs: [
+                'You can ask to see, correct or delete your data, or ask us to stop contacting you. WhatsApp +60 11-4053 5139.',
+                "Clearing this site's data in your browser removes the visitor ID stored on your device."
+              ]
+            }
+          ]
+        },
+        ms: {
+          htmlLang: 'ms',
+          pageTitle: 'Notis privasi · MORE AI',
+          backHome: '← Kembali ke Utama',
+          heading: 'Notis privasi',
+          updated: 'Dikemas kini: 23 Disember 2026',
+          sections: [
+            {
+              title: '1. Maklumat yang kami kumpul',
+              list: [
+                'Borang tebus pembantu atau WhatsApp: nama panggilan, industri dan masalah yang ingin diselesaikan.',
+                'Pendaftaran acara: nama, telefon, e-mel, sesi pilihan dan cara hadir.',
+                'Permohonan rakan kongsi: nama, telefon, e-mel, gambar, industri, sebab memohon dan perujuk.',
+                'Rekod pelayaran: halaman dilihat, butang ditekan, dari mana anda datang, tempoh lawatan, peranti dan pelayar, serta rakan kongsi yang merujuk anda.'
+              ]
+            },
+            {
+              title: '2. Tujuan',
+              paragraphs: ['Untuk menghubungi anda, menghantar bahan yang diminta, mengurus acara, memproses permohonan rakan kongsi dan menambah baik laman web.']
+            },
+            {
+              title: '3. Siapa yang boleh melihatnya',
+              paragraphs: ['Ahli pasukan MORE AI yang bertanggungjawab. Kami menggunakan perkhidmatan Google untuk menyimpan data, menghantar e-mel dan mengukur lawatan, serta WhatsApp untuk menghubungi anda. Oleh itu data turut melalui perkhidmatan ini dan mungkin disimpan di luar Malaysia. Kami tidak menjual data anda. Nama dan gambar rakan kongsi yang diluluskan dipaparkan di laman web. Telefon dan e-mel mereka tidak dipaparkan.']
+            },
+            {
+              title: '4. Adakah wajib',
+              paragraphs: ['Ruangan bertanda wajib diperlukan untuk mendaftar atau memohon. Yang lain adalah pilihan.']
+            },
+            {
+              title: '5. Tempoh simpanan',
+              paragraphs: ['Sehingga tidak lagi diperlukan, atau sehingga anda meminta kami memadamnya.']
+            },
+            {
+              title: '6. Pilihan anda',
+              paragraphs: [
+                'Anda boleh meminta untuk melihat, membetulkan atau memadam data anda, atau meminta kami berhenti menghubungi anda. WhatsApp +60 11-4053 5139.',
+                'Memadam data laman ini dalam pelayar akan membuang ID pelawat yang disimpan pada peranti anda.'
+              ]
+            }
+          ]
+        }
+      };
+
+      const container = document.getElementById('privacy-content');
+      const topBack = document.getElementById('top-back');
+
+      function render(lang) {
+        const key = CONTENT[lang] ? lang : 'zh';
+        const c = CONTENT[key];
+        try { localStorage.setItem(STORAGE_LANG, key); } catch (_) {}
+        document.documentElement.lang = c.htmlLang;
+        document.title = c.pageTitle;
+        topBack.textContent = c.backHome;
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          const active = btn.dataset.lang === key;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        const secHtml = c.sections.map((s) => {
+          const body = s.list
+            ? `<ul>${s.list.map((li) => `<li>${li}</li>`).join('')}</ul>`
+            : (s.paragraphs || []).map((p) => `<p>${p}</p>`).join('');
+          return `<section class="sec"><h2>${s.title}</h2>${body}</section>`;
+        }).join('');
+        container.innerHTML = `
+          <h1>${c.heading}</h1>
+          <p class="updated">${c.updated}</p>
+          ${secHtml}
+          <div class="foot-back"><a href="../" class="home-btn">${c.backHome}</a></div>`;
+      }
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => render(btn.dataset.lang));
+      });
+
+      let saved = 'zh';
+      try {
+        saved = localStorage.getItem(STORAGE_LANG) || 'zh';
+      } catch (_) {}
+      render(saved);
+    })();
+  </script>
+</body>
+</html>

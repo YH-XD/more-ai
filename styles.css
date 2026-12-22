@@ -3505,77 +3505,6 @@ button, input, select, textarea {
 }
 
 
-/* ==========================================================================
-   悬浮轻音乐开关按钮（与回到顶部、WhatsApp 统一排版）
-   ========================================================================== */
-.float-music-btn {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1.5px solid var(--border-strong);
-  background: #FFFFFF;
-  color: var(--text-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgba(21, 21, 21, 0.12);
-  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.float-music-btn:hover {
-  border-color: var(--orange);
-  color: var(--orange);
-  transform: translateY(-2px);
-}
-
-.float-music-btn .music-bars {
-  display: none;
-  align-items: flex-end;
-  gap: 3px;
-  height: 16px;
-}
-
-.float-music-btn .music-bars i {
-  display: block;
-  width: 3px;
-  border-radius: 999px;
-  background: #FFFFFF;
-  animation: musicBar 0.9s ease-in-out infinite;
-}
-
-.float-music-btn .music-bars i:nth-child(1) { height: 7px; animation-delay: 0s; }
-.float-music-btn .music-bars i:nth-child(2) { height: 15px; animation-delay: 0.2s; }
-.float-music-btn .music-bars i:nth-child(3) { height: 10px; animation-delay: 0.4s; }
-
-@keyframes musicBar {
-  0%, 100% { transform: scaleY(0.45); }
-  50% { transform: scaleY(1); }
-}
-
-.float-music-btn.is-playing {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #FFFFFF;
-  box-shadow: 0 8px 24px rgba(245, 102, 35, 0.36);
-}
-
-.float-music-btn.is-playing .icon-music-off {
-  display: none;
-}
-
-.float-music-btn.is-playing .music-bars {
-  display: inline-flex;
-}
-
-@media (max-width: 760px) {
-  .float-music-btn {
-    width: 42px;
-    height: 42px;
-  }
-}
-
-
 /* Skill 多行模板换行 + 资料库筛选栏小屏自动换行 */
 .prompt-text {
   white-space: pre-line;
@@ -4427,37 +4356,7 @@ body.is-subview #contact .folder-ear {
 }
 
 /* ==================== V14: REVIEW UPGRADES ==================== */
-/* 1. Compact music button inside top header */
-.header-music-btn {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 12px !important;
-  background: #FFFFFF !important;
-  border: 1.5px solid var(--border) !important;
-  color: #4A4036 !important;
-  box-shadow: 0 2px 8px rgba(23, 23, 23, 0.05) !important;
-  flex-shrink: 0;
-}
-
-.header-music-btn:hover {
-  border-color: #F56623 !important;
-  color: #F56623 !important;
-}
-
-.header-music-btn.is-playing {
-  background: #FFF1E6 !important;
-  border-color: #F56623 !important;
-  color: #F56623 !important;
-}
-
-@media (max-width: 768px) {
-  .header-music-btn {
-    width: 38px !important;
-    height: 38px !important;
-  }
-}
-
-/* 2. Hero WhatsApp AI CS Live Demo Phone (warm-white x orange brand match) */
+/* Hero WhatsApp AI CS Live Demo Phone (warm-white x orange brand match) */
 .wa-demo-stage {
   position: relative;
   width: 100%;
@@ -5764,23 +5663,6 @@ main#app-main {
   box-shadow: 0 2px 8px rgba(245, 102, 35, 0.28);
 }
 
-.mobile-lang-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px;
-  margin-bottom: 10px;
-  border-radius: 14px;
-  background: #F6EDE3;
-  border: 1px solid #E5D4C1;
-}
-
-.mobile-lang-row .lang-btn {
-  padding: 9px 6px;
-  font-size: 12.5px;
-  text-align: center;
-}
-
 /* Keep English/Malay desktop nav comfortably on one line */
 html[lang="en"] .top-nav,
 html[lang="ms"] .top-nav {
@@ -5821,14 +5703,7 @@ html[lang="ms"] .teaching-title {
 @media (max-width: 1180px) {
   .header-actions .lang-btn {
     padding: 6px 7px;
-    font-size: 11.5px;
-  }
-}
-
-@media (max-width: 520px) {
-  /* On very narrow phones, use the full-width labeled switcher inside the mobile menu drawer */
-  .header-actions .lang-switch {
-    display: none;
+    font-size: 12px;
   }
 }
 
@@ -5922,9 +5797,8 @@ html, body {
   }
 }
 
-/* Language switcher & music button */
-.lang-switch,
-.mobile-lang-row {
+/* Language switcher */
+.lang-switch {
   background: #F4F4F5 !important;
   border-color: #E4E4E7 !important;
 }
@@ -5937,19 +5811,6 @@ html, body {
   background: #151515 !important;
   color: #FFC107 !important;
   box-shadow: 0 2px 8px rgba(21, 21, 21, 0.18) !important;
-}
-
-.header-music-btn {
-  background: #FFFFFF !important;
-  border-color: #E4E4E7 !important;
-  color: #151515 !important;
-}
-
-.header-music-btn:hover,
-.header-music-btn.is-playing {
-  background: #FFF8DC !important;
-  border-color: #FFC107 !important;
-  color: #151515 !important;
 }
 
 /* Navigation links */
@@ -8341,4 +8202,544 @@ html, body {
   color: #151515;
   font-weight: 800;
   box-shadow: 0 4px 12px rgba(255, 193, 7, 0.28);
+}
+
+/* ==================== V42: SKILL RESULT PREVIEW, DEMO CASES, FAQ, MOBILE UX & PRIVACY ==================== */
+.about-brand-logo,
+.footer-logo-img {
+  height: auto;
+}
+
+/* 2. Skill result preview inside Skill Flow modal */
+.skill-result-preview {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #FAFAFA;
+  border: 1px solid #E4E4E7;
+}
+
+.skill-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.skill-result-heading {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 900;
+  color: #151515;
+}
+
+.skill-result-zoom-hint {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #8A6500;
+}
+
+.skill-result-img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid #E4E4E7;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFFFF;
+  cursor: zoom-in;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.skill-result-img-btn:hover {
+  border-color: #FFC107;
+  box-shadow: 0 8px 22px rgba(21, 21, 21, 0.1);
+}
+
+.skill-result-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.skill-result-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #52525B;
+}
+
+/* Full-screen Image Zoom Lightbox */
+.img-zoom-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(15, 15, 18, 0.88);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.img-zoom-lightbox[hidden] {
+  display: none !important;
+}
+
+.img-zoom-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(21, 21, 21, 0.9);
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 221;
+}
+
+.img-zoom-inner {
+  max-width: min(1000px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 14px;
+  background: #FFFFFF;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.img-zoom-inner img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 3. Demo Cases inside #projects */
+.demo-cases-block {
+  margin-top: 44px;
+  padding-top: 36px;
+  border-top: 1.5px dashed #E4E4E7;
+}
+
+.demo-cases-head {
+  margin-bottom: 22px;
+}
+
+.demo-cases-title {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 2.5vw, 30px);
+  font-weight: 900;
+  line-height: 1.3;
+  color: #151515;
+}
+
+.demo-cases-disclaimer {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #52525B;
+}
+
+.demo-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.demo-case-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 20px;
+  background: #FAFAFA;
+  border: 1px solid #E4E4E7;
+  box-shadow: 0 6px 20px rgba(21, 21, 21, 0.04);
+}
+
+.demo-case-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-case-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #7A5900;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.demo-case-card h4 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: #151515;
+}
+
+.demo-case-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.demo-case-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.demo-case-row dt {
+  font-size: 13px;
+  font-weight: 800;
+  color: #71717A;
+}
+
+.demo-case-row dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #18181B;
+}
+
+.demo-case-row.is-result dd {
+  font-weight: 700;
+  color: #151515;
+}
+
+.demo-case-img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid #E4E4E7;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #FFFFFF;
+  cursor: zoom-in;
+  margin-top: auto;
+}
+
+.demo-case-img-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.demo-case-foot {
+  margin-top: 2px;
+}
+
+.demo-case-claim-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 980px) {
+  .demo-cases-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 4. FAQ Accordion inside #cooperate */
+.faq-block {
+  margin: 34px 0 28px;
+}
+
+.faq-heading {
+  margin: 0 0 14px;
+  font-size: clamp(21px, 2.2vw, 26px);
+  font-weight: 900;
+  color: #151515;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  background: #FFFFFF;
+  border: 1px solid #E4E4E7;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.faq-item[open] {
+  border-color: #FFC107;
+}
+
+.faq-question {
+  list-style: none;
+  padding: 15px 44px 15px 18px;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #151515;
+  cursor: pointer;
+  position: relative;
+  line-height: 1.45;
+}
+
+.faq-question::-webkit-details-marker {
+  display: none;
+}
+
+.faq-question::after {
+  content: '+';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 20px;
+  font-weight: 700;
+  color: #8A6500;
+  line-height: 1;
+}
+
+.faq-item[open] .faq-question::after {
+  content: '−';
+}
+
+.faq-answer {
+  margin: 0;
+  padding: 0 18px 16px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: #3F3F46;
+}
+
+/* 9. Privacy links */
+.privacy-inline-link {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  margin-left: 4px;
+}
+
+.privacy-inline-link:hover {
+  color: #151515;
+}
+
+.footer-bottom-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-privacy-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #D4D4D8 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-privacy-link:hover {
+  color: #FFC107 !important;
+}
+
+/* 5, 6, 7. Mobile-only sticky collapse, top language switcher & enlarged typography (<= 768px) */
+@media (max-width: 768px) {
+  html, body {
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+
+  .events-section {
+    padding: 36px 16px 32px !important;
+  }
+
+  .events-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  /* Smooth promo-bar collapse when scrolled past 120px (no layout jump!) */
+  .promo-bar {
+    transition: transform 0.22s ease, filter 0.15s ease;
+  }
+
+  .site-header,
+  .folder-shelf {
+    transition: top 0.22s ease;
+  }
+
+  body.promo-collapsed .promo-bar {
+    transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  body.promo-collapsed .site-header {
+    top: 0 !important;
+  }
+
+  body.promo-collapsed .folder-shelf {
+    top: var(--header-h) !important;
+  }
+
+  /* Keep top header single-line on 360px & 390px with 中/EN/BM visible */
+  .header-inner {
+    padding: 0 10px !important;
+    gap: 6px !important;
+  }
+
+  .header-actions {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  .header-actions .nav-cta {
+    display: none !important;
+  }
+
+  .header-actions .lang-switch {
+    display: inline-flex !important;
+    padding: 2px !important;
+    gap: 1px !important;
+  }
+
+  .header-actions .lang-btn {
+    padding: 6px 7px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+
+  .brand-logo-wrap.brand-logo-wide {
+    height: 36px !important;
+    padding: 2px 4px !important;
+  }
+
+  .mobile-menu-btn {
+    width: 38px !important;
+    height: 38px !important;
+    flex-shrink: 0;
+  }
+
+  /* Enlarge mobile typography: >= 13px for cards/steps/tags/hints, >= 15px for body, >= 12px global floor */
+  .skill-drop-ind,
+  .skill-drop-out,
+  .skill-drop-sub,
+  .skill-drop-hint,
+  .skill-drop-foot-note,
+  .skill-drop-more-btn,
+  .skill-drop-badge,
+  .skill-drop-badge span,
+  .skill-flow-num,
+  .skill-flow-text span,
+  .skill-flow-io-mini,
+  .skill-flow-badge,
+  .skill-result-note,
+  .skill-result-zoom-hint,
+  .wf-step-num,
+  .wf-tool-pill,
+  .wf-card-desc,
+  .wf-status-pill,
+  .wf-canvas-title,
+  .badge,
+  .section-kicker,
+  .card-num,
+  .mini-tag,
+  .form-hint,
+  .form-consent-note,
+  .event-privacy-note,
+  .claim-guide-note,
+  .field span,
+  .field-lbl-text,
+  .demo-case-badge,
+  .demo-case-row dt {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+
+  .skill-drop-name {
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+  }
+
+  .skill-drop-card {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px 11px !important;
+  }
+
+  .demo-cases-disclaimer,
+  .demo-case-row dd,
+  .faq-answer,
+  .events-lead,
+  .event-card-intro,
+  .event-card-tagline,
+  .footer-cta-desc,
+  .wa-quick-head p {
+    font-size: 15px !important;
+    line-height: 1.6 !important;
+  }
+
+  .promo-bar,
+  .promo-bar span,
+  .m-swipe-hint,
+  .m-proj-mini-vid-play,
+  .proof-shot-cap,
+  .proof-shot-badge,
+  .proof-shot-zoom,
+  .video-ep,
+  .video-play-hint,
+  .video-meta span,
+  .card-count-row,
+  .card-count-row span,
+  .folder-ear,
+  .folder-ear span,
+  .footer-brand,
+  .footer-social-label,
+  .about-photo-card .photo-caption span,
+  .field-rec-tag,
+  .dock-desc,
+  .dock-hot-badge,
+  .event-summary-chip,
+  .event-ask-wa-link,
+  .skill-drop-arrow,
+  .ext-arrow {
+    font-size: 12.5px !important;
+  }
+
+  .demo-case-card {
+    padding: 16px !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .brand-logo-wrap.brand-logo-wide {
+    height: 32px !important;
+  }
+
+  .header-actions .lang-btn {
+    padding: 5px 6px !important;
+    font-size: 12px !important;
+  }
+
+  .header-admin-btn {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .mobile-menu-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
 }

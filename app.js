@@ -97,9 +97,6 @@
       clearTimeout(eventWaRedirectTimer);
       eventWaRedirectTimer = null;
     }
-    if (window._moreAiAudio && window._moreAiAudio.resumeAfterVideo) {
-      window._moreAiAudio.resumeAfterVideo();
-    }
   }
 
   document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -153,10 +150,11 @@
 
     const el = document.getElementById(sectionId);
     if (el) {
-      const headerOffset = getStickyTop();
       const naturalTop = typeof folderNaturalTops[sectionId] === 'number'
         ? folderNaturalTops[sectionId]
         : el.getBoundingClientRect().top + window.scrollY;
+      const assumeCollapsed = window.innerWidth <= 768 && naturalTop > 120;
+      const headerOffset = getStickyTop(assumeCollapsed);
       const y = naturalTop - headerOffset;
       window.scrollTo({ top: Math.max(0, y), behavior: wasHidden ? 'instant' : 'smooth' });
     }
@@ -285,6 +283,42 @@
     return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#FFE2CE" fill-opacity="0.65"/><path d="M7 15l3-3 2.5 2.5L17 10"/><circle cx="17" cy="10" r="1.4" fill="currentColor"/></svg>`;
   }
 
+  // Lightweight full-screen image zoom lightbox (does not disturb open modals)
+  function openImageZoomLightbox(src, altText) {
+    if (!src) return;
+    let overlay = document.getElementById('img-zoom-lightbox');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'img-zoom-lightbox';
+      overlay.className = 'img-zoom-lightbox';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.innerHTML = `
+        <button type="button" class="img-zoom-close" aria-label="关闭">✕</button>
+        <div class="img-zoom-inner"><img src="" alt="" /></div>`;
+      const closeZoom = () => {
+        overlay.hidden = true;
+      };
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.closest('.img-zoom-close')) closeZoom();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !overlay.hidden) {
+          e.stopImmediatePropagation();
+          closeZoom();
+        }
+      }, true);
+      document.body.appendChild(overlay);
+    }
+    const lang = getLang();
+    const closeBtn = overlay.querySelector('.img-zoom-close');
+    if (closeBtn) closeBtn.setAttribute('aria-label', lang === 'en' ? 'Close' : lang === 'ms' ? 'Tutup' : '关闭');
+    const img = overlay.querySelector('img');
+    img.src = src;
+    img.alt = altText || '';
+    overlay.hidden = false;
+  }
+
   // 首屏右侧：Skill 大放送（10 个行业 AI 助理，直接读取 data.js）
   function openSkillFlowModal(idx) {
     const skills = data.skills || [];
@@ -304,6 +338,34 @@
         ${sIdx < sk.flow.length - 1 ? '<div class="skill-flow-conn" aria-hidden="true">↓</div>' : ''}`
       )
       .join('');
+    const lang = getLang();
+    const resHeading = lang === 'en' ? 'What you get' : lang === 'ms' ? 'Contoh hasilnya' : '做出来是这样';
+    const resNote =
+      lang === 'en'
+        ? 'Made with demo data, not real customer data. The assistant is in Chinese.'
+        : lang === 'ms'
+          ? 'Dibuat dengan data contoh, bukan data pelanggan sebenar. Pembantu ini dalam bahasa Cina.'
+          : '这是用示范资料做出来的结果，不是真实客户的资料。';
+    const resAlt =
+      lang === 'en'
+        ? `${sk.industry} ${sk.title} demo result`
+        : lang === 'ms'
+          ? `${sk.industry} ${sk.title} contoh hasil`
+          : `${sk.industry} ${sk.title} 示范结果`;
+    const zoomHint = lang === 'en' ? 'Tap image to zoom ↗' : lang === 'ms' ? 'Tekan gambar untuk besarkan ↗' : '点图片放大查看 ↗';
+    const resultHtml = sk.resultImg
+      ? `
+        <div class="skill-result-preview">
+          <div class="skill-result-head">
+            <h5 class="skill-result-heading">${resHeading}</h5>
+            <span class="skill-result-zoom-hint">${zoomHint}</span>
+          </div>
+          <button type="button" class="skill-result-img-btn" data-zoom-src="${escapeAttr(sk.resultImg)}" data-zoom-alt="${escapeAttr(resAlt)}" aria-label="${escapeAttr(resAlt)}">
+            <img src="${escapeAttr(sk.resultImg)}" width="900" height="840" loading="lazy" alt="${escapeAttr(resAlt)}" class="skill-result-img" />
+          </button>
+          <p class="skill-result-note">${resNote}</p>
+        </div>`
+      : '';
     const td = window.__MORE_AI_T__;
     activeClaimModalState = null;
     openModal({
@@ -322,8 +384,15 @@
           </div>
           <div class="skill-flow-steps">${flowHtml}</div>
         </div>
+        ${resultHtml}
         <p class="skill-detail-tip">${td ? td.skillModalTip(sk.industry, sk.title) : `想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。`}</p>`
     });
+    const zoomBtn = modalBody.querySelector('.skill-result-img-btn');
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', () => {
+        openImageZoomLightbox(zoomBtn.dataset.zoomSrc, zoomBtn.dataset.zoomAlt);
+      });
+    }
     const primaryBtn = modalFoot.querySelector('.btn-primary');
     if (primaryBtn) {
       const claimBtn = document.createElement('button');
@@ -611,9 +680,6 @@
     const v = vidProj && vidProj.videos && vidProj.videos[idx];
     if (!v) return;
     trackEvent('play_video', `video:${v.ep}`, `${v.ep} ${v.title}`);
-    if (window._moreAiAudio && window._moreAiAudio.pauseForVideo) {
-      window._moreAiAudio.pauseForVideo();
-    }
 
     const renderWithPlayer = (useLocal) => {
       const playerHtml = useLocal
@@ -793,6 +859,225 @@
         });
       });
     });
+  }
+
+  // 示范案例（放在 #projects 最后面，不新增导航、不改 01–07 编号）
+  const DEMO_CASES_COPY = {
+    zh: {
+      heading: '示范案例：同一堆表格，做完是这样',
+      disclaimer: '以下用示范资料做，公司和数字都是虚构的，不是客户案例。',
+      badge: '示范',
+      labels: { problem: '遇到的问题', input: '放进去', result: '做出来' },
+      btn: '免费领取这个助理',
+      items: [
+        {
+          skillId: 'hardware',
+          title: '五金批发',
+          problem: '表格写有货，但有些已经留给客人',
+          input: '库存表、未出货订单',
+          result: '15 种货算好可卖数量，1 种缺货、5 种低于安全库存',
+          img: './assets/skill-results/01-hardware.webp',
+          alt: '五金批发 库存助理 示范结果'
+        },
+        {
+          skillId: 'food',
+          title: '食品批发',
+          problem: '客人用 WhatsApp 下单，要自己一样一样打进销售单',
+          input: '客人的订单文字、货品表',
+          result: '8 样填好销售单草稿，7 个要问客人的问题自动写好',
+          img: './assets/skill-results/02-food.webp',
+          alt: '食品批发 接单助理 示范结果'
+        },
+        {
+          skillId: 'equipment',
+          title: '设备经销',
+          problem: '很多发票没收到钱，不知道先追谁',
+          input: '发票、收款记录',
+          result: '按优先顺序列出 7 个客户，催款消息也写好草稿',
+          img: './assets/skill-results/10-equipment.webp',
+          alt: '设备经销 收款助理 示范结果'
+        }
+      ]
+    },
+    en: {
+      heading: 'Demo cases: from messy sheets to a clear list',
+      disclaimer: 'These use demo data. The companies and numbers are fictional, not customer cases.',
+      badge: 'Demo',
+      labels: { problem: 'Problem', input: 'Put in', result: 'Result' },
+      btn: 'Get this assistant free',
+      items: [
+        {
+          skillId: 'hardware',
+          title: 'Hardware wholesale',
+          problem: 'The sheet says in stock, but some is already reserved',
+          input: 'Stock list, open orders',
+          result: '15 items with sellable quantity: 1 out of stock, 5 below safety level',
+          img: './assets/skill-results/01-hardware.webp',
+          alt: 'Hardware wholesale Inventory Assistant demo result'
+        },
+        {
+          skillId: 'food',
+          title: 'Food wholesale',
+          problem: 'Customers order on WhatsApp and every item is keyed in by hand',
+          input: 'Order message, product list',
+          result: '8 items in a draft sales order, 7 questions for the customer written out',
+          img: './assets/skill-results/02-food.webp',
+          alt: 'Food wholesale Order Assistant demo result'
+        },
+        {
+          skillId: 'equipment',
+          title: 'Equipment dealer',
+          problem: 'Many unpaid invoices, and no idea who to chase first',
+          input: 'Invoices, payment records',
+          result: '7 customers in order of priority, with draft reminder messages',
+          img: './assets/skill-results/10-equipment.webp',
+          alt: 'Equipment dealer Collections Assistant demo result'
+        }
+      ]
+    },
+    ms: {
+      heading: 'Contoh kes: daripada jadual bersepah kepada senarai yang jelas',
+      disclaimer: 'Contoh ini menggunakan data demo. Syarikat dan angka adalah rekaan, bukan kes pelanggan.',
+      badge: 'Demo',
+      labels: { problem: 'Masalah', input: 'Masukkan', result: 'Hasil' },
+      btn: 'Dapatkan pembantu ini percuma',
+      items: [
+        {
+          skillId: 'hardware',
+          title: 'Borong perkakasan',
+          problem: 'Jadual kata ada stok, tetapi sebahagian sudah ditempah',
+          input: 'Senarai stok, pesanan belum dihantar',
+          result: '15 barang dengan kuantiti boleh jual: 1 habis, 5 di bawah paras selamat',
+          img: './assets/skill-results/01-hardware.webp',
+          alt: 'Borong perkakasan Pembantu Stok contoh hasil'
+        },
+        {
+          skillId: 'food',
+          title: 'Borong makanan',
+          problem: 'Pelanggan pesan di WhatsApp dan setiap barang perlu ditaip sendiri',
+          input: 'Mesej pesanan, senarai produk',
+          result: '8 barang dalam draf pesanan jualan, 7 soalan untuk pelanggan sudah ditulis',
+          img: './assets/skill-results/02-food.webp',
+          alt: 'Borong makanan Pembantu Pesanan contoh hasil'
+        },
+        {
+          skillId: 'equipment',
+          title: 'Pengedar peralatan',
+          problem: 'Banyak invois belum dibayar, tidak tahu siapa perlu dihubungi dahulu',
+          input: 'Invois, rekod bayaran',
+          result: '7 pelanggan mengikut keutamaan, dengan draf mesej peringatan',
+          img: './assets/skill-results/10-equipment.webp',
+          alt: 'Pengedar peralatan Pembantu Kutipan contoh hasil'
+        }
+      ]
+    }
+  };
+
+  function renderDemoCases() {
+    const el = document.getElementById('demo-cases-block');
+    if (!el) return;
+    const lang = getLang();
+    const c = DEMO_CASES_COPY[lang] || DEMO_CASES_COPY.zh;
+    const skills = data.skills || [];
+    el.innerHTML = `
+      <div class="demo-cases-head">
+        <h3 class="demo-cases-title">${c.heading}</h3>
+        <p class="demo-cases-disclaimer">${c.disclaimer}</p>
+      </div>
+      <div class="demo-cases-grid">
+        ${c.items
+          .map((item) => {
+            const skillIdx = skills.findIndex((sk) => sk.id === item.skillId);
+            return `
+          <article class="demo-case-card">
+            <div class="demo-case-top">
+              <span class="demo-case-badge">${c.badge}</span>
+              <h4>${item.title}</h4>
+            </div>
+            <dl class="demo-case-rows">
+              <div class="demo-case-row"><dt>${c.labels.problem}</dt><dd>${item.problem}</dd></div>
+              <div class="demo-case-row"><dt>${c.labels.input}</dt><dd>${item.input}</dd></div>
+              <div class="demo-case-row is-result"><dt>${c.labels.result}</dt><dd>${item.result}</dd></div>
+            </dl>
+            <button type="button" class="demo-case-img-btn" data-zoom-src="${escapeAttr(item.img)}" data-zoom-alt="${escapeAttr(item.alt)}" aria-label="${escapeAttr(item.alt)}">
+              <img src="${escapeAttr(item.img)}" width="900" height="840" loading="lazy" alt="${escapeAttr(item.alt)}" />
+            </button>
+            <div class="demo-case-foot">
+              <button type="button" class="btn-primary demo-case-claim-btn" data-demo-skill-idx="${skillIdx}">${c.btn}</button>
+            </div>
+          </article>`;
+          })
+          .join('')}
+      </div>`;
+
+    el.querySelectorAll('.demo-case-img-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openImageZoomLightbox(btn.dataset.zoomSrc, btn.dataset.zoomAlt);
+      });
+    });
+    el.querySelectorAll('.demo-case-claim-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.demoSkillIdx);
+        openClaimModal({ isAll: idx < 0, skillIdx: idx >= 0 ? idx : null, fromFlow: false, source: '示范案例' });
+      });
+    });
+  }
+
+  // 常见问题（放在 #cooperate 里、#wa-quick-box 前面，默认收起）
+  const FAQ_COPY = {
+    zh: {
+      heading: '常见问题',
+      items: [
+        { q: '真的免费吗？', a: '领取助理不收费。你要有一个自己在用的 AI 来使用它。如果那个 AI 有收费计划，费用是那家公司收的。' },
+        { q: '领取后怎么拿到？', a: '填好表单会打开 WhatsApp，你按发送，我们就在 WhatsApp 把文件传给你。' },
+        { q: '我不会用电脑，做得到吗？', a: '里面有中文说明、样本资料和空白表格。先用样本试一次，再换成你的资料。卡住了可以在 WhatsApp 问我们。' },
+        { q: '我的公司资料安全吗？', a: '你把资料放进你自己用的 AI，MORE AI 看不到。放进去之前，先拿掉电话、身份证号码和银行账号，也要看清楚那个 AI 的隐私设定。' },
+        { q: 'AI 会算错吗？', a: '有可能，所以结果都是草稿。不确定的地方会列出来问你，你核对过才用。' },
+        { q: '想做成自动的，要多少钱、多久？', a: '要看你的流程有多复杂。先在 WhatsApp 告诉我们你现在怎么做，谈好要做什么，再给你价钱和时间。' }
+      ]
+    },
+    en: {
+      heading: 'Common questions',
+      items: [
+        { q: 'Is it really free?', a: 'The assistants are free. You use them in your own AI app. If that app has a paid plan, that company charges for it.' },
+        { q: 'How do I receive it?', a: 'After the form, WhatsApp opens. Tap Send, and we will send you the file there.' },
+        { q: 'I am not good with computers. Can I use it?', a: 'It comes with a Chinese guide, sample data and blank templates. Try the sample first, then use your own data. If you get stuck, ask us on WhatsApp.' },
+        { q: 'Is my company data safe?', a: "You put your data into your own AI app, and MORE AI cannot see it. Remove phone, IC and bank account numbers first, and check that app's privacy settings." },
+        { q: 'Can the AI be wrong?', a: 'Yes, so every result is a draft. Anything unclear is listed for you to confirm. Check it before you use it.' },
+        { q: 'How much and how long for a fully automated version?', a: 'It depends on your workflow. Tell us on WhatsApp how you work now. Once we agree on what to build, we will give you a price and timeline.' }
+      ]
+    },
+    ms: {
+      heading: 'Soalan lazim',
+      items: [
+        { q: 'Betulkah percuma?', a: 'Pembantu ini percuma. Anda gunakannya dalam aplikasi AI anda sendiri. Jika aplikasi itu ada pelan berbayar, bayaran dibuat kepada syarikat tersebut.' },
+        { q: 'Bagaimana saya menerimanya?', a: 'Selepas mengisi borang, WhatsApp akan dibuka. Tekan Hantar dan kami akan menghantar fail di sana.' },
+        { q: 'Saya tidak mahir komputer. Boleh guna?', a: 'Ia disertakan panduan bahasa Cina, data contoh dan templat kosong. Cuba contoh dahulu, kemudian guna data anda. Jika ada masalah, tanya kami di WhatsApp.' },
+        { q: 'Adakah data syarikat saya selamat?', a: 'Anda masukkan data ke dalam aplikasi AI anda sendiri dan MORE AI tidak dapat melihatnya. Buang nombor telefon, IC dan akaun bank dahulu, dan semak tetapan privasi aplikasi itu.' },
+        { q: 'Bolehkah AI tersilap?', a: 'Boleh, jadi setiap hasil ialah draf. Perkara yang tidak pasti akan disenaraikan untuk anda sahkan. Semak sebelum guna.' },
+        { q: 'Berapa kos dan masa untuk versi automatik?', a: 'Bergantung pada aliran kerja anda. Beritahu kami di WhatsApp cara anda bekerja sekarang. Setelah skop dipersetujui, kami akan beri harga dan tempoh.' }
+      ]
+    }
+  };
+
+  function renderFaq() {
+    const el = document.getElementById('faq-block');
+    if (!el) return;
+    const lang = getLang();
+    const f = FAQ_COPY[lang] || FAQ_COPY.zh;
+    el.innerHTML = `
+      <h3 class="faq-heading">${f.heading}</h3>
+      <div class="faq-list">
+        ${f.items
+          .map(
+            (item) => `
+          <details class="faq-item">
+            <summary class="faq-question">${item.q}</summary>
+            <p class="faq-answer">${item.a}</p>
+          </details>`
+          )
+          .join('')}
+      </div>`;
   }
 
   // 6｜怎么合作
@@ -1243,10 +1528,10 @@
       </div>
       <p class="form-consent-note">${
         getLang() === 'en'
-          ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources.'
+          ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Privacy notice</a>'
           : getLang() === 'ms'
-            ? 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta.'
-            : '提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。'
+            ? 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Notis privasi</a>'
+            : '提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。<a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">隐私说明</a>'
       }</p>`;
   }
 
@@ -1440,9 +1725,6 @@
       const lang = getLang();
       btn.textContent = lang === 'en' ? 'Copied ✓' : lang === 'ms' ? 'Disalin ✓' : '已复制 ✓';
       btn.classList.add('is-copied');
-      if (window._moreAiAudio && window._moreAiAudio.playChime) {
-        window._moreAiAudio.playChime();
-      }
       showToast(lang === 'en' ? 'Prompt copied to clipboard!' : lang === 'ms' ? 'Prompt disalin ke papan keratan!' : '提示词已复制到剪贴板！');
       setTimeout(() => {
         btn.textContent = orig;
@@ -1660,13 +1942,27 @@
   const folderNaturalTops = {};
   let lastActiveFolderIdx = -2;
 
-  function getStickyTop() {
+  function getStickyTop(assumePromoCollapsed = false) {
+    const isMobile = window.innerWidth <= 768;
     const promo = document.querySelector('.promo-bar');
-    const ph = promo ? promo.getBoundingClientRect().height : 0;
+    const isCollapsed = isMobile && (assumePromoCollapsed || document.body.classList.contains('promo-collapsed'));
+    const ph = promo && !isCollapsed ? promo.getBoundingClientRect().height : 0;
     const header = document.querySelector('.site-header');
     const hh = header ? header.getBoundingClientRect().height : 76;
-    const sh = window.innerWidth <= 768 ? 36 : 48;
+    const sh = isMobile ? 36 : 48;
     return Math.round(ph + hh + sh);
+  }
+
+  function syncMobilePromoCollapse() {
+    if (window.innerWidth > 768) {
+      document.body.classList.remove('promo-collapsed');
+      return;
+    }
+    if (window.scrollY > 120) {
+      document.body.classList.add('promo-collapsed');
+    } else if (window.scrollY <= 16) {
+      document.body.classList.remove('promo-collapsed');
+    }
   }
 
   function hideFolderShelf() {
@@ -1815,6 +2111,7 @@
   let spyTicking = false;
   function updateScrollSpy() {
     spyTicking = false;
+    syncMobilePromoCollapse();
     if (viewHome.hidden) {
       hideFolderShelf();
       return;
@@ -2229,202 +2526,6 @@
     });
     window.addEventListener('pagehide', flushDuration);
   }
-
-  // Gentle Ambient Music & Tactile Button Sound Effects (Web Audio API)
-  (() => {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const musicBtn = document.getElementById('float-music-btn');
-    if (!AudioCtx || !musicBtn) return;
-
-    let ctx = null;
-    let masterGain = null;
-    let bgmTimer = null;
-    let isBgmOn = false;
-    let userMuted = true;
-    let wasPausedByVideo = false;
-    let lastHoverAt = 0;
-    let stepIdx = 0;
-    let customAudioEl = null;
-
-    // Warm uplifting lo-fi progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
-    const chords = [
-      [261.63, 329.63, 392.0, 493.88],
-      [220.0, 261.63, 329.63, 392.0],
-      [174.61, 220.0, 261.63, 329.63],
-      [196.0, 246.94, 293.66, 329.63]
-    ];
-    const melody = [523.25, 659.25, 587.33, 783.99, 659.25, 523.25, 440.0, 587.33];
-
-    function ensureCtx() {
-      if (!ctx) {
-        ctx = new AudioCtx();
-        masterGain = ctx.createGain();
-        masterGain.gain.value = 1;
-        masterGain.connect(ctx.destination);
-      }
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
-      return ctx;
-    }
-
-    function playTone(freqStart, freqEnd, duration, peakGain, type = 'sine', delay = 0) {
-      try {
-        const c = ensureCtx();
-        const t0 = c.currentTime + delay;
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freqStart, t0);
-        if (freqEnd !== freqStart) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + duration);
-        }
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(peakGain, t0 + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(t0);
-        osc.stop(t0 + duration + 0.02);
-      } catch {}
-    }
-
-    function playHover() {
-      const now = performance.now();
-      if (now - lastHoverAt < 95) return;
-      lastHoverAt = now;
-      if (!ctx || ctx.state !== 'running') return;
-      playTone(540, 680, 0.055, 0.09, 'sine');
-    }
-
-    function playClick() {
-      playTone(620, 860, 0.085, 0.15, 'sine');
-    }
-
-    function playChime() {
-      playTone(784, 784, 0.15, 0.14, 'sine', 0);
-      playTone(1046.5, 1046.5, 0.24, 0.14, 'sine', 0.08);
-    }
-
-    function playPadBar() {
-      if (!isBgmOn || !ctx || ctx.state !== 'running') return;
-      const chord = chords[stepIdx % chords.length];
-      const c = ctx;
-      const now = c.currentTime;
-      const filter = c.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 760;
-      filter.connect(masterGain);
-
-      chord.forEach((freq) => {
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.018, now + 0.9);
-        g.gain.linearRampToValueAtTime(0.013, now + 3.0);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 4.1);
-        osc.connect(g);
-        g.connect(filter);
-        osc.start(now);
-        osc.stop(now + 4.2);
-      });
-
-      // Soft dreamy pentatonic bell notes
-      const n1 = melody[(stepIdx * 2) % melody.length];
-      const n2 = melody[(stepIdx * 2 + 1) % melody.length];
-      playTone(n1, n1, 1.3, 0.022, 'sine', 0.35);
-      playTone(n2, n2, 1.4, 0.018, 'sine', 2.15);
-      stepIdx += 1;
-    }
-
-    function syncBtn() {
-      musicBtn.classList.toggle('is-playing', isBgmOn);
-      musicBtn.setAttribute('aria-pressed', String(isBgmOn));
-      musicBtn.title = isBgmOn ? '关闭背景轻音乐' : '点击开启轻音乐';
-    }
-
-    function startBgm() {
-      const bgmUrl = data.config && data.config.bgmUrl;
-      isBgmOn = true;
-      syncBtn();
-      if (bgmUrl) {
-        if (!customAudioEl) {
-          customAudioEl = new Audio(bgmUrl);
-          customAudioEl.loop = true;
-          customAudioEl.volume = 0.22;
-        }
-        customAudioEl.play().catch(() => {});
-        return;
-      }
-      ensureCtx();
-      playPadBar();
-      clearInterval(bgmTimer);
-      bgmTimer = setInterval(playPadBar, 3800);
-    }
-
-    function stopBgm() {
-      isBgmOn = false;
-      syncBtn();
-      clearInterval(bgmTimer);
-      bgmTimer = null;
-      if (customAudioEl) customAudioEl.pause();
-    }
-
-    musicBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      ensureCtx();
-      if (isBgmOn) {
-        userMuted = true;
-        stopBgm();
-        playTone(520, 390, 0.08, 0.11, 'sine');
-        trackEvent('toggle_music', 'music:off', '关闭背景音乐');
-        showToast('已关闭背景轻音乐');
-      } else {
-        userMuted = false;
-        startBgm();
-        playChime();
-        trackEvent('toggle_music', 'music:on', '开启背景音乐');
-        showToast('已开启背景轻音乐');
-      }
-    });
-
-    // Default OFF: stay muted until visitor explicitly clicks the music button
-    syncBtn();
-
-    const btnSelector = 'button, .btn-primary, .btn-ghost, .nav-link, .nav-cta, .dock-card, .filter-btn, .video-demo-card, .wa-float-btn, .mobile-nav-link';
-    document.addEventListener(
-      'pointerenter',
-      (e) => {
-        if (e.pointerType === 'mouse' && e.target.closest && e.target.closest(btnSelector)) {
-          playHover();
-        }
-      },
-      true
-    );
-    document.addEventListener('click', (e) => {
-      if (e.target.closest && e.target.closest(btnSelector) && !e.target.closest('#float-music-btn')) {
-        playClick();
-      }
-    });
-
-    window._moreAiAudio = {
-      playChime,
-      pauseForVideo() {
-        if (isBgmOn) {
-          wasPausedByVideo = true;
-          stopBgm();
-        }
-      },
-      resumeAfterVideo() {
-        if (wasPausedByVideo) {
-          wasPausedByVideo = false;
-          startBgm();
-        }
-      }
-    };
-  })();
 
   // ==================== V31: MOBILE-ONLY ENHANCEMENTS (M2, M4, M6, M7) ====================
   function getMobileSwipeHintText() {
@@ -3022,12 +3123,41 @@
     return null;
   }
 
+  function buildSessionInfoItems(sessions, lang, copy, withMyt = true) {
+    const items = [];
+    if (!sessions || !sessions.length) return items;
+    const formattedTimes = sessions.map((s) => {
+      const slot = formatSessionSlotTime(s);
+      return slot ? formatEventTime({ time: slot }, lang, copy, withMyt) : '';
+    });
+    const nonEmpty = formattedTimes.filter(Boolean);
+    if (nonEmpty.length === 0) {
+      const dateText = formatEventSessionsDates(sessions, lang);
+      if (dateText) items.push({ icon: 'calendar', text: dateText });
+      return items;
+    }
+    const allHaveTime = nonEmpty.length === sessions.length;
+    const uniqueTimes = new Set(nonEmpty);
+    if (allHaveTime && uniqueTimes.size === 1) {
+      const dateText = formatEventSessionsDates(sessions, lang);
+      if (dateText) items.push({ icon: 'calendar', text: dateText });
+      items.push({ icon: 'clock', text: nonEmpty[0] });
+      return items;
+    }
+    sessions.forEach((s, idx) => {
+      const d = formatSingleDate(s.date, lang);
+      const t = formattedTimes[idx];
+      const text = t ? `${d} ${t}` : d;
+      if (text) items.push({ icon: 'calendar', text });
+    });
+    return items;
+  }
+
   function buildEventInfoRows(ev, lang, copy) {
     const rows = [];
     const sessions = getEventSessions(ev);
     if (sessions.length > 0) {
-      const dateText = formatEventSessionsDates(sessions, lang);
-      if (dateText) rows.push({ icon: 'calendar', text: dateText });
+      buildSessionInfoItems(sessions, lang, copy, true).forEach((it) => rows.push(it));
     } else {
       const dateText = formatEventDate(ev, lang);
       if (dateText) rows.push({ icon: 'calendar', text: dateText });
@@ -3544,8 +3674,7 @@
     const compactItems = [];
     const sessions = getEventSessions(ev);
     if (sessions.length > 0) {
-      const dStr = formatEventSessionsDates(sessions, lang);
-      if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
+      buildSessionInfoItems(sessions, lang, copy, false).forEach((it) => compactItems.push(it));
     } else {
       const dStr = formatEventDate(ev, lang);
       if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
@@ -3755,7 +3884,14 @@
 
     const privacy = document.createElement('p');
     privacy.className = 'event-privacy-note';
-    privacy.textContent = copy.privacy;
+    privacy.appendChild(document.createTextNode(copy.privacy + ' '));
+    const privLink = document.createElement('a');
+    privLink.href = './privacy/';
+    privLink.target = '_blank';
+    privLink.rel = 'noopener noreferrer';
+    privLink.className = 'privacy-inline-link';
+    privLink.textContent = lang === 'en' ? 'Privacy notice' : lang === 'ms' ? 'Notis privasi' : '隐私说明';
+    privacy.appendChild(privLink);
     form.appendChild(privacy);
 
     const askModalWrap = document.createElement('div');
@@ -3957,8 +4093,10 @@
   window._moreAiRerender = () => {
     renderSolutions();
     renderProjects();
+    renderDemoCases();
     renderFeaturedLibrary();
     renderCooperate();
+    renderFaq();
     renderHeroSkillDrop();
     renderLibrary();
     renderFooterSocials();
@@ -4050,8 +4188,10 @@
   // Init
   renderSolutions();
   renderProjects();
+  renderDemoCases();
   renderFeaturedLibrary();
   renderCooperate();
+  renderFaq();
   renderHeroSkillDrop();
   renderLibrary();
   renderFooterSocials();
