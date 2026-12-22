@@ -2630,12 +2630,8 @@
       title: '最新活动',
       lead: '近期公开分享会、实战工作坊与线下交流，名额有限，欢迎直接在线报名。',
       mytSuffix: '（马来西亚时间）',
-      sessionsAvail: (n) => `${n} 场可选`,
-      sessionLabel: '选择场次',
-      sessionDatePh: '请先选择日期',
-      sessionDateSlots: (n) => `${n} 场`,
-      sessionTimeHint: '请选择时间（马来西亚时间）',
-      sessionPickDateFirst: '请先在上方选择日期',
+      sessionLabel: '选择日期和时间',
+      sessionPh: '请选择',
       attendLabel: '参加方式',
       attendPh: '请选择',
       attendOnline: '线上',
@@ -2675,9 +2671,10 @@
         phone: '请填写有效的 WhatsApp 号码。',
         email: '请填写有效的邮箱地址。',
         field: (f) => `请填写必填项：${f || ''}`,
-        session: '请选择场次（该场可能已开始，请刷新后再选）',
+        sessionEmpty: '请选择日期和时间',
+        session: '这个时间可能已经开始，请刷新后再选',
         attend: '请选择参加方式。',
-        already: '这个邮箱已经报过名了，要改场次请 WhatsApp 联系我们',
+        already: '这个邮箱已经报过名了，要改时间请 WhatsApp 联系我们',
         closed: '该活动报名已结束或暂未开放。',
         busy: '当前提交人数较多，请稍后再试。',
         server: '提交失败，请稍后重试或直接通过 WhatsApp 联系我们。'
@@ -2688,12 +2685,8 @@
       title: 'Latest Events',
       lead: 'Upcoming workshops, live sessions, and meetups. Limited seats — register directly online.',
       mytSuffix: ' (MYT)',
-      sessionsAvail: (n) => `${n} sessions available`,
-      sessionLabel: 'Select Session',
-      sessionDatePh: 'Choose a date first',
-      sessionDateSlots: (n) => (n === 1 ? '1 slot' : `${n} slots`),
-      sessionTimeHint: 'Select a time slot (MYT)',
-      sessionPickDateFirst: 'Please select a date above first',
+      sessionLabel: 'Select date and time',
+      sessionPh: 'Please select',
       attendLabel: 'Attendance Mode',
       attendPh: 'Please select',
       attendOnline: 'Online',
@@ -2733,9 +2726,10 @@
         phone: 'Please enter a valid WhatsApp number.',
         email: 'Please enter a valid email address.',
         field: (f) => `Please fill in the required field: ${f || ''}`,
-        session: 'Please select a session (this slot may have already started — refresh to pick another).',
+        sessionEmpty: 'Please select a date and time.',
+        session: 'This time slot may have already started — please refresh and choose another.',
         attend: 'Please select how you will attend.',
-        already: 'This email is already registered. Please WhatsApp us if you need to change your session.',
+        already: 'This email is already registered. Please WhatsApp us if you need to change your time.',
         closed: 'Registration for this event is closed.',
         busy: 'High traffic right now. Please try again in a moment.',
         server: 'Submission failed. Please try again or contact us on WhatsApp.'
@@ -2746,12 +2740,8 @@
       title: 'Acara Terkini',
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini. Tempat terhad — daftar terus di sini.',
       mytSuffix: ' (Waktu Malaysia)',
-      sessionsAvail: (n) => `${n} sesi tersedia`,
-      sessionLabel: 'Pilih Sesi',
-      sessionDatePh: 'Pilih tarikh dahulu',
-      sessionDateSlots: (n) => `${n} sesi`,
-      sessionTimeHint: 'Pilih masa (Waktu Malaysia)',
-      sessionPickDateFirst: 'Sila pilih tarikh di atas dahulu',
+      sessionLabel: 'Pilih tarikh dan masa',
+      sessionPh: 'Sila pilih',
       attendLabel: 'Cara Penyertaan',
       attendPh: 'Sila pilih',
       attendOnline: 'Dalam talian',
@@ -2791,9 +2781,10 @@
         phone: 'Sila masukkan nombor WhatsApp yang sah.',
         email: 'Sila masukkan alamat e-mel yang sah.',
         field: (f) => `Sila isi ruangan wajib: ${f || ''}`,
-        session: 'Sila pilih sesi (sesi ini mungkin sudah bermula — muat semula untuk pilih yang lain).',
+        sessionEmpty: 'Sila pilih tarikh dan masa.',
+        session: 'Masa ini mungkin sudah bermula — sila muat semula dan pilih yang lain.',
         attend: 'Sila pilih cara penyertaan anda.',
-        already: 'E-mel ini telah pun berdaftar. Sila hubungi kami di WhatsApp jika ingin tukar sesi.',
+        already: 'E-mel ini telah pun berdaftar. Sila hubungi kami di WhatsApp jika ingin tukar masa.',
         closed: 'Pendaftaran untuk acara ini telah ditutup.',
         busy: 'Trafik tinggi buat masa ini. Sila cuba sebentar lagi.',
         server: 'Penghantaran gagal. Sila cuba lagi atau hubungi kami di WhatsApp.'
@@ -2943,7 +2934,15 @@
   }
 
   function getEventSessions(ev) {
-    return ev && Array.isArray(ev.sessions) ? ev.sessions.filter((s) => s && s.id && s.date) : [];
+    if (!ev || !Array.isArray(ev.sessions)) return [];
+    return ev.sessions
+      .filter((s) => s && s.id && s.date)
+      .slice()
+      .sort((a, b) => {
+        const dc = String(a.date).trim().localeCompare(String(b.date).trim());
+        if (dc !== 0) return dc;
+        return String(a.start || '').trim().localeCompare(String(b.start || '').trim());
+      });
   }
 
   function formatEventSessionsDates(sessions, lang) {
@@ -3003,7 +3002,6 @@
     if (sessions.length > 0) {
       const dateText = formatEventSessionsDates(sessions, lang);
       if (dateText) rows.push({ icon: 'calendar', text: dateText });
-      rows.push({ icon: 'clock', text: copy.sessionsAvail(sessions.length) });
     } else {
       const dateText = formatEventDate(ev, lang);
       if (dateText) rows.push({ icon: 'calendar', text: dateText });
@@ -3512,7 +3510,6 @@
     if (sessions.length > 0) {
       const dStr = formatEventSessionsDates(sessions, lang);
       if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
-      compactItems.push({ icon: 'clock', text: copy.sessionsAvail(sessions.length) });
     } else {
       const dStr = formatEventDate(ev, lang);
       if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
@@ -3575,17 +3572,9 @@
     form.appendChild(phoneField.wrap);
     form.appendChild(emailField.label);
 
-    // Multi-session selector (grouped by date -> time pills) when ev.sessions is non-empty
+    // Single required dropdown for date & time when ev.sessions is non-empty
     let sessionPickerState = null;
     if (sessions.length > 0) {
-      const grouped = new Map();
-      sessions.forEach((s) => {
-        const dKey = String(s.date).trim();
-        if (!grouped.has(dKey)) grouped.set(dKey, []);
-        grouped.get(dKey).push(s);
-      });
-      const dateKeys = Array.from(grouped.keys());
-
       const pickerWrap = document.createElement('div');
       pickerWrap.className = 'wa-field event-field event-session-field';
 
@@ -3598,102 +3587,39 @@
       lblEl.appendChild(reqStar);
       pickerWrap.appendChild(lblEl);
 
-      const dateSel = document.createElement('select');
-      dateSel.name = 'session_date';
-      dateSel.className = 'event-session-date-select';
-      dateSel.setAttribute('aria-label', copy.sessionLabel);
+      const sessionSel = document.createElement('select');
+      sessionSel.name = 'session';
+      sessionSel.className = 'event-session-date-select';
+      sessionSel.required = true;
+      sessionSel.setAttribute('aria-label', copy.sessionLabel);
 
       const phOpt = document.createElement('option');
       phOpt.value = '';
-      phOpt.textContent = copy.sessionDatePh;
-      dateSel.appendChild(phOpt);
+      phOpt.textContent = copy.sessionPh;
+      sessionSel.appendChild(phOpt);
 
-      dateKeys.forEach((dk) => {
+      sessions.forEach((s) => {
         const opt = document.createElement('option');
-        opt.value = dk;
-        const count = grouped.get(dk).length;
-        opt.textContent = `${formatSingleDate(dk, lang)}（${copy.sessionDateSlots(count)}）`;
-        dateSel.appendChild(opt);
-      });
-      pickerWrap.appendChild(dateSel);
-
-      const hiddenSessionInput = document.createElement('input');
-      hiddenSessionInput.type = 'hidden';
-      hiddenSessionInput.name = 'session';
-      pickerWrap.appendChild(hiddenSessionInput);
-
-      const timeHint = document.createElement('p');
-      timeHint.className = 'event-session-hint';
-      timeHint.textContent = copy.sessionPickDateFirst;
-      pickerWrap.appendChild(timeHint);
-
-      const slotsGrid = document.createElement('div');
-      slotsGrid.className = 'event-session-slots';
-      slotsGrid.setAttribute('role', 'radiogroup');
-      slotsGrid.setAttribute('aria-label', copy.sessionLabel);
-      pickerWrap.appendChild(slotsGrid);
-
-      let selectedSessionObj = null;
-
-      const renderSlotsForDate = (dk, preselectId = '') => {
-        slotsGrid.textContent = '';
-        selectedSessionObj = null;
-        hiddenSessionInput.value = '';
-        if (!dk || !grouped.has(dk)) {
-          timeHint.textContent = copy.sessionPickDateFirst;
-          return;
-        }
-        const daySlots = grouped.get(dk);
-        timeHint.textContent = copy.sessionTimeHint;
-        const autoPickId = preselectId || (daySlots.length === 1 ? String(daySlots[0].id) : '');
-
-        daySlots.forEach((s) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'event-slot-pill';
-          btn.setAttribute('role', 'radio');
-          btn.dataset.sessionId = String(s.id);
-          const timeLbl = formatSessionSlotTime(s) || formatSingleDate(dk, lang);
-          btn.textContent = timeLbl;
-
-          const selectThis = () => {
-            slotsGrid.querySelectorAll('.event-slot-pill').forEach((b) => {
-              const active = b === btn;
-              b.classList.toggle('is-selected', active);
-              b.setAttribute('aria-checked', active ? 'true' : 'false');
-            });
-            selectedSessionObj = s;
-            hiddenSessionInput.value = String(s.id);
-          };
-
-          btn.addEventListener('click', selectThis);
-          slotsGrid.appendChild(btn);
-          if (autoPickId && String(s.id) === autoPickId) {
-            selectThis();
-          } else {
-            btn.setAttribute('aria-checked', 'false');
-          }
-        });
-      };
-
-      dateSel.addEventListener('change', () => {
-        renderSlotsForDate(dateSel.value);
+        opt.value = String(s.id);
+        const datePart = formatSingleDate(s.date, lang);
+        const timePart = formatSessionSlotTime(s);
+        opt.textContent = timePart ? `${datePart} ${timePart}` : datePart;
+        sessionSel.appendChild(opt);
       });
 
-      // Restore preserved selection or auto-select if only 1 date exists
-      const prevDate = preserve && preserve.session_date && grouped.has(preserve.session_date)
-        ? preserve.session_date
-        : (dateKeys.length === 1 ? dateKeys[0] : '');
       const prevSessId = preserve && preserve.session ? String(preserve.session) : '';
-      if (prevDate) {
-        dateSel.value = prevDate;
-        renderSlotsForDate(prevDate, prevSessId);
+      if (prevSessId && sessions.some((s) => String(s.id) === prevSessId)) {
+        sessionSel.value = prevSessId;
       }
 
+      pickerWrap.appendChild(sessionSel);
       form.appendChild(pickerWrap);
       sessionPickerState = {
-        dateSel,
-        getSelected: () => selectedSessionObj
+        selectEl: sessionSel,
+        getSelected: () => {
+          const val = sessionSel.value;
+          return val ? sessions.find((s) => String(s.id) === val) || null : null;
+        }
       };
     }
 
@@ -3828,8 +3754,8 @@
 
       const selectedSession = sessionPickerState ? sessionPickerState.getSelected() : null;
       if (sessionPickerState && !selectedSession) {
-        showErr(c.err.session);
-        sessionPickerState.dateSel.focus();
+        showErr(c.err.sessionEmpty);
+        sessionPickerState.selectEl.focus();
         return;
       }
 
@@ -4001,8 +3927,7 @@
           phone_code: (ef.querySelector('select[name="phone_code"]') || {}).value || '+60',
           phone: (ef.querySelector('input[name="phone"]') || {}).value || '',
           email: (ef.querySelector('input[name="email"]') || {}).value || '',
-          session_date: (ef.querySelector('select[name="session_date"]') || {}).value || '',
-          session: (ef.querySelector('input[name="session"]') || {}).value || '',
+          session: (ef.querySelector('select[name="session"]') || {}).value || '',
           attend: (ef.querySelector('select[name="attend"]') || {}).value || '',
           answers
         });
