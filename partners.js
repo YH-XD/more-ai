@@ -260,7 +260,17 @@
     } else if (key === 'event-registered') {
       const cleanTitle = String(extra.eventTitle || '').trim();
       const cleanSess = String(extra.sessionText || '').trim();
-      base = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
+      if (lang === 'en') {
+        base = cleanSess
+          ? `Hi, I've registered for "${cleanTitle}" (${cleanSess})`
+          : `Hi, I've registered for "${cleanTitle}"`;
+      } else if (lang === 'ms') {
+        base = cleanSess
+          ? `Hi, saya telah mendaftar untuk "${cleanTitle}" (${cleanSess})`
+          : `Hi, saya telah mendaftar untuk "${cleanTitle}"`;
+      } else {
+        base = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
+      }
     } else {
       const entry = WA_INTENT_TEMPLATES[key] || WA_INTENT_TEMPLATES.general;
       base = entry[lang] || entry.zh;
@@ -268,12 +278,27 @@
     return window.appendMoreAiRefCode(base);
   }
 
+  function formatWaAttendLine(attendVal, lang) {
+    const cleanAttend = String(attendVal || '').trim();
+    if (!cleanAttend) return '';
+    if (lang === 'en') {
+      const val = cleanAttend === '线上' ? 'Online' : cleanAttend === '线下' ? 'In person' : cleanAttend;
+      return `Attendance: ${val}`;
+    }
+    if (lang === 'ms') {
+      const val = cleanAttend === '线上' ? 'Dalam talian' : cleanAttend === '线下' ? 'Bersemuka' : cleanAttend;
+      return `Penyertaan: ${val}`;
+    }
+    return `参加方式：${cleanAttend}`;
+  }
+
   function buildWaMessage(intent, extra = {}) {
     const key = typeof intent === 'string' && intent.trim() ? intent.trim() : 'general';
+    const lang = getWaLang(extra.lang);
     const firstLine = buildWaFirstLine(key, extra);
     if (key === 'event-registered') {
-      const cleanAttend = String(extra.attendVal || '').trim();
-      return cleanAttend ? `${firstLine}\n参加方式：${cleanAttend}` : firstLine;
+      const attendLine = formatWaAttendLine(extra.attendVal, lang);
+      return attendLine ? `${firstLine}\n${attendLine}` : firstLine;
     }
     if (Array.isArray(extra.lines) && extra.lines.length) {
       return [firstLine, ...extra.lines.filter(Boolean)].join('\n');
