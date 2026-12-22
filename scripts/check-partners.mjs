@@ -74,13 +74,49 @@ for (const slug of slugs) {
   }
 }
 
+// 3. Validate Open Graph cover image and static OG meta tags on index.html and every <slug>/index.html
+const ogCoverPath = path.join(root, 'assets', 'og-cover.jpg');
+if (!fs.existsSync(ogCoverPath)) {
+  errors.push('Missing Open Graph cover image: assets/og-cover.jpg');
+}
+
+function checkOgTags(relPath, expectedUrl) {
+  const fullPath = path.join(root, relPath);
+  if (!fs.existsSync(fullPath)) {
+    errors.push(`Missing HTML page: ${relPath}`);
+    return;
+  }
+  const html = fs.readFileSync(fullPath, 'utf8');
+  const checks = [
+    ['og:type', /<meta\s+property=["']og:type["']\s+content=["']website["']\s*\/?>/i],
+    ['og:site_name', /<meta\s+property=["']og:site_name["']\s+content=["']MORE AI["']\s*\/?>/i],
+    ['og:title', /<meta\s+property=["']og:title["']\s+content=["']MORE AI｜让 AI 帮你做事，也帮你做生意["']\s*\/?>/i],
+    ['og:description', /<meta\s+property=["']og:description["']\s+content=["'][^"']+["']\s*\/?>/i],
+    ['og:url', new RegExp(`<meta\\s+property=["']og:url["']\\s+content=["']${expectedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']\\s*/?>`, 'i')],
+    ['og:image', /<meta\s+property=["']og:image["']\s+content=["']https:\/\/moreai\.my\/assets\/og-cover\.jpg["']\s*\/?>/i],
+    ['og:image:width', /<meta\s+property=["']og:image:width["']\s+content=["']1200["']\s*\/?>/i],
+    ['og:image:height', /<meta\s+property=["']og:image:height["']\s+content=["']630["']\s*\/?>/i],
+    ['twitter:card', /<meta\s+name=["']twitter:card["']\s+content=["']summary_large_image["']\s*\/?>/i]
+  ];
+  for (const [label, regex] of checks) {
+    if (!regex.test(html)) {
+      errors.push(`${relPath} is missing or has invalid static meta tag: ${label}`);
+    }
+  }
+}
+
+checkOgTags('index.html', 'https://moreai.my/');
+for (const slug of slugs) {
+  checkOgTags(path.join(slug, 'index.html'), `https://moreai.my/${slug}/`);
+}
+
 if (errors.length > 0) {
   console.error('Partner validation FAILED:');
   errors.forEach((e) => console.error('  - ' + e));
   process.exit(1);
 }
 
-console.log(`Partner validation PASSED (${slugs.length} profiles):`);
+console.log(`Partner validation PASSED (${slugs.length} profiles + Open Graph tags on ${slugs.length + 1} pages):`);
 slugs.forEach((slug) => {
   console.log(`  - ${slug} => ${profiles[slug].code}`);
 });

@@ -41,13 +41,21 @@
 2. **分配 `code`**：名字首字母大写 + 两位序号（例如第一个 `J` 开头为 `J01`，下一个 `J` 开头为 `J02`），不可与现有 `code` 重复。
 3. **处理照片**：压缩并转换为 `.webp`（或轻量 `.jpg`），放入 `assets/partners/<slug>.webp`（仅放经确认可公开展示的照片）。
 4. **写入 `partners.js`**：在 `profiles` 中新增该伙伴条目（含 `code`、`name`、`photo`，可选 `whatsappNumber`、`role`、`bio`、`caption`）。
-5. **建立短链接目录**：新增 `<slug>/index.html`（以 `hong/index.html` 为模板替换 slug），实现 `https://moreai.my/<slug>` 自动跳转到 `/?partner=<slug>`。
+5. **建立短链接目录（含静态 Open Graph 标签）**：新增 `<slug>/index.html`（以 `hong/index.html` 为模板，把 `<slug>` 和标题替换为新伙伴），实现 `https://moreai.my/<slug>` 自动跳转到 `/?partner=<slug>`，并在 `<head>` 直接写入静态分享预览卡片标签（WhatsApp / Facebook 抓取器不执行 JS，必须写静态标签）：
+   - `og:type` = `website`
+   - `og:site_name` = `MORE AI`
+   - `og:title` = `MORE AI｜让 AI 帮你做事，也帮你做生意`
+   - `og:description` = 沿用首页 `index.html` 的 `description`
+   - `og:url` = `https://moreai.my/<slug>/`
+   - `og:image` = `https://moreai.my/assets/og-cover.jpg`（共用封面图 `assets/og-cover.jpg`，`1200×630`）
+   - `og:image:width` = `1200`，`og:image:height` = `630`
+   - `twitter:card` = `summary_large_image`
 6. **更新本文件对照表**：将新伙伴的 `slug` 与 `code` 登记到上方表格中。
 7. **运行校验脚本（必做）**：
    ```bash
    node scripts/check-partners.mjs
    ```
-   确认检查通过（无缺失或重复的 `slug` / `code`），再提交与推送。
+   确认检查通过（无缺失或重复的 `slug` / `code`，且 `index.html` 与每个 `<slug>/index.html` 均具备完整 Open Graph 标签及 `assets/og-cover.jpg`），再提交与推送。
 8. **回复确认**：将专属链接 `https://moreai.my/<slug>` 和对应的 `code` 回复给我。
 
 > 注意：公开仓库严禁放入任何密码或私密资料。
