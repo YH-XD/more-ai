@@ -7694,6 +7694,31 @@ html, body {
 .event-card-foot {
   margin-top: auto;
   padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.event-ask-wa-wrap {
+  text-align: center;
+  margin-top: 2px;
+}
+
+.event-ask-wa-link {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #52525b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(82, 82, 91, 0.35);
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.event-ask-wa-link:hover {
+  color: #151515;
+  text-decoration-color: #151515;
 }
 
 .event-gold-btn {

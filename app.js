@@ -60,6 +60,8 @@
       waBtn.target = '_blank';
       waBtn.rel = 'noopener noreferrer';
       waBtn.className = 'btn-primary';
+      waBtn.dataset.waIntent = 'general';
+      waBtn.dataset.waLoc = '弹窗底部';
       waBtn.textContent = td ? td.modalWa : 'WhatsApp 聊聊合作';
       modalFoot.appendChild(waBtn);
 
@@ -248,10 +250,12 @@
     const waLink = e.target.closest('a[href*="wa.me"]');
     if (waLink) {
       const loc = waLink.dataset.waLoc || (waLink.textContent || 'WhatsApp 按钮').trim();
+      const intent = waLink.dataset.waIntent || 'general';
       if (waLink.classList.contains('m-bar-wa')) {
         trackEvent('bottom_bar', 'bottom_bar:whatsapp', '手机底部栏 · WhatsApp');
       }
-      trackEvent('click_whatsapp', `wa:${loc}`, loc);
+      const label = `${loc} [${intent}]`.slice(0, 180);
+      trackEvent('click_whatsapp', `wa:${intent}:${loc}`.slice(0, 120), label);
       return;
     }
     const socialLink = e.target.closest('[data-social-id]');
@@ -413,6 +417,8 @@
         (s) => {
           const shortName = (s.title || '').split('｜')[0].trim();
           const btnLabel = shortName ? `了解 ${shortName} 方案 →` : '了解这个方案 →';
+          const intent = s.id || 'general';
+          const waHref = buildWaUrl(intent);
           return `
       <article class="item-card solution-card">
         <div>
@@ -424,7 +430,7 @@
           <p>${s.summary}</p>
         </div>
         <div class="card-actions solution-actions">
-          <a href="#wa-quick-box" class="btn-ghost solution-cta" data-inquire="${s.title}">
+          <a href="${escapeAttr(waHref)}" class="btn-ghost solution-cta" target="_blank" rel="noopener noreferrer" data-wa-intent="${escapeAttr(intent)}" data-wa-loc="${escapeAttr(`业务方案·${s.code || intent}`)}">
             ${btnLabel}
           </a>
         </div>
@@ -795,7 +801,10 @@
     if (!el) return;
     el.innerHTML = data.cooperateWays
       .map(
-        (c) => `
+        (c) => {
+          const intent = c.id || 'general';
+          const waHref = buildWaUrl(intent);
+          return `
       <article class="item-card coop-way-card">
         <div>
           <div class="card-meta">
@@ -806,12 +815,16 @@
         </div>
         <div class="card-actions">
           <a
-            href="#wa-quick-box"
+            href="${escapeAttr(waHref)}"
             class="btn-primary"
-            data-inquire="${c.btnLabel}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-wa-intent="${escapeAttr(intent)}"
+            data-wa-loc="${escapeAttr(`怎么合作·${intent}`)}"
           >${c.btnLabel} →</a>
         </div>
-      </article>`
+      </article>`;
+        }
       )
       .join('');
   }
@@ -828,30 +841,31 @@
     return typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(text) : text;
   }
 
+  function buildWaUrl(intent, extra = {}) {
+    if (window.MoreAiWa && typeof window.MoreAiWa.buildUrl === 'function') {
+      return window.MoreAiWa.buildUrl(intent, { ...extra, lang: extra.lang || getLang() });
+    }
+    const base = withPartnerCode(data.config.whatsappDefaultText || '');
+    const msg = Array.isArray(extra.lines) && extra.lines.length ? [base, ...extra.lines.filter(Boolean)].join('\n') : base;
+    return `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  }
+
   function getDefaultGreeting() {
-    const lang = getLang();
-    const base =
-      lang === 'en'
-        ? "Hi, I'd like to know more about MORE AI."
-        : lang === 'ms'
-          ? 'Hi, saya nak tahu lebih lanjut tentang MORE AI.'
-          : data.config.whatsappDefaultText;
-    return withPartnerCode(base);
+    if (window.MoreAiWa && typeof window.MoreAiWa.buildFirstLine === 'function') {
+      return window.MoreAiWa.buildFirstLine('general', { lang: getLang() });
+    }
+    return withPartnerCode(data.config.whatsappDefaultText);
   }
 
   function getClaimGreeting() {
-    const lang = getLang();
-    const base =
-      lang === 'en'
-        ? "Hi, I'd like to claim the MORE AI industry AI assistant."
-        : lang === 'ms'
-          ? 'Hi, saya nak tebus Pembantu AI industri MORE AI.'
-          : 'Hi，我想领取 MORE AI 的行业 AI 助理。';
-    return withPartnerCode(base);
+    if (window.MoreAiWa && typeof window.MoreAiWa.buildFirstLine === 'function') {
+      return window.MoreAiWa.buildFirstLine('claim', { lang: getLang() });
+    }
+    return withPartnerCode('Hi，我想领取 MORE AI 的行业 AI 助理。');
   }
 
   function getDefaultWaUrl() {
-    return `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(getDefaultGreeting())}`;
+    return buildWaUrl('general');
   }
 
   function isClaimTopic(topic) {
@@ -950,10 +964,10 @@
       lang === 'en' ? 'Continue to WhatsApp →' : lang === 'ms' ? 'Teruskan ke WhatsApp →' : '继续到 WhatsApp →';
     const hint =
       lang === 'en'
-        ? 'Includes our default trigger line so the WhatsApp AI assistant can respond right away.'
+        ? 'Your details will be pre-filled automatically — review and tap Send.'
         : lang === 'ms'
-          ? 'Mengandungi ayat pencetus lalai supaya pembantu AI WhatsApp dapat membalas serta-merta.'
-          : '默认包含触发语「Hi，我想了解 MORE AI 的实战教学。」，方便 WhatsApp AI 助理第一时间响应。';
+          ? 'Maklumat yang anda isi akan dimasukkan secara automatik — semak dahulu sebelum hantar.'
+          : '会自动带上你填的内容，确认后再发送。';
     return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys };
   }
 
@@ -1119,21 +1133,30 @@
       question = po ? (po[lang] || po.zh) : questionVal;
     }
 
+    const QUESTION_INTENT_MAP = {
+      'wa-cs': 'ai-cs',
+      'crm-followup': 'ai-crm',
+      'ops-sheets': 'ai-pa',
+      'content-video': 'ai-pa',
+      'skill-product': 'skill-product',
+      'learn-training': 'teaching'
+    };
+    const intent = claimMode ? 'claim' : (QUESTION_INTENT_MAP[questionVal] || 'general');
+
     // A2: Non-claim mode with all fields empty -> default WhatsApp URL
     if (!claimMode && !name && !company && !question && !topic) {
-      trackEvent('click_whatsapp', 'wa:需求表单(空)', '快速表单 · 直接跳 WhatsApp');
-      window.open(getDefaultWaUrl(), '_blank', 'noopener,noreferrer');
+      trackEvent('click_whatsapp', 'wa:general:需求表单(空)', '快速表单 · 直接跳 WhatsApp [general]');
+      window.open(buildWaUrl('general'), '_blank', 'noopener,noreferrer');
       return;
     }
 
     const s = getFormStrings(claimMode, '', true);
     const finalTopic = topic || (claimMode ? formatClaimTopicText({ kind: 'all' }) : '');
-    const firstLine = claimMode ? getClaimGreeting() : getDefaultGreeting();
-    const lines = [firstLine];
-    if (finalTopic) lines.push(`${s.waKeys.topic}：${finalTopic}`);
-    if (name) lines.push(`${s.waKeys.name}：${name}`);
-    if (company) lines.push(`${s.waKeys.company}：${company}`);
-    if (question) lines.push(`${s.waKeys.question}：${question}`);
+    const extraLines = [];
+    if (finalTopic) extraLines.push(`${s.waKeys.topic}：${finalTopic}`);
+    if (name) extraLines.push(`${s.waKeys.name}：${name}`);
+    if (company) extraLines.push(`${s.waKeys.company}：${company}`);
+    if (question) extraLines.push(`${s.waKeys.question}：${question}`);
 
     const kindText = claimMode ? '领取' : '咨询';
     const tagPrefix = claimMode ? '领取' : '咨询';
@@ -1147,9 +1170,10 @@
         kind: kindText
       }
     });
-    trackEvent('click_whatsapp', `wa:${claimMode ? '领取表单' : '需求表单'}:${finalTopic || '通用'}`, tagLabel);
+    const waLabel = `${tagLabel} [${intent}]`.slice(0, 180);
+    trackEvent('click_whatsapp', `wa:${intent}:${claimMode ? '领取表单' : '需求表单'}:${finalTopic || '通用'}`.slice(0, 120), waLabel);
 
-    const customUrl = `https://wa.me/${data.config.whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+    const customUrl = buildWaUrl(intent, { lines: extraLines });
     window.open(customUrl, '_blank', 'noopener,noreferrer');
   }
 
@@ -1621,10 +1645,10 @@
 
   // Stacked Folder Sections & Progressive Top Tab Shelf
   const folderDefs = [
-    { id: 'about', num: '01', label: '关于 MORE AI', bg: '#F4F4F6', ear: '3.5%', earMd: '18px', earSm: '14px' },
-    { id: 'solutions', num: '02', label: 'AI 业务方案', bg: '#FFF8E1', ear: '16.5%', earMd: '22%', earSm: '16%' },
-    { id: 'teaching', num: '03', label: '实战教学', bg: '#151515', ear: '29.5%', earMd: '42%', earSm: '32%' },
-    { id: 'projects', num: '04', label: '实战项目', bg: '#FFFFFF', ear: '41.5%', earMd: '60%', earSm: '46%' },
+    { id: 'solutions', num: '01', label: 'AI 业务方案', bg: '#FFF8E1', ear: '3.5%', earMd: '18px', earSm: '14px' },
+    { id: 'projects', num: '02', label: '实战项目', bg: '#FFFFFF', ear: '16.5%', earMd: '22%', earSm: '16%' },
+    { id: 'about', num: '03', label: '关于 MORE AI', bg: '#F4F4F6', ear: '29.5%', earMd: '42%', earSm: '32%' },
+    { id: 'teaching', num: '04', label: '实战教学', bg: '#151515', ear: '41.5%', earMd: '60%', earSm: '46%' },
     { id: 'knowledge', num: '05', label: '实战资料库', bg: '#FFF8E1', ear: '53.5%', earMd: '18px', earSm: '14px' },
     { id: 'cooperate', num: '06', label: '怎么合作', bg: '#F4F4F6', ear: '66.5%', earMd: '24%', earSm: '20%' },
     { id: 'contact', num: '07', label: '联系我们', bg: '#151515', ear: '78.5%', earMd: '46%', earSm: '36%' }
@@ -2518,7 +2542,6 @@
 
   function initMobileReadMore() {
     const configs = [
-      { sel: '.hero-sub', key: 'hero', label: '首屏说明' },
       { sel: '#about .about-body-text', key: 'about', label: '关于 MORE AI' },
       { sel: '#about .hong-profile-box p', key: 'hong', label: 'Hong 介绍' },
       { sel: '#teaching .teaching-desc', key: 'teaching', label: '实战教学' },
@@ -2628,7 +2651,8 @@
     zh: {
       kicker: '最新活动',
       title: '最新活动',
-      lead: '近期公开分享会、实战工作坊与线下交流，名额有限，欢迎直接在线报名。',
+      lead: '近期公开分享会、实战工作坊与线下交流，欢迎直接在线报名。',
+      askWaLink: '有问题？先 WhatsApp 问我们',
       mytSuffix: '（马来西亚时间）',
       sessionLabel: '选择日期和时间',
       sessionPh: '请选择',
@@ -2683,7 +2707,8 @@
     en: {
       kicker: 'Latest Events',
       title: 'Latest Events',
-      lead: 'Upcoming workshops, live sessions, and meetups. Limited seats — register directly online.',
+      lead: 'Upcoming workshops, live sessions, and meetups — register directly online.',
+      askWaLink: 'Have a question? Ask us on WhatsApp',
       mytSuffix: ' (MYT)',
       sessionLabel: 'Select date and time',
       sessionPh: 'Please select',
@@ -2738,7 +2763,8 @@
     ms: {
       kicker: 'Acara Terkini',
       title: 'Acara Terkini',
-      lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini. Tempat terhad — daftar terus di sini.',
+      lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini — daftar terus di sini.',
+      askWaLink: 'Ada soalan? Tanya kami di WhatsApp',
       mytSuffix: ' (Waktu Malaysia)',
       sessionLabel: 'Pilih tarikh dan masa',
       sessionPh: 'Sila pilih',
@@ -3143,6 +3169,18 @@
       btn.textContent = copy.registerBtn;
       btn.addEventListener('click', () => openEventRegisterModal(ev));
       foot.appendChild(btn);
+
+      const askLink = document.createElement('a');
+      askLink.className = 'event-ask-wa-link';
+      askLink.href = buildWaUrl('event-ask', { eventTitle: String(ev.title || '').trim() });
+      askLink.target = '_blank';
+      askLink.rel = 'noopener noreferrer';
+      askLink.dataset.waIntent = 'event-ask';
+      askLink.dataset.waEventTitle = String(ev.title || '').trim();
+      askLink.dataset.waLoc = '活动卡片问我们';
+      askLink.textContent = copy.askWaLink;
+      foot.appendChild(askLink);
+
       body.appendChild(foot);
 
       card.appendChild(body);
@@ -3281,14 +3319,7 @@
   }
 
   function buildEventWaHref(eventTitle, sessionText = '', attendVal = '') {
-    const cleanTitle = String(eventTitle || '').trim();
-    const cleanSess = String(sessionText || '').trim();
-    const firstLineBase = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
-    const firstLine = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(firstLineBase) : firstLineBase;
-    const cleanAttend = String(attendVal || '').trim();
-    const msg = cleanAttend ? `${firstLine}\n参加方式：${cleanAttend}` : firstLine;
-    const num = (data.config && data.config.whatsappNumber) || '601140535139';
-    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+    return buildWaUrl('event-registered', { eventTitle, sessionText, attendVal });
   }
 
   function renderEventSuccessInModal(ev, resJson, selectedSess = null, selectedAttend = '') {
@@ -3396,6 +3427,11 @@
     waBtn.target = '_blank';
     waBtn.rel = 'noopener noreferrer';
     waBtn.className = 'event-gold-btn';
+    waBtn.dataset.waIntent = 'event-registered';
+    waBtn.dataset.waEventTitle = titleStr;
+    waBtn.dataset.waEventSession = waSessionText;
+    waBtn.dataset.waEventAttend = finalAttend;
+    waBtn.dataset.waLoc = '活动报名成功';
     waBtn.textContent = copy.openWaBtn;
     actions.appendChild(waBtn);
 
@@ -3721,6 +3757,20 @@
     privacy.className = 'event-privacy-note';
     privacy.textContent = copy.privacy;
     form.appendChild(privacy);
+
+    const askModalWrap = document.createElement('div');
+    askModalWrap.className = 'event-ask-wa-wrap';
+    const askModalLink = document.createElement('a');
+    askModalLink.className = 'event-ask-wa-link is-in-modal';
+    askModalLink.href = buildWaUrl('event-ask', { eventTitle: String(ev.title || '').trim() });
+    askModalLink.target = '_blank';
+    askModalLink.rel = 'noopener noreferrer';
+    askModalLink.dataset.waIntent = 'event-ask';
+    askModalLink.dataset.waEventTitle = String(ev.title || '').trim();
+    askModalLink.dataset.waLoc = '活动报名弹窗问我们';
+    askModalLink.textContent = copy.askWaLink;
+    askModalWrap.appendChild(askModalLink);
+    form.appendChild(askModalWrap);
 
     const showErr = (msg) => {
       errBox.textContent = msg;

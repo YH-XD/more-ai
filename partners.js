@@ -186,6 +186,146 @@
     return lines.join('\n');
   };
 
+  const WA_INTENT_TEMPLATES = Object.freeze({
+    general: Object.freeze({
+      zh: 'Hi，我想了解 MORE AI 可以怎样帮我的生意。',
+      en: "Hi, I'd like to know how MORE AI can help my business.",
+      ms: 'Hi, saya nak tahu bagaimana MORE AI boleh bantu bisnes saya.'
+    }),
+    'ai-cs': Object.freeze({
+      zh: 'Hi，我想了解 AI CS（WhatsApp AI 客服）。',
+      en: "Hi, I'd like to know more about AI CS (WhatsApp AI customer service).",
+      ms: 'Hi, saya nak tahu tentang AI CS (khidmat pelanggan AI WhatsApp).'
+    }),
+    'ai-pa': Object.freeze({
+      zh: 'Hi，我想了解 AI PA（AI 助理）。',
+      en: "Hi, I'd like to know more about AI PA (AI assistant).",
+      ms: 'Hi, saya nak tahu tentang AI PA (pembantu AI).'
+    }),
+    'ai-crm': Object.freeze({
+      zh: 'Hi，我想了解 AI CRM（客户跟进）。',
+      en: "Hi, I'd like to know more about AI CRM (customer follow-up).",
+      ms: 'Hi, saya nak tahu tentang AI CRM (susulan pelanggan).'
+    }),
+    teaching: Object.freeze({
+      zh: 'Hi，我想了解 MORE AI 的实战教学。',
+      en: "Hi, I'd like to know more about MORE AI's hands-on training.",
+      ms: 'Hi, saya nak tahu tentang latihan praktikal MORE AI.'
+    }),
+    consulting: Object.freeze({
+      zh: 'Hi，我想预约业务流程咨询。',
+      en: "Hi, I'd like to book a business workflow consultation.",
+      ms: 'Hi, saya nak tempah konsultasi aliran kerja bisnes.'
+    }),
+    enterprise: Object.freeze({
+      zh: 'Hi，我想洽谈企业 AI 项目。',
+      en: "Hi, I'd like to discuss an AI project for my company.",
+      ms: 'Hi, saya nak berbincang tentang projek AI untuk syarikat saya.'
+    }),
+    'skill-product': Object.freeze({
+      zh: 'Hi，我想把我的专业做成 AI Skill。',
+      en: "Hi, I'd like to turn my expertise into an AI Skill.",
+      ms: 'Hi, saya nak jadikan kepakaran saya satu AI Skill.'
+    }),
+    claim: Object.freeze({
+      zh: 'Hi，我想领取 MORE AI 的行业 AI 助理。',
+      en: "Hi, I'd like to claim the MORE AI industry AI assistant.",
+      ms: 'Hi, saya nak tebus Pembantu AI industri MORE AI.'
+    })
+  });
+
+  function getWaLang(overrideLang) {
+    const l = overrideLang || window.__MORE_AI_LANG__ || 'zh';
+    return l === 'en' || l === 'ms' ? l : 'zh';
+  }
+
+  function getWaNumber() {
+    const cfg = window.KAIGE_DATA && window.KAIGE_DATA.config;
+    return (cfg && cfg.whatsappNumber) || DEFAULT_WA_NUMBER;
+  }
+
+  function buildWaFirstLine(intent, extra = {}) {
+    const key = typeof intent === 'string' && intent.trim() ? intent.trim() : 'general';
+    const lang = getWaLang(extra.lang);
+    let base = '';
+    if (key === 'event-ask') {
+      const title = String(extra.eventTitle || '').trim();
+      if (lang === 'en') {
+        base = title ? `Hi, I have a question about the event "${title}".` : 'Hi, I have a question about an upcoming event.';
+      } else if (lang === 'ms') {
+        base = title ? `Hi, saya ada soalan tentang acara "${title}".` : 'Hi, saya ada soalan tentang acara terkini.';
+      } else {
+        base = title ? `Hi，我想问活动「${title}」。` : 'Hi，我想了解近期活动。';
+      }
+    } else if (key === 'event-registered') {
+      const cleanTitle = String(extra.eventTitle || '').trim();
+      const cleanSess = String(extra.sessionText || '').trim();
+      base = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
+    } else {
+      const entry = WA_INTENT_TEMPLATES[key] || WA_INTENT_TEMPLATES.general;
+      base = entry[lang] || entry.zh;
+    }
+    return window.appendMoreAiRefCode(base);
+  }
+
+  function buildWaMessage(intent, extra = {}) {
+    const key = typeof intent === 'string' && intent.trim() ? intent.trim() : 'general';
+    const firstLine = buildWaFirstLine(key, extra);
+    if (key === 'event-registered') {
+      const cleanAttend = String(extra.attendVal || '').trim();
+      return cleanAttend ? `${firstLine}\n参加方式：${cleanAttend}` : firstLine;
+    }
+    if (Array.isArray(extra.lines) && extra.lines.length) {
+      return [firstLine, ...extra.lines.filter(Boolean)].join('\n');
+    }
+    return firstLine;
+  }
+
+  function buildWaUrl(intent, extra = {}) {
+    const num = extra.number || getWaNumber();
+    const msg = buildWaMessage(intent, extra);
+    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function refreshWaLinks(overrideLang) {
+    const lang = getWaLang(overrideLang);
+    const num = getWaNumber();
+    const cfg = window.KAIGE_DATA && window.KAIGE_DATA.config;
+    if (cfg) {
+      cfg.whatsappUrl = buildWaUrl('general', { lang, number: num });
+    }
+    document.querySelectorAll('a[data-wa-intent], a[href*="wa.me"]').forEach((link) => {
+      const intent = (link.dataset && link.dataset.waIntent) || '';
+      if (intent) {
+        link.href = buildWaUrl(intent, {
+          lang,
+          number: num,
+          eventTitle: link.dataset.waEventTitle || '',
+          sessionText: link.dataset.waEventSession || '',
+          attendVal: link.dataset.waEventAttend || ''
+        });
+        return;
+      }
+      try {
+        const url = new URL(link.href);
+        if (url.hostname === 'wa.me') {
+          const origText = url.searchParams.get('text') || '';
+          const nextText = origText ? window.appendMoreAiRefCode(origText) : buildWaFirstLine('general', { lang });
+          link.href = `https://wa.me/${num}?text=${encodeURIComponent(nextText)}`;
+        }
+      } catch (_) {}
+    });
+  }
+
+  window.MoreAiWa = Object.freeze({
+    templates: WA_INTENT_TEMPLATES,
+    getNumber: getWaNumber,
+    buildFirstLine: buildWaFirstLine,
+    buildMessage: buildWaMessage,
+    buildUrl: buildWaUrl,
+    refreshLinks: refreshWaLinks
+  });
+
   const config = window.KAIGE_DATA && window.KAIGE_DATA.config;
 
   function applyWhatsappLinks() {
@@ -204,24 +344,7 @@
       config.whatsappNumber = customNum;
     }
 
-    const ref = window.getMoreAiRef();
-    if (!customNum && !ref) return;
-
-    const targetNum = config.whatsappNumber || DEFAULT_WA_NUMBER;
-    config.whatsappUrl =
-      'https://wa.me/' + targetNum + '?text=' + encodeURIComponent(window.appendMoreAiRefCode(config.whatsappDefaultText || ''));
-
-    document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
-      try {
-        const url = new URL(link.href);
-        if (url.hostname === 'wa.me') {
-          const numPath = customNum ? '/' + customNum : url.pathname;
-          const origText = url.searchParams.get('text') || config.whatsappDefaultText || '';
-          const nextText = window.appendMoreAiRefCode(origText);
-          link.href = 'https://wa.me' + numPath + '?text=' + encodeURIComponent(nextText);
-        }
-      } catch (_) {}
-    });
+    refreshWaLinks();
   }
 
   const setText = (selector, value) => {

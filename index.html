@@ -32,7 +32,7 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=40" />
+  <link rel="stylesheet" href="./styles.css?v=41" />
 </head>
 <body>
   <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
@@ -41,7 +41,7 @@
     class="promo-bar"
     data-inquire="领取 10 个行业 AI 助理"
   >
-    <span>🎁 <strong>限时免费：</strong>10 个行业 AI 助理，点这里领取 →</span>
+    <span>🎁 <strong>免费领取：</strong>10 个行业 AI 助理，点这里领取 →</span>
   </a>
 
   <!-- ==================== TOP HEADER ==================== -->
@@ -55,10 +55,10 @@
 
       <nav class="top-nav" aria-label="主导航">
         <a href="#events" class="nav-link" data-nav="events" id="nav-events" hidden>最新活动</a>
-        <a href="#about" class="nav-link" data-nav="about">关于 MORE AI</a>
         <a href="#solutions" class="nav-link" data-nav="solutions">AI 业务方案</a>
-        <a href="#teaching" class="nav-link" data-nav="teaching">实战教学</a>
         <a href="#projects" class="nav-link" data-nav="projects">实战项目</a>
+        <a href="#about" class="nav-link" data-nav="about">关于 MORE AI</a>
+        <a href="#teaching" class="nav-link" data-nav="teaching">实战教学</a>
         <a href="#knowledge" class="nav-link nav-link-featured" data-nav="knowledge">
           <span class="nav-dot" aria-hidden="true"></span>
           <span>实战资料库</span>
@@ -98,10 +98,12 @@
           hidden
         >活动报名</a>
         <a
-          href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
+          href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%B8%AE%E6%88%91%E7%9A%84%E7%94%9F%E6%84%8F%E3%80%82"
           class="nav-cta"
           target="_blank"
           rel="noopener noreferrer"
+          data-wa-intent="general"
+          data-wa-loc="顶部导航"
         >
           <svg class="wa-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.05c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.44-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.4z"/>
@@ -142,10 +144,10 @@
         <button type="button" class="lang-btn" data-lang="ms" aria-pressed="false">Bahasa Melayu</button>
       </div>
       <a href="#events" class="mobile-nav-link" data-nav="events" id="mobile-nav-events" hidden><span>最新活动</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
-      <a href="#about" class="mobile-nav-link" data-nav="about"><span>关于 MORE AI</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#solutions" class="mobile-nav-link" data-nav="solutions"><span>AI 业务方案</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
-      <a href="#teaching" class="mobile-nav-link" data-nav="teaching"><span>实战教学</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#projects" class="mobile-nav-link" data-nav="projects"><span>实战项目</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="#about" class="mobile-nav-link" data-nav="about"><span>关于 MORE AI</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="#teaching" class="mobile-nav-link" data-nav="teaching"><span>实战教学</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#knowledge" class="mobile-nav-link is-featured" data-nav="knowledge">
         <span class="mnav-label-row">
           <span>实战资料库</span>
@@ -175,7 +177,7 @@
       </div>
       <!-- M7: Compact mobile shelf trigger (<= 768px only) -->
       <button type="button" class="m-shelf-trigger" id="m-shelf-trigger" aria-expanded="false" aria-controls="m-shelf-menu">
-        <span class="m-shelf-current" id="m-shelf-current">01 关于 MORE AI</span>
+        <span class="m-shelf-current" id="m-shelf-current">01 AI 业务方案</span>
         <span class="m-shelf-right">
           <span class="m-shelf-count" id="m-shelf-count">01 / 07</span>
           <span class="m-shelf-caret" aria-hidden="true">▾</span>
@@ -212,7 +214,7 @@
             </h1>
 
             <p class="hero-sub">
-              MORE AI 帮助创业者和中小企业把 AI 用进 WhatsApp 客服、日常运营和客户跟进，也帮助有专业经验的人把自己的方法做成可以销售的 AI 产品或服务。
+              我们帮马来西亚中小企业做 AI 客服、AI 助理和自动化系统，让客户咨询、预约和跟进更快，少做重复工作。也教你把 AI 用进自己的生意。
             </p>
 
             <div class="region-note">
@@ -226,10 +228,12 @@
 
             <div class="hero-cta-row">
               <a
-                href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
+                href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%B8%AE%E6%88%91%E7%9A%84%E7%94%9F%E6%84%8F%E3%80%82"
                 class="btn-primary btn-lg"
                 target="_blank"
                 rel="noopener noreferrer"
+                data-wa-intent="general"
+                data-wa-loc="首屏聊聊合作"
               >
                 <svg class="wa-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.05c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.44-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.4z"/>
@@ -238,11 +242,11 @@
               </a>
 
               <a
-                href="#wa-quick-box"
+                href="#projects"
                 class="btn-ghost btn-lg btn-gift-hero"
-                data-inquire="领取 10 个行业 AI 助理"
+                data-nav="projects"
               >
-                🎁 免费领取 10 个 AI 助理
+                看真实项目
               </a>
 
               <a
@@ -263,8 +267,8 @@
                 <div class="skill-drop-head">
                   <div class="skill-drop-head-top">
                     <span class="skill-drop-badge">
-                      <span class="badge-full">🎁 限时免费送 · Skill 大放送</span>
-                      <span class="badge-short">🎁 限时免费</span>
+                      <span class="badge-full">🎁 免费送 · Skill 大放送</span>
+                      <span class="badge-short">🎁 免费领取</span>
                     </span>
                     <span class="skill-drop-hint"><i aria-hidden="true"></i>点卡片看流程</span>
                   </div>
@@ -325,21 +329,6 @@
                 <span class="dock-arrow" aria-hidden="true">→</span>
               </a>
 
-              <a href="#teaching" class="dock-card" data-nav="teaching">
-                <span class="dock-icon" aria-hidden="true">
-                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="12" rx="3"/>
-                    <path d="M8 20h8"/>
-                    <path d="M12 16v4"/>
-                  </svg>
-                </span>
-                <span class="dock-text">
-                  <strong class="dock-title">实战教学</strong>
-                  <span class="dock-desc">AI 卖大于用，用大于学</span>
-                </span>
-                <span class="dock-arrow" aria-hidden="true">→</span>
-              </a>
-
               <a href="#projects" class="dock-card" data-nav="projects">
                 <span class="dock-icon" aria-hidden="true">
                   <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -351,6 +340,21 @@
                 <span class="dock-text">
                   <strong class="dock-title">实战项目</strong>
                   <span class="dock-desc">真实流程与成片演示</span>
+                </span>
+                <span class="dock-arrow" aria-hidden="true">→</span>
+              </a>
+
+              <a href="#teaching" class="dock-card" data-nav="teaching">
+                <span class="dock-icon" aria-hidden="true">
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="12" rx="3"/>
+                    <path d="M8 20h8"/>
+                    <path d="M12 16v4"/>
+                  </svg>
+                </span>
+                <span class="dock-text">
+                  <strong class="dock-title">实战教学</strong>
+                  <span class="dock-desc">AI 卖大于用，用大于学</span>
                 </span>
                 <span class="dock-arrow" aria-hidden="true">→</span>
               </a>
@@ -380,14 +384,40 @@
           <div class="section-head events-head">
             <span class="events-kicker-pill" id="events-kicker">最新活动</span>
             <h2 class="section-heading events-heading" id="events-title">最新活动</h2>
-            <p class="section-lead events-lead" id="events-lead">近期公开分享会、实战工作坊与线下交流，名额有限，欢迎直接在线报名。</p>
+            <p class="section-lead events-lead" id="events-lead">近期公开分享会、实战工作坊与线下交流，欢迎直接在线报名。</p>
           </div>
           <div class="events-grid" id="events-grid"></div>
         </div>
       </section>
 
-      <!-- 2｜关于 MORE AI -->
-      <section class="home-section" id="about">
+      <!-- 01｜AI 业务方案 -->
+      <section class="home-section section-alt" id="solutions">
+        <div class="page-shell">
+          <div class="section-head">
+            <p class="section-kicker">SOLUTIONS · 核心产品</p>
+            <h2 class="section-heading">AI 业务方案</h2>
+            <p class="section-lead">围绕客服接待、日常运营和客户跟进三个高频环节，先从你最需要的一块装进现有生意。</p>
+          </div>
+
+          <div class="card-grid solutions-grid" id="solutions-grid"></div>
+        </div>
+      </section>
+
+      <!-- 02｜MORE AI 实战项目 -->
+      <section class="home-section" id="projects">
+        <div class="page-shell">
+          <div class="section-head">
+            <p class="section-kicker">PROJECTS · 真实落地流程与作品</p>
+            <h2 class="section-heading">MORE AI 实战项目</h2>
+            <p class="section-lead">我们自己在跑、也在为合作方搭建的真实业务工作流与内容制作实践。</p>
+          </div>
+
+          <div class="projects-list" id="projects-list"></div>
+        </div>
+      </section>
+
+      <!-- 03｜关于 MORE AI -->
+      <section class="home-section section-alt" id="about">
         <div class="page-shell">
           <div class="about-grid">
             <div class="about-main-card">
@@ -425,20 +455,7 @@
         </div>
       </section>
 
-      <!-- 3｜AI 业务方案 -->
-      <section class="home-section section-alt" id="solutions">
-        <div class="page-shell">
-          <div class="section-head">
-            <p class="section-kicker">SOLUTIONS · 核心产品</p>
-            <h2 class="section-heading">AI 业务方案</h2>
-            <p class="section-lead">围绕客服接待、日常运营和客户跟进三个高频环节，先从你最需要的一块装进现有生意。</p>
-          </div>
-
-          <div class="card-grid solutions-grid" id="solutions-grid"></div>
-        </div>
-      </section>
-
-      <!-- 4｜MORE AI 实战教学 -->
+      <!-- 04｜MORE AI 实战教学 -->
       <section class="home-section" id="teaching">
         <div class="page-shell">
           <div class="teaching-banner">
@@ -457,9 +474,12 @@
 
               <div class="teaching-actions">
                 <a
-                  href="#wa-quick-box"
+                  href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
                   class="btn-primary btn-lg"
-                  data-inquire="了解实战教学"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-wa-intent="teaching"
+                  data-wa-loc="实战教学"
                 >了解实战教学 →</a>
               </div>
             </div>
@@ -482,19 +502,6 @@
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- 5｜MORE AI 实战项目 -->
-      <section class="home-section section-alt" id="projects">
-        <div class="page-shell">
-          <div class="section-head">
-            <p class="section-kicker">PROJECTS · 真实落地流程与作品</p>
-            <h2 class="section-heading">MORE AI 实战项目</h2>
-            <p class="section-lead">我们自己在跑、也在为合作方搭建的真实业务工作流与内容制作实践。</p>
-          </div>
-
-          <div class="projects-list" id="projects-list"></div>
         </div>
       </section>
 
@@ -581,7 +588,7 @@
                   </svg>
                   <span>继续到 WhatsApp →</span>
                 </button>
-                <span class="form-hint">默认包含触发语「Hi，我想了解 MORE AI 的实战教学。」，方便 WhatsApp AI 助理第一时间响应。</span>
+                <span class="form-hint">会自动带上你填的内容，确认后再发送。</span>
               </div>
               <p class="form-consent-note">提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。</p>
             </form>
@@ -637,10 +644,12 @@
         </div>
         <div class="footer-cta-action">
           <a
-            href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
+            href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%B8%AE%E6%88%91%E7%9A%84%E7%94%9F%E6%84%8F%E3%80%82"
             class="btn-primary btn-lg"
             target="_blank"
             rel="noopener noreferrer"
+            data-wa-intent="general"
+            data-wa-loc="页尾聊聊合作"
           >
             <svg class="wa-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.05c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.44-.15-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.76 1.26 1.64 2.04 1.13 1 2.08 1.31 2.38 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.49.22.57.35.07.12.07.72-.17 1.4z"/>
@@ -696,11 +705,12 @@
     </button>
 
     <a
-      href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
+      href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%B8%AE%E6%88%91%E7%9A%84%E7%94%9F%E6%84%8F%E3%80%82"
       class="wa-float-btn"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp 聊聊合作"
+      data-wa-intent="general"
       data-wa-loc="右下角悬浮按钮"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -720,10 +730,11 @@
       🎁 免费领取
     </button>
     <a
-      href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82"
+      href="https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%B8%AE%E6%88%91%E7%9A%84%E7%94%9F%E6%84%8F%E3%80%82"
       class="m-bar-btn m-bar-wa"
       target="_blank"
       rel="noopener noreferrer"
+      data-wa-intent="general"
       data-wa-loc="手机底部固定栏WhatsApp"
     >
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -736,12 +747,12 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./data.js?v=33"></script>
-  <script src="./partners.js?v=5"></script>
+  <script src="./data.js?v=34"></script>
+  <script src="./partners.js?v=6"></script>
   <script src="./articles.js?v=33"></script>
   <script src="./articles-en.js?v=33"></script>
   <script src="./articles-ms.js?v=33"></script>
-  <script src="./app.js?v=42"></script>
-  <script src="./i18n.js?v=39"></script>
+  <script src="./app.js?v=43"></script>
+  <script src="./i18n.js?v=40"></script>
 </body>
 </html>

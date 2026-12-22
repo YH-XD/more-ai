@@ -1,9 +1,9 @@
 window.KAIGE_DATA = {
   config: {
     whatsappNumber: '601140535139',
-    whatsappDefaultText: 'Hi，我想了解 MORE AI 的实战教学。',
+    whatsappDefaultText: 'Hi，我想了解 MORE AI 可以怎样帮我的生意。',
     whatsappUrl:
-      'https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E7%9A%84%E5%AE%9E%E6%88%98%E6%95%99%E5%AD%A6%E3%80%82',
+      'https://wa.me/601140535139?text=Hi%EF%BC%8C%E6%88%91%E6%83%B3%E4%BA%86%E8%A7%A3%20MORE%20AI%20%E5%8F%AF%E4%BB%A5%E6%80%8E%E6%A0%B7%E5%B8%AE%E6%88%91%E7%9A%84%E7%94%9F%E6%84%8F%E3%80%82',
     // 如有当期活动，把正式报名链接填在下面（例如 'https://...'），页面会自动显示「活动报名」按钮
     currentEventUrl: '',
     currentEventLabel: '活动报名',

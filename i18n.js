@@ -24,10 +24,10 @@
       heroEyebrow: 'MORE AI · Practical AI for Business',
       heroTitle: 'Let AI do the work,<br />and grow your <span class="kw-orange">business</span>.',
       heroSub:
-        'MORE AI helps entrepreneurs and SMEs apply AI to WhatsApp customer service, daily operations, and follow-ups — and helps experts turn their methods into sellable AI products or services.',
+        'We build AI customer service, AI assistants and automation for Malaysian SMEs, so enquiries, bookings and follow-ups move faster with less repetitive work. We also teach you to use AI in your own business.',
       regionNote: 'Based in Malaysia, with online training & workshops serving Chinese and regional entrepreneurs.',
       heroCtaWa: 'Chat on WhatsApp',
-      heroCtaGift: '🎁 Claim 10 Free AI Assistants',
+      heroCtaGift: 'See real projects',
       skillBadge: '🎁 Free Gift · Skill Drop',
       skillBadgeShort: '🎁 Free Gift',
       skillHint: '<i aria-hidden="true"></i>Tap to view flow',
@@ -41,8 +41,8 @@
       dockHint: 'Click below to jump directly ↓',
       dock: [
         { title: 'AI Solutions', desc: 'CS · PA · CRM' },
-        { title: 'Hands-On Training', desc: 'Sell first, then learn' },
         { title: 'Real Projects', desc: 'Workflows & demos' },
+        { title: 'Hands-On Training', desc: 'Sell first, then learn' },
         { title: 'Resource Library', desc: '10 guides · 48 prompts' }
       ],
       aboutKicker: 'ABOUT US',
@@ -97,7 +97,7 @@
         'Auto-filled when you click a button above, or type manually'
       ],
       formSubmit: 'Continue to WhatsApp →',
-      formHint: 'Includes our default trigger line so the WhatsApp AI assistant can respond right away.',
+      formHint: 'Your details will be pre-filled automatically — review and tap Send.',
       libBack: '← Back to Home',
       libKicker: 'KNOWLEDGE BASE · MORE AI LIBRARY',
       libTitle: 'MORE AI Resource Library',
@@ -117,7 +117,7 @@
       footerSocialLabel: 'Follow MORE AI (opens in new tab):',
       footerBrand: 'MORE AI · Let AI Work For You — And Grow Your Business (Malaysia · SMEs & Entrepreneurs)',
       backToTop: 'Back to Top ↑',
-      folders: ['About MORE AI', 'AI Solutions', 'Training', 'Projects', 'Library', 'Partner', 'Contact'],
+      folders: ['AI Solutions', 'Projects', 'About MORE AI', 'Training', 'Library', 'Partner', 'Contact'],
       dyn: {
         readAction: 'Read Now',
         wordAction: 'Download Word',
@@ -161,7 +161,7 @@
     ms: {
       htmlLang: 'ms',
       title: 'MORE AI | Biar AI Bantu Kerja Anda & Kembangkan Bisnes',
-      promo: '<span>🎁 <strong>Percuma Terhad:</strong> 10 Pembantu AI Industri — Tebus Sini →</span>',
+      promo: '<span>🎁 <strong>Tebus Percuma:</strong> 10 Pembantu AI Industri — Tebus Sini →</span>',
       nav: {
         events: 'Acara',
         about: 'Tentang',
@@ -178,10 +178,10 @@
       heroEyebrow: 'MORE AI · Aplikasi AI Praktikal untuk Bisnes',
       heroTitle: 'Biar AI bantu kerja,<br />dan kembangkan <span class="kw-orange">bisnes</span> anda.',
       heroSub:
-        'MORE AI membantu usahawan dan PKS menggunakan AI untuk khidmat pelanggan WhatsApp, operasi harian dan susulan pelanggan — serta menukar kepakaran anda menjadi produk atau servis AI yang boleh dijual.',
+        'Kami bina khidmat pelanggan AI, pembantu AI dan automasi untuk PKS Malaysia, supaya pertanyaan, tempahan dan susulan lebih pantas dengan kurang kerja berulang. Kami juga ajar anda guna AI dalam bisnes sendiri.',
       regionNote: 'Berpusat di Malaysia, dengan latihan & bengkel dalam talian untuk usahawan serantau.',
       heroCtaWa: 'Sembang di WhatsApp',
-      heroCtaGift: '🎁 Tebus 10 Pembantu AI Percuma',
+      heroCtaGift: 'Lihat projek sebenar',
       skillBadge: '🎁 Percuma · Koleksi Skill',
       skillBadgeShort: '🎁 Percuma',
       skillHint: '<i aria-hidden="true"></i>Tekan lihat aliran',
@@ -195,8 +195,8 @@
       dockHint: 'Klik di bawah untuk terus ke bahagian ↓',
       dock: [
         { title: 'Solusi Bisnes AI', desc: 'CS · PA · CRM' },
-        { title: 'Latihan Praktikal', desc: 'Jual dulu, baru belajar' },
         { title: 'Projek Sebenar', desc: 'Aliran kerja & demo' },
+        { title: 'Latihan Praktikal', desc: 'Jual dulu, baru belajar' },
         { title: 'Pustaka Sumber', desc: '10 panduan · 48 prompt' }
       ],
       aboutKicker: 'TENTANG KAMI',
@@ -251,7 +251,7 @@
         'Diisi automatik apabila klik butang di atas, atau taip sendiri'
       ],
       formSubmit: 'Teruskan ke WhatsApp →',
-      formHint: 'Mengandungi ayat pencetus lalai supaya pembantu AI WhatsApp dapat membalas serta-merta.',
+      formHint: 'Maklumat yang anda isi akan dimasukkan secara automatik — semak dahulu sebelum hantar.',
       libBack: '← Kembali ke Utama',
       libKicker: 'PUSTAKA ILMU · MORE AI',
       libTitle: 'Pustaka Praktikal MORE AI',
@@ -271,7 +271,7 @@
       footerSocialLabel: 'Ikuti MORE AI di platform lain (tab baharu):',
       footerBrand: 'MORE AI · Biar AI Bantu Kerja & Kembangkan Bisnes (Malaysia · PKS & Usahawan)',
       backToTop: 'Kembali ke Atas ↑',
-      folders: ['Tentang', 'Solusi AI', 'Latihan', 'Projek', 'Pustaka', 'Kerjasama', 'Hubungi'],
+      folders: ['Solusi AI', 'Projek', 'Tentang', 'Latihan', 'Pustaka', 'Kerjasama', 'Hubungi'],
       dyn: {
         readAction: 'Baca Sekarang',
         wordAction: 'Muat Turun Word',
@@ -877,7 +877,6 @@
     setText('regionNote', '.region-note span', t.regionNote, isZh);
     setText('heroCtaWa', '.hero-cta-row .btn-primary span', t.heroCtaWa, isZh);
     setText('heroCtaGift', '.btn-gift-hero', t.heroCtaGift, isZh);
-    setAttr('heroGiftInq', '.btn-gift-hero', 'data-inquire', !isZh && t.dyn.inquireAllSkills, isZh);
 
     // Skill drop card
     setText('skillBadge', '.skill-drop-badge .badge-full', t.skillBadge, isZh);
@@ -1003,19 +1002,10 @@
     });
     setAttr('libSearch', '#library-search', 'placeholder', t.libSearch, isZh);
 
-    // B3: Update all wa.me direct links to current language greeting (preserving partner attribution code)
-    const waNum = (window.KAIGE_DATA && window.KAIGE_DATA.config && window.KAIGE_DATA.config.whatsappNumber) || '601140535139';
-    const baseGreeting =
-      lang === 'en'
-        ? "Hi, I'd like to know more about MORE AI."
-        : lang === 'ms'
-          ? 'Hi, saya nak tahu lebih lanjut tentang MORE AI.'
-          : (window.KAIGE_DATA && window.KAIGE_DATA.config && window.KAIGE_DATA.config.whatsappDefaultText) || '';
-    const greeting = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(baseGreeting) : baseGreeting;
-    const langWaHref = `https://wa.me/${waNum}?text=${encodeURIComponent(greeting)}`;
-    document.querySelectorAll('a[href*="wa.me"]').forEach((a) => {
-      a.setAttribute('href', langWaHref);
-    });
+    // B3: Rebuild all wa.me direct links by each link's data-wa-intent (preserving partner attribution code)
+    if (window.MoreAiWa && typeof window.MoreAiWa.refreshLinks === 'function') {
+      window.MoreAiWa.refreshLinks(lang);
+    }
 
     // B5: Translate aria-labels & image alts
     const ariaMap = [
@@ -1041,8 +1031,6 @@
       setAttr(k, sel, attr, lang === 'en' ? enVal : msVal, isZh);
     });
     setText('sr_search', '.search-box .sr-only', lang === 'en' ? 'Search resources' : 'Cari sumber', isZh);
-    // Translate data-inquire on static buttons so form topic & toast match language
-    setAttr('teachInq', '#teaching .teaching-actions a', 'data-inquire', lang === 'en' ? 'Explore Training' : 'Ketahui Latihan', isZh);
     setAttr('headerEvt', '#header-event-btn', 'data-label', lang === 'en' ? 'Register' : 'Daftar', isZh);
 
     // Footer
