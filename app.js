@@ -3891,14 +3891,7 @@
     } else if (activeEventModal && !modalBackdrop.hidden) {
       const ef = document.getElementById('event-reg-form');
       if (ef) {
-        const selectedSession = sessionPickerState ? sessionPickerState.getSelected() : null;
-      if (sessionPickerState && !selectedSession) {
-        showErr(c.err.session);
-        sessionPickerState.dateSel.focus();
-        return;
-      }
-
-      const answers = {};
+        const answers = {};
         ef.querySelectorAll('input[data-field-label]').forEach((inp) => {
           answers[inp.dataset.fieldLabel] = inp.value || '';
         });
