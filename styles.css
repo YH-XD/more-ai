@@ -8204,255 +8204,48 @@ html, body {
   box-shadow: 0 4px 12px rgba(255, 193, 7, 0.28);
 }
 
-/* ==================== V42: SKILL RESULT PREVIEW, DEMO CASES, FAQ, MOBILE UX & PRIVACY ==================== */
+/* ==================== V43: FAQ, VIDEO UNMUTE, MOBILE UX & PRIVACY ==================== */
 .about-brand-logo,
 .footer-logo-img {
   height: auto;
 }
 
-/* 2. Skill result preview inside Skill Flow modal */
-.skill-result-preview {
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: 16px;
-  background: #FAFAFA;
-  border: 1px solid #E4E4E7;
+/* Video muted autoplay + Tap for sound button (positioned at top, never blocks bottom controls) */
+.video-modal-player {
+  position: relative;
 }
 
-.skill-result-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.skill-result-heading {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 900;
-  color: #151515;
-}
-
-.skill-result-zoom-hint {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #8A6500;
-}
-
-.skill-result-img-btn {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 1px solid #E4E4E7;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #FFFFFF;
-  cursor: zoom-in;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.skill-result-img-btn:hover {
-  border-color: #FFC107;
-  box-shadow: 0 8px 22px rgba(21, 21, 21, 0.1);
-}
-
-.skill-result-img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.skill-result-note {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.55;
-  color: #52525B;
-}
-
-/* Full-screen Image Zoom Lightbox */
-.img-zoom-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 220;
-  background: rgba(15, 15, 18, 0.88);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.img-zoom-lightbox[hidden] {
-  display: none !important;
-}
-
-.img-zoom-close {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(21, 21, 21, 0.9);
-  color: #FFFFFF;
-  font-size: 18px;
-  font-weight: 800;
-  cursor: pointer;
+.video-unmute-btn {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  z-index: 221;
-}
-
-.img-zoom-inner {
-  max-width: min(1000px, 94vw);
-  max-height: 90vh;
-  overflow: auto;
-  border-radius: 14px;
-  background: #FFFFFF;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-
-.img-zoom-inner img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-}
-
-/* 3. Demo Cases inside #projects */
-.demo-cases-block {
-  margin-top: 44px;
-  padding-top: 36px;
-  border-top: 1.5px dashed #E4E4E7;
-}
-
-.demo-cases-head {
-  margin-bottom: 22px;
-}
-
-.demo-cases-title {
-  margin: 0 0 8px;
-  font-size: clamp(22px, 2.5vw, 30px);
-  font-weight: 900;
-  line-height: 1.3;
-  color: #151515;
-}
-
-.demo-cases-disclaimer {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: #52525B;
-}
-
-.demo-cases-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-  align-items: stretch;
-}
-
-.demo-case-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 20px;
-  border-radius: 20px;
-  background: #FAFAFA;
-  border: 1px solid #E4E4E7;
-  box-shadow: 0 6px 20px rgba(21, 21, 21, 0.04);
-}
-
-.demo-case-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.demo-case-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
+  gap: 6px;
+  padding: 9px 16px;
   border-radius: 999px;
-  background: #FEF3C7;
-  color: #7A5900;
-  font-size: 13px;
+  border: 1.5px solid #FFC107;
+  background: rgba(21, 21, 21, 0.88);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13.5px;
   font-weight: 800;
   line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.demo-case-card h4 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 900;
+.video-unmute-btn:hover {
+  background: #FFC107;
   color: #151515;
 }
 
-.demo-case-rows {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.demo-case-row {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.demo-case-row dt {
-  font-size: 13px;
-  font-weight: 800;
-  color: #71717A;
-}
-
-.demo-case-row dd {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: #18181B;
-}
-
-.demo-case-row.is-result dd {
-  font-weight: 700;
-  color: #151515;
-}
-
-.demo-case-img-btn {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 1px solid #E4E4E7;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #FFFFFF;
-  cursor: zoom-in;
-  margin-top: auto;
-}
-
-.demo-case-img-btn img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.demo-case-foot {
-  margin-top: 2px;
-}
-
-.demo-case-claim-btn {
-  width: 100%;
-  justify-content: center;
-}
-
-@media (max-width: 980px) {
-  .demo-cases-grid {
-    grid-template-columns: 1fr;
-  }
+.video-unmute-btn[hidden] {
+  display: none !important;
 }
 
 /* 4. FAQ Accordion inside #cooperate */
@@ -8645,8 +8438,6 @@ html, body {
   .skill-flow-text span,
   .skill-flow-io-mini,
   .skill-flow-badge,
-  .skill-result-note,
-  .skill-result-zoom-hint,
   .wf-step-num,
   .wf-tool-pill,
   .wf-card-desc,
@@ -8661,9 +8452,7 @@ html, body {
   .event-privacy-note,
   .claim-guide-note,
   .field span,
-  .field-lbl-text,
-  .demo-case-badge,
-  .demo-case-row dt {
+  .field-lbl-text {
     font-size: 13px !important;
     line-height: 1.45 !important;
   }
@@ -8679,8 +8468,6 @@ html, body {
     padding: 12px 11px !important;
   }
 
-  .demo-cases-disclaimer,
-  .demo-case-row dd,
   .faq-answer,
   .events-lead,
   .event-card-intro,
@@ -8716,10 +8503,6 @@ html, body {
   .skill-drop-arrow,
   .ext-arrow {
     font-size: 12.5px !important;
-  }
-
-  .demo-case-card {
-    padding: 16px !important;
   }
 }
 

@@ -283,42 +283,6 @@
     return `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" fill="#FFE2CE" fill-opacity="0.65"/><path d="M7 15l3-3 2.5 2.5L17 10"/><circle cx="17" cy="10" r="1.4" fill="currentColor"/></svg>`;
   }
 
-  // Lightweight full-screen image zoom lightbox (does not disturb open modals)
-  function openImageZoomLightbox(src, altText) {
-    if (!src) return;
-    let overlay = document.getElementById('img-zoom-lightbox');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'img-zoom-lightbox';
-      overlay.className = 'img-zoom-lightbox';
-      overlay.setAttribute('role', 'dialog');
-      overlay.setAttribute('aria-modal', 'true');
-      overlay.innerHTML = `
-        <button type="button" class="img-zoom-close" aria-label="关闭">✕</button>
-        <div class="img-zoom-inner"><img src="" alt="" /></div>`;
-      const closeZoom = () => {
-        overlay.hidden = true;
-      };
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay || e.target.closest('.img-zoom-close')) closeZoom();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !overlay.hidden) {
-          e.stopImmediatePropagation();
-          closeZoom();
-        }
-      }, true);
-      document.body.appendChild(overlay);
-    }
-    const lang = getLang();
-    const closeBtn = overlay.querySelector('.img-zoom-close');
-    if (closeBtn) closeBtn.setAttribute('aria-label', lang === 'en' ? 'Close' : lang === 'ms' ? 'Tutup' : '关闭');
-    const img = overlay.querySelector('img');
-    img.src = src;
-    img.alt = altText || '';
-    overlay.hidden = false;
-  }
-
   // 首屏右侧：Skill 大放送（10 个行业 AI 助理，直接读取 data.js）
   function openSkillFlowModal(idx) {
     const skills = data.skills || [];
@@ -338,34 +302,6 @@
         ${sIdx < sk.flow.length - 1 ? '<div class="skill-flow-conn" aria-hidden="true">↓</div>' : ''}`
       )
       .join('');
-    const lang = getLang();
-    const resHeading = lang === 'en' ? 'What you get' : lang === 'ms' ? 'Contoh hasilnya' : '做出来是这样';
-    const resNote =
-      lang === 'en'
-        ? 'Made with demo data, not real customer data. The assistant is in Chinese.'
-        : lang === 'ms'
-          ? 'Dibuat dengan data contoh, bukan data pelanggan sebenar. Pembantu ini dalam bahasa Cina.'
-          : '这是用示范资料做出来的结果，不是真实客户的资料。';
-    const resAlt =
-      lang === 'en'
-        ? `${sk.industry} ${sk.title} demo result`
-        : lang === 'ms'
-          ? `${sk.industry} ${sk.title} contoh hasil`
-          : `${sk.industry} ${sk.title} 示范结果`;
-    const zoomHint = lang === 'en' ? 'Tap image to zoom ↗' : lang === 'ms' ? 'Tekan gambar untuk besarkan ↗' : '点图片放大查看 ↗';
-    const resultHtml = sk.resultImg
-      ? `
-        <div class="skill-result-preview">
-          <div class="skill-result-head">
-            <h5 class="skill-result-heading">${resHeading}</h5>
-            <span class="skill-result-zoom-hint">${zoomHint}</span>
-          </div>
-          <button type="button" class="skill-result-img-btn" data-zoom-src="${escapeAttr(sk.resultImg)}" data-zoom-alt="${escapeAttr(resAlt)}" aria-label="${escapeAttr(resAlt)}">
-            <img src="${escapeAttr(sk.resultImg)}" width="900" height="840" loading="lazy" alt="${escapeAttr(resAlt)}" class="skill-result-img" />
-          </button>
-          <p class="skill-result-note">${resNote}</p>
-        </div>`
-      : '';
     const td = window.__MORE_AI_T__;
     activeClaimModalState = null;
     openModal({
@@ -384,15 +320,8 @@
           </div>
           <div class="skill-flow-steps">${flowHtml}</div>
         </div>
-        ${resultHtml}
         <p class="skill-detail-tip">${td ? td.skillModalTip(sk.industry, sk.title) : `想直接拿这套「${sk.industry} · ${sk.title}」的 Skill，或想看怎么套用到你的公司流程，点下方按钮留个名字即可。`}</p>`
     });
-    const zoomBtn = modalBody.querySelector('.skill-result-img-btn');
-    if (zoomBtn) {
-      zoomBtn.addEventListener('click', () => {
-        openImageZoomLightbox(zoomBtn.dataset.zoomSrc, zoomBtn.dataset.zoomAlt);
-      });
-    }
     const primaryBtn = modalFoot.querySelector('.btn-primary');
     if (primaryBtn) {
       const claimBtn = document.createElement('button');
@@ -683,7 +612,7 @@
 
     const renderWithPlayer = (useLocal) => {
       const playerHtml = useLocal
-        ? `<video src="${v.localSrc}" controls autoplay playsinline></video>`
+        ? `<video src="${v.localSrc}" controls autoplay muted playsinline></video><button type="button" class="video-unmute-btn">🔊 Tap for sound</button>`
         : `<iframe src="https://drive.google.com/file/d/${v.driveId}/preview" allow="autoplay; fullscreen" allowfullscreen title="${v.ep} ${v.title}"></iframe>`;
 
       openModal({
@@ -704,13 +633,33 @@
 
       if (useLocal) {
         const vidEl = modalBody.querySelector('video');
+        const unmuteBtn = modalBody.querySelector('.video-unmute-btn');
         const panel = modalBackdrop.querySelector('.modal-panel');
-        if (vidEl && panel) {
-          vidEl.addEventListener('loadedmetadata', () => {
-            if (vidEl.videoWidth > vidEl.videoHeight) {
-              panel.classList.remove('is-portrait');
-            }
-          });
+        if (vidEl) {
+          vidEl.muted = true;
+          if (unmuteBtn) {
+            const hideUnmute = () => {
+              unmuteBtn.hidden = true;
+            };
+            unmuteBtn.addEventListener('click', () => {
+              vidEl.muted = false;
+              if (vidEl.volume === 0) vidEl.volume = 1;
+              vidEl.play().catch(() => {});
+              hideUnmute();
+            });
+            vidEl.addEventListener('volumechange', () => {
+              if (!vidEl.muted && vidEl.volume > 0) {
+                hideUnmute();
+              }
+            });
+          }
+          if (panel) {
+            vidEl.addEventListener('loadedmetadata', () => {
+              if (vidEl.videoWidth > vidEl.videoHeight) {
+                panel.classList.remove('is-portrait');
+              }
+            });
+          }
         }
       }
     };
@@ -857,168 +806,6 @@
             </div>
             <p class="proof-lightbox-note">${note}</p>`
         });
-      });
-    });
-  }
-
-  // 示范案例（放在 #projects 最后面，不新增导航、不改 01–07 编号）
-  const DEMO_CASES_COPY = {
-    zh: {
-      heading: '示范案例：同一堆表格，做完是这样',
-      disclaimer: '以下用示范资料做，公司和数字都是虚构的，不是客户案例。',
-      badge: '示范',
-      labels: { problem: '遇到的问题', input: '放进去', result: '做出来' },
-      btn: '免费领取这个助理',
-      items: [
-        {
-          skillId: 'hardware',
-          title: '五金批发',
-          problem: '表格写有货，但有些已经留给客人',
-          input: '库存表、未出货订单',
-          result: '15 种货算好可卖数量，1 种缺货、5 种低于安全库存',
-          img: './assets/skill-results/01-hardware.webp',
-          alt: '五金批发 库存助理 示范结果'
-        },
-        {
-          skillId: 'food',
-          title: '食品批发',
-          problem: '客人用 WhatsApp 下单，要自己一样一样打进销售单',
-          input: '客人的订单文字、货品表',
-          result: '8 样填好销售单草稿，7 个要问客人的问题自动写好',
-          img: './assets/skill-results/02-food.webp',
-          alt: '食品批发 接单助理 示范结果'
-        },
-        {
-          skillId: 'equipment',
-          title: '设备经销',
-          problem: '很多发票没收到钱，不知道先追谁',
-          input: '发票、收款记录',
-          result: '按优先顺序列出 7 个客户，催款消息也写好草稿',
-          img: './assets/skill-results/10-equipment.webp',
-          alt: '设备经销 收款助理 示范结果'
-        }
-      ]
-    },
-    en: {
-      heading: 'Demo cases: from messy sheets to a clear list',
-      disclaimer: 'These use demo data. The companies and numbers are fictional, not customer cases.',
-      badge: 'Demo',
-      labels: { problem: 'Problem', input: 'Put in', result: 'Result' },
-      btn: 'Get this assistant free',
-      items: [
-        {
-          skillId: 'hardware',
-          title: 'Hardware wholesale',
-          problem: 'The sheet says in stock, but some is already reserved',
-          input: 'Stock list, open orders',
-          result: '15 items with sellable quantity: 1 out of stock, 5 below safety level',
-          img: './assets/skill-results/01-hardware.webp',
-          alt: 'Hardware wholesale Inventory Assistant demo result'
-        },
-        {
-          skillId: 'food',
-          title: 'Food wholesale',
-          problem: 'Customers order on WhatsApp and every item is keyed in by hand',
-          input: 'Order message, product list',
-          result: '8 items in a draft sales order, 7 questions for the customer written out',
-          img: './assets/skill-results/02-food.webp',
-          alt: 'Food wholesale Order Assistant demo result'
-        },
-        {
-          skillId: 'equipment',
-          title: 'Equipment dealer',
-          problem: 'Many unpaid invoices, and no idea who to chase first',
-          input: 'Invoices, payment records',
-          result: '7 customers in order of priority, with draft reminder messages',
-          img: './assets/skill-results/10-equipment.webp',
-          alt: 'Equipment dealer Collections Assistant demo result'
-        }
-      ]
-    },
-    ms: {
-      heading: 'Contoh kes: daripada jadual bersepah kepada senarai yang jelas',
-      disclaimer: 'Contoh ini menggunakan data demo. Syarikat dan angka adalah rekaan, bukan kes pelanggan.',
-      badge: 'Demo',
-      labels: { problem: 'Masalah', input: 'Masukkan', result: 'Hasil' },
-      btn: 'Dapatkan pembantu ini percuma',
-      items: [
-        {
-          skillId: 'hardware',
-          title: 'Borong perkakasan',
-          problem: 'Jadual kata ada stok, tetapi sebahagian sudah ditempah',
-          input: 'Senarai stok, pesanan belum dihantar',
-          result: '15 barang dengan kuantiti boleh jual: 1 habis, 5 di bawah paras selamat',
-          img: './assets/skill-results/01-hardware.webp',
-          alt: 'Borong perkakasan Pembantu Stok contoh hasil'
-        },
-        {
-          skillId: 'food',
-          title: 'Borong makanan',
-          problem: 'Pelanggan pesan di WhatsApp dan setiap barang perlu ditaip sendiri',
-          input: 'Mesej pesanan, senarai produk',
-          result: '8 barang dalam draf pesanan jualan, 7 soalan untuk pelanggan sudah ditulis',
-          img: './assets/skill-results/02-food.webp',
-          alt: 'Borong makanan Pembantu Pesanan contoh hasil'
-        },
-        {
-          skillId: 'equipment',
-          title: 'Pengedar peralatan',
-          problem: 'Banyak invois belum dibayar, tidak tahu siapa perlu dihubungi dahulu',
-          input: 'Invois, rekod bayaran',
-          result: '7 pelanggan mengikut keutamaan, dengan draf mesej peringatan',
-          img: './assets/skill-results/10-equipment.webp',
-          alt: 'Pengedar peralatan Pembantu Kutipan contoh hasil'
-        }
-      ]
-    }
-  };
-
-  function renderDemoCases() {
-    const el = document.getElementById('demo-cases-block');
-    if (!el) return;
-    const lang = getLang();
-    const c = DEMO_CASES_COPY[lang] || DEMO_CASES_COPY.zh;
-    const skills = data.skills || [];
-    el.innerHTML = `
-      <div class="demo-cases-head">
-        <h3 class="demo-cases-title">${c.heading}</h3>
-        <p class="demo-cases-disclaimer">${c.disclaimer}</p>
-      </div>
-      <div class="demo-cases-grid">
-        ${c.items
-          .map((item) => {
-            const skillIdx = skills.findIndex((sk) => sk.id === item.skillId);
-            return `
-          <article class="demo-case-card">
-            <div class="demo-case-top">
-              <span class="demo-case-badge">${c.badge}</span>
-              <h4>${item.title}</h4>
-            </div>
-            <dl class="demo-case-rows">
-              <div class="demo-case-row"><dt>${c.labels.problem}</dt><dd>${item.problem}</dd></div>
-              <div class="demo-case-row"><dt>${c.labels.input}</dt><dd>${item.input}</dd></div>
-              <div class="demo-case-row is-result"><dt>${c.labels.result}</dt><dd>${item.result}</dd></div>
-            </dl>
-            <button type="button" class="demo-case-img-btn" data-zoom-src="${escapeAttr(item.img)}" data-zoom-alt="${escapeAttr(item.alt)}" aria-label="${escapeAttr(item.alt)}">
-              <img src="${escapeAttr(item.img)}" width="900" height="840" loading="lazy" alt="${escapeAttr(item.alt)}" />
-            </button>
-            <div class="demo-case-foot">
-              <button type="button" class="btn-primary demo-case-claim-btn" data-demo-skill-idx="${skillIdx}">${c.btn}</button>
-            </div>
-          </article>`;
-          })
-          .join('')}
-      </div>`;
-
-    el.querySelectorAll('.demo-case-img-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        openImageZoomLightbox(btn.dataset.zoomSrc, btn.dataset.zoomAlt);
-      });
-    });
-    el.querySelectorAll('.demo-case-claim-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.demoSkillIdx);
-        openClaimModal({ isAll: idx < 0, skillIdx: idx >= 0 ? idx : null, fromFlow: false, source: '示范案例' });
       });
     });
   }
@@ -4093,7 +3880,6 @@
   window._moreAiRerender = () => {
     renderSolutions();
     renderProjects();
-    renderDemoCases();
     renderFeaturedLibrary();
     renderCooperate();
     renderFaq();
@@ -4188,7 +3974,6 @@
   // Init
   renderSolutions();
   renderProjects();
-  renderDemoCases();
   renderFeaturedLibrary();
   renderCooperate();
   renderFaq();
