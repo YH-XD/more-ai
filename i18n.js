@@ -18,6 +18,7 @@
         cooperate: 'Partner'
       },
       freeBadge: 'Free',
+      adminLogin: 'Admin Login',
       headerCta: 'WhatsApp Us',
       floatWa: 'WhatsApp Us',
       heroEyebrow: 'MORE AI · Practical AI for Business',
@@ -171,6 +172,7 @@
         cooperate: 'Kerjasama'
       },
       freeBadge: 'Percuma',
+      adminLogin: 'Log Masuk Admin',
       headerCta: 'WhatsApp Kami',
       floatWa: 'WhatsApp Kami',
       heroEyebrow: 'MORE AI · Aplikasi AI Praktikal untuk Bisnes',
@@ -860,6 +862,7 @@
       setText(`mnav_${id}`, target, t.nav && t.nav[id], isZh);
     });
     setText('mnavFree', '.mnav-free-badge', t.freeBadge, isZh);
+    setText('mnavAdmin', '#mobile-nav-admin-label', t.adminLogin, isZh);
     setText('headerCta', '.site-header .nav-cta span', t.headerCta, isZh);
     setText('floatWa', '.wa-float-btn span', t.floatWa, isZh);
     setText('mBarClaim', '.m-bar-claim', lang === 'en' ? '🎁 Claim Free' : '🎁 Tebus Percuma', isZh);
