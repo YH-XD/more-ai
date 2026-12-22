@@ -41,8 +41,11 @@
   function openModal({ kicker, title, html, panelClass = '', hideFoot = false }) {
     const panel = modalBackdrop.querySelector('.modal-panel');
     if (panel) {
-      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal');
-      if (panelClass) panel.classList.add(panelClass);
+      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal');
+      if (panelClass) {
+        const classes = String(panelClass).trim().split(/\s+/).filter(Boolean);
+        if (classes.length) panel.classList.add(...classes);
+      }
     }
     modalKicker.textContent = kicker || '';
     modalTitle.textContent = title || '';
@@ -81,7 +84,12 @@
     document.body.style.overflow = '';
     activeClaimModalState = null;
     activeArticleId = null;
+    if (activeEventModal || eventDeepLinkActive) {
+      eventDeepLinkDismissed = true;
+      eventDeepLinkActive = false;
+    }
     activeEventModal = null;
+    activeEventStatusKind = null;
     if (eventWaRedirectTimer) {
       clearTimeout(eventWaRedirectTimer);
       eventWaRedirectTimer = null;
@@ -2602,7 +2610,18 @@
   // ==================== LATEST EVENTS SECTION & REGISTRATION MODAL ====================
   let loadedEvents = [];
   let activeEventModal = null;
+  let activeEventStatusKind = null; // 'loading' | 'not_found' | 'load_error' | null
   let eventWaRedirectTimer = null;
+  let eventDeepLinkActive = false;
+  let eventDeepLinkDismissed = false;
+  const requestedEventId = (() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('event') || '').trim();
+    } catch (_) {
+      return '';
+    }
+  })();
 
   const EVENTS_I18N = {
     zh: {
@@ -2612,6 +2631,12 @@
       mytSuffix: '（马来西亚时间）',
       registerBtn: '我要报名',
       modalKicker: '活动报名',
+      openingTitle: '正在打开报名表…',
+      openingDesc: '正在读取活动信息，请稍候。',
+      notFoundTitle: '活动已结束或不存在',
+      notFoundDesc: '此活动已结束或不存在。你可以关闭此窗口继续浏览 MORE AI 官网。',
+      loadErrorTitle: '暂时无法打开报名表',
+      loadErrorDesc: '读取活动信息失败，请稍后再试。',
       nameLabel: '姓名',
       namePh: '请输入你的姓名',
       phoneLabel: 'WhatsApp',
@@ -2646,6 +2671,12 @@
       mytSuffix: ' (MYT)',
       registerBtn: 'Register Now',
       modalKicker: 'Event Registration',
+      openingTitle: 'Opening registration form…',
+      openingDesc: 'Loading event details, please wait a moment.',
+      notFoundTitle: 'Event Unavailable',
+      notFoundDesc: 'This event has ended or does not exist. You can close this window to browse MORE AI.',
+      loadErrorTitle: 'Unable to Load Event',
+      loadErrorDesc: 'Failed to load event details. Please try again later.',
       nameLabel: 'Full Name',
       namePh: 'Enter your name',
       phoneLabel: 'WhatsApp',
@@ -2680,6 +2711,12 @@
       mytSuffix: ' (Waktu Malaysia)',
       registerBtn: 'Daftar Sekarang',
       modalKicker: 'Pendaftaran Acara',
+      openingTitle: 'Membuka borang pendaftaran…',
+      openingDesc: 'Sedang memuatkan maklumat acara, sila tunggu sebentar.',
+      notFoundTitle: 'Acara Tidak Tersedia',
+      notFoundDesc: 'Acara ini telah tamat atau tidak wujud. Anda boleh tutup tetingkap ini untuk melayari MORE AI.',
+      loadErrorTitle: 'Gagal Memuatkan Acara',
+      loadErrorDesc: 'Gagal memuatkan maklumat acara. Sila cuba lagi sebentar lagi.',
       nameLabel: 'Nama Penuh',
       namePh: 'Masukkan nama anda',
       phoneLabel: 'WhatsApp',
@@ -2944,13 +2981,67 @@
     eventWaRedirectTimer = setTimeout(() => {
       eventWaRedirectTimer = null;
       if (!modalBackdrop.hidden && activeEventModal && activeEventModal.id === ev.id) {
-        window.open(waHref, '_blank', 'noopener,noreferrer');
+        window.location.href = waHref;
       }
     }, 2000);
   }
 
+  function openEventStatusModal(kind) {
+    const copy = getEventsCopy();
+    activeEventModal = null;
+    activeEventStatusKind = kind;
+    const titleText =
+      kind === 'loading'
+        ? copy.openingTitle
+        : kind === 'not_found'
+          ? copy.notFoundTitle
+          : copy.loadErrorTitle;
+    const descText =
+      kind === 'loading'
+        ? copy.openingDesc
+        : kind === 'not_found'
+          ? copy.notFoundDesc
+          : copy.loadErrorDesc;
+
+    openModal({
+      kicker: copy.modalKicker,
+      title: titleText,
+      html: '',
+      panelClass: 'is-claim-modal is-event-modal',
+      hideFoot: true
+    });
+
+    modalBody.textContent = '';
+    const box = document.createElement('div');
+    box.className = 'event-status-box';
+
+    if (kind === 'loading') {
+      const spinner = document.createElement('div');
+      spinner.className = 'event-loading-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      box.appendChild(spinner);
+    }
+
+    const p = document.createElement('p');
+    p.className = 'event-status-desc';
+    p.textContent = descText;
+    box.appendChild(p);
+
+    if (kind !== 'loading') {
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-primary';
+      closeBtn.textContent = copy.closeBtn;
+      closeBtn.addEventListener('click', closeModal);
+      box.appendChild(closeBtn);
+    }
+
+    modalBody.appendChild(box);
+  }
+
   function openEventRegisterModal(ev, preserve = null) {
     const copy = getEventsCopy();
+    activeEventStatusKind = null;
     activeEventModal = ev;
     openModal({
       kicker: copy.modalKicker,
@@ -3178,25 +3269,56 @@
 
   function loadLatestEvents() {
     const webhookUrl = analyticsCfg && analyticsCfg.webhookUrl;
+    const hasDeepLink = Boolean(requestedEventId);
+
+    if (hasDeepLink) {
+      eventDeepLinkActive = true;
+      eventDeepLinkDismissed = false;
+      openEventStatusModal('loading');
+    }
+
     if (!webhookUrl) {
       setEventsVisible(false);
+      if (hasDeepLink && !eventDeepLinkDismissed) {
+        openEventStatusModal('load_error');
+      }
       return;
     }
+
     const url = `${webhookUrl}${webhookUrl.includes('?') ? '&' : '?'}action=events`;
     fetch(url)
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('HTTP ' + res.status))))
       .then((json) => {
-        if (json && json.ok && Array.isArray(json.events) && json.events.length > 0) {
-          loadedEvents = json.events;
-          renderEventsSection();
-        } else {
+        if (!json || !json.ok || !Array.isArray(json.events)) {
           loadedEvents = [];
           setEventsVisible(false);
+          if (hasDeepLink && !eventDeepLinkDismissed) {
+            openEventStatusModal('load_error');
+          }
+          return;
+        }
+        loadedEvents = json.events;
+        if (loadedEvents.length > 0) {
+          renderEventsSection();
+        } else {
+          setEventsVisible(false);
+        }
+
+        if (hasDeepLink && !eventDeepLinkDismissed) {
+          const match = loadedEvents.find((ev) => String(ev && ev.id) === requestedEventId);
+          if (match) {
+            openEventRegisterModal(match);
+          } else {
+            openEventStatusModal('not_found');
+          }
         }
       })
       .catch(() => {
         loadedEvents = [];
         setEventsVisible(false);
+        if (hasDeepLink && !eventDeepLinkDismissed) {
+          openEventStatusModal('load_error');
+        }
       });
   }
 
@@ -3212,7 +3334,9 @@
     renderLibrary();
     renderFooterSocials();
     renderEventsSection();
-    if (activeEventModal && !modalBackdrop.hidden) {
+    if (activeEventStatusKind && !modalBackdrop.hidden) {
+      openEventStatusModal(activeEventStatusKind);
+    } else if (activeEventModal && !modalBackdrop.hidden) {
       const ef = document.getElementById('event-reg-form');
       if (ef) {
         const answers = {};

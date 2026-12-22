@@ -7513,7 +7513,7 @@ html, body {
 .events-section {
   position: relative;
   background: #ffffff;
-  padding: 72px 0 64px;
+  padding: 72px 40px 64px;
   border-top: 1px solid var(--border);
 }
 
@@ -7706,8 +7706,40 @@ html, body {
 }
 
 .event-submit-btn {
-  flex: 1 1 180px;
+  flex: 1 1 auto;
+  min-width: 180px;
   justify-content: center;
+}
+
+.event-status-box {
+  text-align: center;
+  padding: 20px 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.event-status-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #52525b;
+}
+
+.event-loading-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #f4f4f6;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: eventSpin 0.8s linear infinite;
+}
+
+@keyframes eventSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .event-submit-btn:disabled {
@@ -7792,7 +7824,7 @@ html, body {
 
 @media (max-width: 768px) {
   .events-section {
-    padding: 44px 0 40px;
+    padding: 44px 18px 40px;
   }
   .events-grid {
     grid-template-columns: 1fr;
@@ -7808,7 +7840,10 @@ html, body {
     flex-direction: column;
   }
   .event-form-actions > * {
+    flex: 0 0 auto;
     width: 100%;
+    height: auto;
+    min-height: 46px;
     justify-content: center;
   }
 }
