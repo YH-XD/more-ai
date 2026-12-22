@@ -2924,6 +2924,49 @@
     if (mNav) mNav.hidden = !visible;
   }
 
+  function mountDefaultEventCover(posterWrap, titleText) {
+    posterWrap.textContent = '';
+    posterWrap.classList.add('is-default-cover');
+
+    const bgImg = document.createElement('img');
+    bgImg.className = 'event-poster is-default-bg';
+    bgImg.src = './assets/event-cover-default.jpg';
+    bgImg.alt = '';
+    bgImg.loading = 'lazy';
+    posterWrap.appendChild(bgImg);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'event-cover-overlay';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'event-cover-title';
+    const cleanTitle = String(titleText || '').trim();
+    if (cleanTitle.length > 22) titleEl.classList.add('is-long');
+    titleEl.textContent = cleanTitle;
+    overlay.appendChild(titleEl);
+    posterWrap.appendChild(overlay);
+  }
+
+  function buildEventCover(ev) {
+    const posterWrap = document.createElement('div');
+    posterWrap.className = 'event-poster-wrap';
+    const titleText = String(ev.title || '');
+
+    if (isSafeHttpUrl(ev.poster)) {
+      const img = document.createElement('img');
+      img.className = 'event-poster is-custom';
+      img.src = ev.poster.trim();
+      img.alt = titleText;
+      img.loading = 'lazy';
+      img.addEventListener('error', () => {
+        mountDefaultEventCover(posterWrap, titleText);
+      }, { once: true });
+      posterWrap.appendChild(img);
+    } else {
+      mountDefaultEventCover(posterWrap, titleText);
+    }
+    return posterWrap;
+  }
+
   function renderEventsSection() {
     const sec = document.getElementById('events');
     const grid = document.getElementById('events-grid');
@@ -2948,18 +2991,7 @@
     loadedEvents.forEach((ev) => {
       const card = document.createElement('article');
       card.className = 'event-card';
-
-      if (isSafeHttpUrl(ev.poster)) {
-        const posterWrap = document.createElement('div');
-        posterWrap.className = 'event-poster-wrap';
-        const img = document.createElement('img');
-        img.className = 'event-poster';
-        img.src = ev.poster.trim();
-        img.alt = String(ev.title || '');
-        img.loading = 'lazy';
-        posterWrap.appendChild(img);
-        card.appendChild(posterWrap);
-      }
+      card.appendChild(buildEventCover(ev));
 
       const body = document.createElement('div');
       body.className = 'event-card-body';
