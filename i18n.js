@@ -863,6 +863,8 @@
     });
     setText('mnavFree', '.mnav-free-badge', t.freeBadge, isZh);
     setText('mnavAdmin', '#mobile-nav-admin-label', t.adminLogin, isZh);
+    setAttr('dAdminTitle', '#header-admin-btn', 'title', t.adminLogin, isZh);
+    setAttr('dAdminAria', '#header-admin-btn', 'aria-label', t.adminLogin, isZh);
     setText('headerCta', '.site-header .nav-cta span', t.headerCta, isZh);
     setText('floatWa', '.wa-float-btn span', t.floatWa, isZh);
     setText('mBarClaim', '.m-bar-claim', lang === 'en' ? '🎁 Claim Free' : '🎁 Tebus Percuma', isZh);
