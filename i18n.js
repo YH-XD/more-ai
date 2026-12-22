@@ -996,17 +996,18 @@
     });
     setAttr('libSearch', '#library-search', 'placeholder', t.libSearch, isZh);
 
-    // B3: Update all wa.me direct links to current language greeting
+    // B3: Update all wa.me direct links to current language greeting (preserving partner attribution code)
     const waNum = (window.KAIGE_DATA && window.KAIGE_DATA.config && window.KAIGE_DATA.config.whatsappNumber) || '601140535139';
-    const greeting =
+    const baseGreeting =
       lang === 'en'
         ? "Hi, I'd like to know more about MORE AI."
         : lang === 'ms'
           ? 'Hi, saya nak tahu lebih lanjut tentang MORE AI.'
           : (window.KAIGE_DATA && window.KAIGE_DATA.config && window.KAIGE_DATA.config.whatsappDefaultText) || '';
+    const greeting = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(baseGreeting) : baseGreeting;
     const langWaHref = `https://wa.me/${waNum}?text=${encodeURIComponent(greeting)}`;
-    document.querySelectorAll('a[href*="wa.me"]').forEach((a, i) => {
-      setAttr(`waHref_${i}`, a, 'href', langWaHref, isZh);
+    document.querySelectorAll('a[href*="wa.me"]').forEach((a) => {
+      a.setAttribute('href', langWaHref);
     });
 
     // B5: Translate aria-labels & image alts

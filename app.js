@@ -810,18 +810,30 @@
     return window.__MORE_AI_LANG__ || 'zh';
   }
 
+  function withPartnerCode(text) {
+    return typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(text) : text;
+  }
+
   function getDefaultGreeting() {
     const lang = getLang();
-    if (lang === 'en') return "Hi, I'd like to know more about MORE AI.";
-    if (lang === 'ms') return 'Hi, saya nak tahu lebih lanjut tentang MORE AI.';
-    return data.config.whatsappDefaultText;
+    const base =
+      lang === 'en'
+        ? "Hi, I'd like to know more about MORE AI."
+        : lang === 'ms'
+          ? 'Hi, saya nak tahu lebih lanjut tentang MORE AI.'
+          : data.config.whatsappDefaultText;
+    return withPartnerCode(base);
   }
 
   function getClaimGreeting() {
     const lang = getLang();
-    if (lang === 'en') return "Hi, I'd like to claim the MORE AI industry AI assistant.";
-    if (lang === 'ms') return 'Hi, saya nak tebus Pembantu AI industri MORE AI.';
-    return 'Hi，我想领取 MORE AI 的行业 AI 助理。';
+    const base =
+      lang === 'en'
+        ? "Hi, I'd like to claim the MORE AI industry AI assistant."
+        : lang === 'ms'
+          ? 'Hi, saya nak tebus Pembantu AI industri MORE AI.'
+          : 'Hi，我想领取 MORE AI 的行业 AI 助理。';
+    return withPartnerCode(base);
   }
 
   function getDefaultWaUrl() {
@@ -2054,11 +2066,16 @@
       }
 
       if (analyticsCfg.webhookUrl) {
+        const ref = typeof window.getMoreAiRef === 'function' ? window.getMoreAiRef() : null;
+        const partnerSlug = ref && ref.slug ? ref.slug : '';
+        const rawLabel = String(label || '');
+        const labeled = partnerSlug && !rawLabel.startsWith(`[${partnerSlug}]`) ? `[${partnerSlug}] ${rawLabel}` : rawLabel;
         const payload = JSON.stringify({
           time: now,
           type,
           id: String(id || '').slice(0, 120),
-          label: String(label || '').slice(0, 200),
+          label: labeled.slice(0, 200),
+          partner: partnerSlug,
           visitor_id: ctx.visitor_id,
           session_id: ctx.session_id,
           is_new: ctx.is_new,
