@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NH7YE132JD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-NH7YE132JD');
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23151515'/%3E%3Cpath d='M14 46V19.5c0-2.2 2.7-3.3 4.2-1.6L32 33.5l13.8-15.6c1.5-1.7 4.2-.6 4.2 1.6V46' fill='none' stroke='%23FFFFFF' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='14' r='5.5' fill='%23FFC107'/%3E%3C/svg%3E" />
+  <title>Pustaka Prompt Bisnes MORE AI · 48 Prompt | MORE AI</title>
+  <meta name="description" content="48 prompt siap guna untuk WhatsApp CS, skrip video pendek, demo solusi, AI Skill dan Sheets." />
+  <link rel="canonical" href="https://moreai.my/articles/ms/moreai-prompt-library/" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://moreai.my/articles/moreai-prompt-library/" />
+  <link rel="alternate" hreflang="en" href="https://moreai.my/articles/en/moreai-prompt-library/" />
+  <link rel="alternate" hreflang="ms" href="https://moreai.my/articles/ms/moreai-prompt-library/" />
+  <link rel="alternate" hreflang="x-default" href="https://moreai.my/articles/moreai-prompt-library/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="MORE AI" />
+  <meta property="og:title" content="Pustaka Prompt Bisnes MORE AI · 48 Prompt | MORE AI" />
+  <meta property="og:description" content="48 prompt siap guna untuk WhatsApp CS, skrip video pendek, demo solusi, AI Skill dan Sheets." />
+  <meta property="og:url" content="https://moreai.my/articles/ms/moreai-prompt-library/" />
+  <meta property="og:image" content="https://moreai.my/assets/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Pustaka Prompt Bisnes MORE AI · 48 Prompt",
+  "description": "48 prompt siap guna untuk WhatsApp CS, skrip video pendek, demo solusi, AI Skill dan Sheets.",
+  "inLanguage": "ms",
+  "url": "https://moreai.my/articles/ms/moreai-prompt-library/",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://moreai.my/articles/ms/moreai-prompt-library/"
+  },
+  "image": "https://moreai.my/assets/og-cover.jpg",
+  "publisher": {
+    "@type": "Organization",
+    "name": "MORE AI",
+    "url": "https://moreai.my/"
+  }
+}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F6F7;
+      --card: #FFFFFF;
+      --ink: #151515;
+      --muted: #52525B;
+      --border: #E4E4E7;
+      --gold: #FFC107;
+      --gold-text: #8A6500;
+      --gold-soft: #FFF9E6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    body {
+      font-family: "Noto Sans SC", "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #151515;
+      border-bottom: 2px solid var(--gold);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand img {
+      height: 34px;
+      width: auto;
+      display: block;
+      border-radius: 6px;
+    }
+    .top-nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-link {
+      color: #F4F4F5;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .top-link:hover {
+      color: var(--gold);
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: #27272A;
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .lang-link {
+      text-decoration: none;
+      color: #D4D4D8;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      line-height: 1;
+    }
+    .lang-link.is-active {
+      background: var(--gold);
+      color: #151515;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 30px;
+      box-shadow: 0 12px 32px rgba(21, 21, 21, 0.06);
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #7A5900;
+      font-size: 13px;
+      font-weight: 800;
+      margin: 0 0 12px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.28;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+    .article-meta span {
+      display: inline-flex;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #F4F4F6;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .article-lead {
+      margin: 0 0 24px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--gold-soft);
+      border: 1px solid #FDE68A;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #27272A;
+      font-weight: 500;
+    }
+    .article-sec {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid #F1F1F3;
+    }
+    .article-sec:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+    .article-sec h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.38;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .article-sec p {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      color: #27272A;
+    }
+    .article-sec ul {
+      margin: 0 0 12px;
+      padding-left: 20px;
+      color: #27272A;
+    }
+    .article-sec li {
+      margin-bottom: 8px;
+      font-size: 15.5px;
+    }
+    .article-tip {
+      margin-top: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: #FAFAFA;
+      border-left: 4px solid var(--gold);
+      font-size: 14.5px;
+      color: #3F3F46;
+    }
+    .prompt-group {
+      margin-top: 26px;
+    }
+    .prompt-group-title {
+      margin: 0 0 12px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .prompt-card {
+      padding: 16px;
+      border-radius: 14px;
+      background: #FAFAFA;
+      border: 1px solid var(--border);
+    }
+    .prompt-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .prompt-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .prompt-title em {
+      font-style: normal;
+      color: var(--gold-text);
+      margin-right: 4px;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #D4D4D8;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .copy-btn:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+    .prompt-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #27272A;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .article-cta-box {
+      margin-top: 34px;
+      padding: 24px 22px;
+      border-radius: 18px;
+      background: #151515;
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 193, 7, 0.45);
+    }
+    .article-cta-box h2 {
+      margin: 0 0 16px;
+      font-size: 19px;
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+    .article-cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .cta-btn-gold {
+      background: var(--gold);
+      color: #151515;
+    }
+    .cta-btn-gold:hover {
+      filter: brightness(0.96);
+    }
+    .cta-btn-outline {
+      background: #27272A;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .cta-btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .dir-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 18px rgba(21, 21, 21, 0.04);
+    }
+    .dir-item h2 {
+      margin: 8px 0 6px;
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+    .dir-item h2 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .dir-item h2 a:hover {
+      color: var(--gold-text);
+    }
+    .dir-item p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .dir-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid #F4F4F6;
+    }
+    .dir-read-link {
+      font-size: 14px;
+      font-weight: 800;
+      color: #151515;
+      text-decoration: none;
+    }
+    .dir-read-link:hover {
+      color: var(--gold-text);
+    }
+    .dir-lang-pills {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .dir-lang-pills a {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #F4F4F6;
+      color: #3F3F46;
+      text-decoration: none;
+    }
+    .dir-lang-pills a:hover {
+      background: var(--gold);
+      color: #151515;
+    }
+    @media (max-width: 720px) {
+      .article-card { padding: 22px 18px; }
+      .dir-grid { grid-template-columns: 1fr; }
+      .brand img { height: 28px; }
+      .top-link { font-size: 13px; }
+      .lang-link { padding: 5px 8px; font-size: 12px; }
+      .article-cta-actions .cta-btn { width: 100%; }
+    }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="../../../" class="brand" aria-label="MORE AI">
+          <img src="../../../assets/more-ai-header-logo.jpg" alt="MORE AI" />
+        </a>
+        <nav class="top-nav-links" aria-label="Breadcrumb">
+          <a href="../../../" class="top-link">← Kembali ke Utama</a>
+          <a href="../../" class="top-link">Semua Artikel</a>
+        </nav>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a href="../../moreai-prompt-library/" class="lang-link">中</a>
+        <a href="../../en/moreai-prompt-library/" class="lang-link">EN</a>
+        <a href="../../ms/moreai-prompt-library/" class="lang-link is-active">BM</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="article-card">
+      <p class="kicker">48 · Salin</p>
+      <h1>Pustaka Prompt Bisnes MORE AI · 48 Prompt</h1>
+      <div class="article-meta"><span>Karya Asli MORE AI</span><span>48 Prompt Bisnes</span><span>Salin Satu Klik</span></div>
+<p class="article-lead">48 arahan praktikal yang disusun khusus untuk senario MORE AI, merangkumi khidmat pelanggan AI WhatsApp, skrip video pendek AI, demo penyelesaian &amp; pengkomersialan AI Skill, serta operasi harian dan susulan Google Sheets. Klik penjuru kanan atas untuk salin serta-merta.</p>
+<section class="prompt-group"><h2 class="prompt-group-title">Modul 1: Khidmat Pelanggan AI WhatsApp &amp; Susulan Pelanggan (12 Prompt)</h2><div class="prompt-list">
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#01</em> Balasan Sambutan Pertama WhatsApp</span>
+              <button type="button" class="copy-btn" data-copy="Anda ialah pembantu khidmat pelanggan WhatsApp untuk (nama jenama). Pelanggan menghantar (kata kunci/soalan). Sila tulis satu balasan mesra dan ringkas dalam 3 baris maksimum: mulakan dengan sapaan sopan, jawab persoalan utama secara ringkas, dan tanya industri atau keperluan khusus mereka secara semula jadi.">Salin</button>
+            </div>
+            <p class="prompt-text">Anda ialah pembantu khidmat pelanggan WhatsApp untuk (nama jenama). Pelanggan menghantar (kata kunci/soalan). Sila tulis satu balasan mesra dan ringkas dalam 3 baris maksimum: mulakan dengan sapaan sopan, jawab persoalan utama secara ringkas, dan tanya industri atau keperluan khusus mereka secara semula jadi.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#02</em> Susun Pangkalan Pengetahuan FAQ Kerap</span>
+              <button type="button" class="copy-btn" data-copy="Susunkan penerangan produk yang berselerak di bawah ini menjadi 15 pasangan soal jawab yang sesuai terus digunakan oleh AI CS WhatsApp: (tampal penerangan). Hadkan setiap jawapan di bawah 80 patah perkataan supaya mudah dibaca dengan pantas pada skrin telefon.">Salin</button>
+            </div>
+            <p class="prompt-text">Susunkan penerangan produk yang berselerak di bawah ini menjadi 15 pasangan soal jawab yang sesuai terus digunakan oleh AI CS WhatsApp: (tampal penerangan). Hadkan setiap jawapan di bawah 80 patah perkataan supaya mudah dibaca dengan pantas pada skrin telefon.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#03</em> Skrip Panduan Daftar Acara Automatik</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan bertanya tentang (nama acara/sesi perkongsian) melalui WhatsApp. Sila tulis balasan yang ringkas dan jelas, nyatakan tarikh dan masa, manfaat utama, kedudukan pautan pendaftaran, dan ingatkan mereka supaya balas &quot;Sudah Daftar&quot; selepas mengisi borang untuk pengesahan kami.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan bertanya tentang (nama acara/sesi perkongsian) melalui WhatsApp. Sila tulis balasan yang ringkas dan jelas, nyatakan tarikh dan masa, manfaat utama, kedudukan pautan pendaftaran, dan ingatkan mereka supaya balas &quot;Sudah Daftar&quot; selepas mengisi borang untuk pengesahan kami.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#04</em> Skrip Peralihan Lancar ke Staf Manusia</span>
+              <button type="button" class="copy-btn" data-copy="Apabila AI CS WhatsApp menerima permintaan sebut harga khas, aduan, atau soalan di luar pangkalan pengetahuan, sila reka 3 versi skrip peralihan &quot;serah kepada staf manusia&quot; yang sopan dan semula jadi supaya pelanggan rasa dihargai dan jelas siapa yang akan menghubungi mereka selepas ini.">Salin</button>
+            </div>
+            <p class="prompt-text">Apabila AI CS WhatsApp menerima permintaan sebut harga khas, aduan, atau soalan di luar pangkalan pengetahuan, sila reka 3 versi skrip peralihan &quot;serah kepada staf manusia&quot; yang sopan dan semula jadi supaya pelanggan rasa dihargai dan jelas siapa yang akan menghubungi mereka selepas ini.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#05</em> Susulan Sopan untuk Pelanggan Belum Mendaftar</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan ini menerima pautan pendaftaran di WhatsApp dua hari lalu, tetapi Google Sheets menunjukkan pendaftaran masih belum lengkap. Sila tulis 2 mesej susulan yang lembut dan tidak mendesak, setiap satu tidak melebihi 55 patah perkataan.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan ini menerima pautan pendaftaran di WhatsApp dua hari lalu, tetapi Google Sheets menunjukkan pendaftaran masih belum lengkap. Sila tulis 2 mesej susulan yang lembut dan tidak mendesak, setiap satu tidak melebihi 55 patah perkataan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#06</em> Pengesahan Masa Temu Janji Konsultasi</span>
+              <button type="button" class="copy-btn" data-copy="Sila tulis satu templat mesej pengesahan temu janji WhatsApp yang mengandungi: nama panggilan pelanggan, tarikh dan masa temu janji (Waktu Malaysia), pautan mesyuarat Google Meet, serta 2 soalan ringkas yang boleh disediakan sebelum sesi bermula.">Salin</button>
+            </div>
+            <p class="prompt-text">Sila tulis satu templat mesej pengesahan temu janji WhatsApp yang mengandungi: nama panggilan pelanggan, tarikh dan masa temu janji (Waktu Malaysia), pautan mesyuarat Google Meet, serta 2 soalan ringkas yang boleh disediakan sebelum sesi bermula.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#07</em> Peringatan Mesra 2 Jam Sebelum Sesi</span>
+              <button type="button" class="copy-btn" data-copy="Tulis satu mesej peringatan WhatsApp sebelum sesi konsultasi dengan nada santai dan mesra, sertakan kedudukan pautan mesyuarat serta nota &quot;jika perlu tukar masa, terus balas mesej ini&quot;.">Salin</button>
+            </div>
+            <p class="prompt-text">Tulis satu mesej peringatan WhatsApp sebelum sesi konsultasi dengan nada santai dan mesra, sertakan kedudukan pautan mesyuarat serta nota &quot;jika perlu tukar masa, terus balas mesej ini&quot;.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#08</em> Sapaan Mengaktifkan Semula Pelanggan Lama</span>
+              <button type="button" class="copy-btn" data-copy="Sudah dua minggu sejak kali terakhir berhubung dengan (nama panggilan) di WhatsApp. Berdasarkan (kajian kes baharu terkini atau kemas kini alat praktikal), tulis satu mesej sapaan semula jadi di bawah 60 patah perkataan untuk membuka kembali perbualan.">Salin</button>
+            </div>
+            <p class="prompt-text">Sudah dua minggu sejak kali terakhir berhubung dengan (nama panggilan) di WhatsApp. Berdasarkan (kajian kes baharu terkini atau kemas kini alat praktikal), tulis satu mesej sapaan semula jadi di bawah 60 patah perkataan untuk membuka kembali perbualan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#09</em> Templat Khidmat Pelanggan Dwibahasa Melayu-Inggeris</span>
+              <button type="button" class="copy-btn" data-copy="Sila olah semula balasan khidmat pelanggan WhatsApp dalam Bahasa Melayu di bawah ini ke dalam Bahasa Inggeris yang semula jadi dan mesra (sesuai dengan gaya komunikasi bisnes di Malaysia), kekalkan ringkas dan tidak kaku: (tampal teks Bahasa Melayu).">Salin</button>
+            </div>
+            <p class="prompt-text">Sila olah semula balasan khidmat pelanggan WhatsApp dalam Bahasa Melayu di bawah ini ke dalam Bahasa Inggeris yang semula jadi dan mesra (sesuai dengan gaya komunikasi bisnes di Malaysia), kekalkan ringkas dan tidak kaku: (tampal teks Bahasa Melayu).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#10</em> Ringkasan Pantas Keperluan Pelanggan</span>
+              <button type="button" class="copy-btn" data-copy="Sila sarikan rekod chat WhatsApp di bawah menjadi satu baris ringkasan yang sesuai dimasukkan ke dalam Google Sheets: Nama Pelanggan | Industri | Titik Sakit Utama | Tahap Minat (Tinggi/Sederhana/Rendah) | Cadangan Langkah Seterusnya: (tampal rekod).">Salin</button>
+            </div>
+            <p class="prompt-text">Sila sarikan rekod chat WhatsApp di bawah menjadi satu baris ringkasan yang sesuai dimasukkan ke dalam Google Sheets: Nama Pelanggan | Industri | Titik Sakit Utama | Tahap Minat (Tinggi/Sederhana/Rendah) | Cadangan Langkah Seterusnya: (tampal rekod).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#11</em> Ucapan Terima Kasih &amp; Bahan Selepas Sesi Perkongsian</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan baru sahaja selesai menyertai sesi perkongsian MORE AI dalam talian/fizikal kami. Sila tulis mesej susulan WhatsApp selepas sesi: ucapkan terima kasih kerana hadir, lampirkan pautan pustaka bahan, dan jemput peserta yang mahu bincang aliran kerja khusus untuk terus balas bagi menempah sesi.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan baru sahaja selesai menyertai sesi perkongsian MORE AI dalam talian/fizikal kami. Sila tulis mesej susulan WhatsApp selepas sesi: ucapkan terima kasih kerana hadir, lampirkan pautan pustaka bahan, dan jemput peserta yang mahu bincang aliran kerja khusus untuk terus balas bagi menempah sesi.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#12</em> Balasan Tenang untuk Kebimbangan Harga</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan bertanya di WhatsApp &quot;adakah membina satu aliran AI akan menelan kos yang mahal&quot;. Sila tulis balasan ikhlas di bawah 90 patah perkataan: jelaskan bahawa kita akan mula menguji satu senario kecil yang spesifik dahulu dan menilai mengikut keperluan sebenar, tanpa memaksa pelaburan bajet besar sekaligus.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan bertanya di WhatsApp &quot;adakah membina satu aliran AI akan menelan kos yang mahal&quot;. Sila tulis balasan ikhlas di bawah 90 patah perkataan: jelaskan bahawa kita akan mula menguji satu senario kecil yang spesifik dahulu dan menilai mengikut keperluan sebenar, tanpa memaksa pelaburan bajet besar sekaligus.</p>
+          </div></div></section>
+<section class="prompt-group"><h2 class="prompt-group-title">Modul 2: Topik, Skrip &amp; Penghasilan Kandungan Video Pendek AI (12 Prompt)</h2><div class="prompt-list">
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#13</em> Topik Video Pendek Titik Sakit Pemilik Bisnes</span>
+              <button type="button" class="copy-btn" data-copy="Penonton saya ialah PKS dan usahawan di Malaysia. Berpandukan empat fokus iaitu &quot;khidmat pelanggan WhatsApp, kecekapan operasi pasukan, susulan pelanggan, dan pengewangan AI&quot;, jana 20 topik video pendek yang dekat dengan realiti harian, setiap satu disertakan 1 ayat isi teras.">Salin</button>
+            </div>
+            <p class="prompt-text">Penonton saya ialah PKS dan usahawan di Malaysia. Berpandukan empat fokus iaitu &quot;khidmat pelanggan WhatsApp, kecekapan operasi pasukan, susulan pelanggan, dan pengewangan AI&quot;, jana 20 topik video pendek yang dekat dengan realiti harian, setiap satu disertakan 1 ayat isi teras.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#14</em> Skrip Pertuturan Video Pendek 60 Saat</span>
+              <button type="button" class="copy-btn" data-copy="Berdasarkan topik (topik), tulis satu skrip pertuturan 60 saat sekitar 260 patah perkataan. Susun ikut empat bahagian: &quot;terus sentuh masalah harian → rungkai aliran kerja AI → simpulkan nilai dalam satu ayat → ajak komen atau klik WhatsApp di profil untuk berbual&quot;.">Salin</button>
+            </div>
+            <p class="prompt-text">Berdasarkan topik (topik), tulis satu skrip pertuturan 60 saat sekitar 260 patah perkataan. Susun ikut empat bahagian: &quot;terus sentuh masalah harian → rungkai aliran kerja AI → simpulkan nilai dalam satu ayat → ajak komen atau klik WhatsApp di profil untuk berbual&quot;.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#15</em> Ayat Pembukaan Penahan Perhatian 3 Saat Pertama</span>
+              <button type="button" class="copy-btn" data-copy="Untuk tema (tema), tulis masing-masing 3 ayat pembukaan semula jadi di bawah 15 patah perkataan menggunakan tiga gaya berbeza: &quot;soalan situasi harian&quot;, &quot;perbandingan kecekapan&quot;, dan &quot;pandangan luar kebiasaan&quot;.">Salin</button>
+            </div>
+            <p class="prompt-text">Untuk tema (tema), tulis masing-masing 3 ayat pembukaan semula jadi di bawah 15 patah perkataan menggunakan tiga gaya berbeza: &quot;soalan situasi harian&quot;, &quot;perbandingan kecekapan&quot;, dan &quot;pandangan luar kebiasaan&quot;.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#16</em> Storyboard Video Demo Kajian Kes</span>
+              <button type="button" class="copy-btn" data-copy="Saya mahu merakam satu video demo 45 saat yang menunjukkan &quot;WhatsApp hantar pautan pendaftaran secara automatik dan selaraskan ke Google Sheets&quot;. Sila bantu tulis skrip storyboard dalam format (Paparan Kamera | Isi Demo Skrin | Skrip Pertuturan).">Salin</button>
+            </div>
+            <p class="prompt-text">Saya mahu merakam satu video demo 45 saat yang menunjukkan &quot;WhatsApp hantar pautan pendaftaran secara automatik dan selaraskan ke Google Sheets&quot;. Sila bantu tulis skrip storyboard dalam format (Paparan Kamera | Isi Demo Skrin | Skrip Pertuturan).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#17</em> Tukar Teks Bertulis kepada Skrip Bercakap Santai</span>
+              <button type="button" class="copy-btn" data-copy="Olah semula pengenalan yang agak formal di bawah ini menjadi skrip bercakap di depan kamera yang santai, ayat pendek, dan kedengaran seperti berkongsi secara berdepan dengan rakan: (tampal teks).">Salin</button>
+            </div>
+            <p class="prompt-text">Olah semula pengenalan yang agak formal di bawah ini menjadi skrip bercakap di depan kamera yang santai, ayat pendek, dan kedengaran seperti berkongsi secara berdepan dengan rakan: (tampal teks).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#18</em> Perancangan Siri Video (5 Episod)</span>
+              <button type="button" class="copy-btn" data-copy="Mengikut gaya &quot;Dari Belajar AI ke Mencipta Nilai Bisnes&quot; dan &quot;Dari Pembantu AI ke Pendapatan Berterusan&quot;, bantu saya rancang 5 episod lagi tema video pendek bersiri untuk pemilik PKS dan jurulatih, lengkap dengan kesimpulan teras setiap episod.">Salin</button>
+            </div>
+            <p class="prompt-text">Mengikut gaya &quot;Dari Belajar AI ke Mencipta Nilai Bisnes&quot; dan &quot;Dari Pembantu AI ke Pendapatan Berterusan&quot;, bantu saya rancang 5 episod lagi tema video pendek bersiri untuk pemilik PKS dan jurulatih, lengkap dengan kesimpulan teras setiap episod.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#19</em> Tajuk Besar Kulit Video Pendek</span>
+              <button type="button" class="copy-btn" data-copy="Berdasarkan skrip video ini: (tampal skrip), cadangkan 6 set tajuk ringkas dua baris (atas dan bawah) untuk kulit video (tajuk utama maksimum 8 patah perkataan, subtajuk maksimum 10 patah perkataan) yang jelas dan menarik perhatian tanpa bunyi melampau.">Salin</button>
+            </div>
+            <p class="prompt-text">Berdasarkan skrip video ini: (tampal skrip), cadangkan 6 set tajuk ringkas dua baris (atas dan bawah) untuk kulit video (tajuk utama maksimum 8 patah perkataan, subtajuk maksimum 10 patah perkataan) yang jelas dan menarik perhatian tanpa bunyi melampau.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#20</em> Olah Semula Skrip Video kepada Karusel Bergambar</span>
+              <button type="button" class="copy-btn" data-copy="Tukar skrip video pendek ini menjadi satu hantaran karusel 5 slaid yang padat ilmu untuk Facebook atau Instagram; berikan tajuk kecil dan isi ringkas di bawah 70 patah perkataan bagi setiap slaid: (tampal skrip).">Salin</button>
+            </div>
+            <p class="prompt-text">Tukar skrip video pendek ini menjadi satu hantaran karusel 5 slaid yang padat ilmu untuk Facebook atau Instagram; berikan tajuk kecil dan isi ringkas di bawah 70 patah perkataan bagi setiap slaid: (tampal skrip).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#21</em> Kapsyen Momen Belakang Tabir Acara</span>
+              <button type="button" class="copy-btn" data-copy="Hari ini kami baru selesai menganjurkan satu sesi perkongsian MORE AI dengan suasana yang sangat meriah, dan semua peserta mempraktikkan (topik) bersama-sama. Sila tulis 3 versi kapsyen sesuai untuk Facebook / Instagram / WhatsApp Status (satu versi pendek, sederhana, dan panjang).">Salin</button>
+            </div>
+            <p class="prompt-text">Hari ini kami baru selesai menganjurkan satu sesi perkongsian MORE AI dengan suasana yang sangat meriah, dan semua peserta mempraktikkan (topik) bersama-sama. Sila tulis 3 versi kapsyen sesuai untuk Facebook / Instagram / WhatsApp Status (satu versi pendek, sederhana, dan panjang).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#22</em> Balasan Ruangan Komen untuk Tarik Prospek</span>
+              <button type="button" class="copy-btn" data-copy="Di ruangan komen video ada penonton bertanya &quot;macam mana nak belajar&quot;, &quot;sesuai untuk bisnes F&amp;B/pendidikan tak&quot;, dan &quot;macam mana nak hubungi anda&quot;. Sila tulis 2 balasan mesra bagi setiap soalan yang memberi tip berguna serta mengajak mereka klik pautan untuk berbincang kerjasama.">Salin</button>
+            </div>
+            <p class="prompt-text">Di ruangan komen video ada penonton bertanya &quot;macam mana nak belajar&quot;, &quot;sesuai untuk bisnes F&amp;B/pendidikan tak&quot;, dan &quot;macam mana nak hubungi anda&quot;. Sila tulis 2 balasan mesra bagi setiap soalan yang memberi tip berguna serta mengajak mereka klik pautan untuk berbincang kerjasama.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#23</em> Prompt Visual / B-roll AI</span>
+              <button type="button" class="copy-btn" data-copy="Untuk 5 bahagian dalam skrip video ini, sediakan satu deskripsi penjanaan visual dalam Bahasa Inggeris yang ringkas bagi setiap bahagian dengan gaya konsisten pejabat moden yang bersih, cerah, dan sentuhan aksen oren hangat: (tampal skrip).">Salin</button>
+            </div>
+            <p class="prompt-text">Untuk 5 bahagian dalam skrip video ini, sediakan satu deskripsi penjanaan visual dalam Bahasa Inggeris yang ringkas bagi setiap bahagian dengan gaya konsisten pejabat moden yang bersih, cerah, dan sentuhan aksen oren hangat: (tampal skrip).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#24</em> Semakan &amp; Penambahbaikan Sari Kata Dwibahasa</span>
+              <button type="button" class="copy-btn" data-copy="Sila semak sari kata video pendek di bawah ini dan baiki pemotongan ayat yang terlalu panjang supaya setiap baris tidak melebihi 8–10 patah perkataan dan selesa dibaca pada skrin telefon menegak: (tampal sari kata).">Salin</button>
+            </div>
+            <p class="prompt-text">Sila semak sari kata video pendek di bawah ini dan baiki pemotongan ayat yang terlalu panjang supaya setiap baris tidak melebihi 8–10 patah perkataan dan selesa dibaca pada skrin telefon menegak: (tampal sari kata).</p>
+          </div></div></section>
+<section class="prompt-group"><h2 class="prompt-group-title">Modul 3: AI Jual &gt; Guna · Demo Penyelesaian &amp; Pengkomersialan AI Skill (12 Prompt)</h2><div class="prompt-list">
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#25</em> Skrip Demo Langsung 3 Minit</span>
+              <button type="button" class="copy-btn" data-copy="Saya mahu membuat demo secara langsung kepada seorang pemilik bisnes (industri) tentang (AI CS / AI PA / helaian susulan). Sila tulis aliran demo 3 minit: apakah 1 soalan pertama untuk ditanya, 2 langkah operasi untuk ditunjukkan, dan ayat penutup untuk mengajak mereka mencuba.">Salin</button>
+            </div>
+            <p class="prompt-text">Saya mahu membuat demo secara langsung kepada seorang pemilik bisnes (industri) tentang (AI CS / AI PA / helaian susulan). Sila tulis aliran demo 3 minit: apakah 1 soalan pertama untuk ditanya, 2 langkah operasi untuk ditunjukkan, dan ayat penutup untuk mengajak mereka mencuba.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#26</em> Pecahkan SOP Pakar kepada AI Skill</span>
+              <button type="button" class="copy-btn" data-copy="Saya seorang (jurulatih/perunding/pakar industri) yang biasa membantu pelanggan melakukan (servis khusus) mengikut aliran berikut: (tampal langkah). Sila bantu pecahkan kaedah ini menjadi struktur AI Skill yang boleh didemo dan diserahkan (item input, peraturan pemprosesan, templat output).">Salin</button>
+            </div>
+            <p class="prompt-text">Saya seorang (jurulatih/perunding/pakar industri) yang biasa membantu pelanggan melakukan (servis khusus) mengikut aliran berikut: (tampal langkah). Sila bantu pecahkan kaedah ini menjadi struktur AI Skill yang boleh didemo dan diserahkan (item input, peraturan pemprosesan, templat output).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#27</em> Cadangan Penyelesaian Satu Halaman</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan berada dalam industri (industri) dan kini tersekat pada (titik sakit). Sila hasilkan satu kertas cadangan ringkas satu halaman: titik sakit semasa, 1 aliran AI yang disyorkan untuk diuji dahulu, kandungan serahan, tempoh percubaan, dan perubahan yang dijangka.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan berada dalam industri (industri) dan kini tersekat pada (titik sakit). Sila hasilkan satu kertas cadangan ringkas satu halaman: titik sakit semasa, 1 aliran AI yang disyorkan untuk diuji dahulu, kandungan serahan, tempoh percubaan, dan perubahan yang dijangka.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#28</em> Terjemahkan Fungsi Teknikal kepada Nilai Bisnes</span>
+              <button type="button" class="copy-btn" data-copy="Sila terjemahkan istilah fungsi ini (seperti pencetus kata kunci, penyelarasan borang, sambungan kalendar, aliran kerja prompt) kepada manfaat harian yang terus difahami pemilik PKS dalam bahasa mudah, setiap satu tidak melebihi 35 patah perkataan.">Salin</button>
+            </div>
+            <p class="prompt-text">Sila terjemahkan istilah fungsi ini (seperti pencetus kata kunci, penyelarasan borang, sambungan kalendar, aliran kerja prompt) kepada manfaat harian yang terus difahami pemilik PKS dalam bahasa mudah, setiap satu tidak melebihi 35 patah perkataan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#29</em> Reka Pelan Percubaan Berhalangan Rendah</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan masih teragak-agak untuk guna AI secara menyeluruh. Sila bantu saya reka satu pelan permulaan ringan &quot;pilih 1 senario teras dahulu dan uji jalan selama 7 hari&quot;, nyatakan kandungan yang termasuk dan kriteria penerimaan.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan masih teragak-agak untuk guna AI secara menyeluruh. Sila bantu saya reka satu pelan permulaan ringan &quot;pilih 1 senario teras dahulu dan uji jalan selama 7 hari&quot;, nyatakan kandungan yang termasuk dan kriteria penerimaan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#30</em> Idea Produk Pendamping AI untuk Jurulatih &amp; Perunding</span>
+              <button type="button" class="copy-btn" data-copy="Topik utama kursus atau rundingan saya ialah (topik). Sila bantu saya fikirkan 3 AI Skill atau alat pembantu yang boleh dihadiahkan sebagai pelengkap atau dijual berasingan bagi meningkatkan pengalaman praktikal peserta.">Salin</button>
+            </div>
+            <p class="prompt-text">Topik utama kursus atau rundingan saya ialah (topik). Sila bantu saya fikirkan 3 AI Skill atau alat pembantu yang boleh dihadiahkan sebagai pelengkap atau dijual berasingan bagi meningkatkan pengalaman praktikal peserta.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#31</em> Rangka Sesi Perkongsian Fizikal 45 Minit</span>
+              <button type="button" class="copy-btn" data-copy="Saya akan menyampaikan sesi perkongsian MORE AI selama 45 minit kepada 30 pemilik PKS Malaysia bertajuk &quot;AI Jual Lebih Besar Daripada Guna, Guna Lebih Besar Daripada Belajar&quot;. Sila reka rangka sesi yang padat dan teratur (perkongsian titik sakit → demo langsung → inspirasi praktikal → ajakan konsultasi).">Salin</button>
+            </div>
+            <p class="prompt-text">Saya akan menyampaikan sesi perkongsian MORE AI selama 45 minit kepada 30 pemilik PKS Malaysia bertajuk &quot;AI Jual Lebih Besar Daripada Guna, Guna Lebih Besar Daripada Belajar&quot;. Sila reka rangka sesi yang padat dan teratur (perkongsian titik sakit → demo langsung → inspirasi praktikal → ajakan konsultasi).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#32</em> Jawapan Objektif untuk Kebimbangan Lazim Pelanggan</span>
+              <button type="button" class="copy-btn" data-copy="Pemilik bisnes sering risau &quot;staf tak pandai guna&quot;, &quot;takut data jadi kelam-kabut&quot;, dan &quot;takut dah buat tapi tiada siapa guna&quot;. Sila tulis penerangan yang praktikal dan meyakinkan di bawah 80 patah perkataan bagi setiap satu daripada tiga kebimbangan ini.">Salin</button>
+            </div>
+            <p class="prompt-text">Pemilik bisnes sering risau &quot;staf tak pandai guna&quot;, &quot;takut data jadi kelam-kabut&quot;, dan &quot;takut dah buat tapi tiada siapa guna&quot;. Sila tulis penerangan yang praktikal dan meyakinkan di bawah 80 patah perkataan bagi setiap satu daripada tiga kebimbangan ini.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#33</em> Penjenamaan Nama &amp; Pengenalan AI Skill</span>
+              <button type="button" class="copy-btn" data-copy="Saya telah membina satu alat AI untuk membantu (kumpulan sasaran) menyelesaikan (masalah). Sila cadangkan 6 nama produk yang ringkas dan mudah diingati, serta satu pengenalan nilai jualan dalam satu ayat di bawah 80 patah perkataan.">Salin</button>
+            </div>
+            <p class="prompt-text">Saya telah membina satu alat AI untuk membantu (kumpulan sasaran) menyelesaikan (masalah). Sila cadangkan 6 nama produk yang ringkas dan mudah diingati, serta satu pengenalan nilai jualan dalam satu ayat di bawah 80 patah perkataan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#34</em> Perbandingan Jelas Model Kerjasama</span>
+              <button type="button" class="copy-btn" data-copy="Sila susunkan empat bentuk kerjasama iaitu &quot;latihan praktikal, konsultasi bisnes, pemasangan dalam syarikat, dan pengkomersialan AI Skill&quot; menjadi satu perbandingan ringkas supaya pelawat baharu boleh menilai dalam 30 saat mana satu yang paling sesuai untuk mereka.">Salin</button>
+            </div>
+            <p class="prompt-text">Sila susunkan empat bentuk kerjasama iaitu &quot;latihan praktikal, konsultasi bisnes, pemasangan dalam syarikat, dan pengkomersialan AI Skill&quot; menjadi satu perbandingan ringkas supaya pelawat baharu boleh menilai dalam 30 saat mana satu yang paling sesuai untuk mereka.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#35</em> Senarai Soalan Panggilan Konsultasi Awal 15 Minit</span>
+              <button type="button" class="copy-btn" data-copy="Semasa panggilan diagnosis bisnes selama 15 minit dengan pelanggan baharu, senaraikan 8 soalan berbual yang semula jadi untuk membantu saya mengenal pasti dengan cepat aliran kerja mana yang paling berbaloi dipasang AI dahulu.">Salin</button>
+            </div>
+            <p class="prompt-text">Semasa panggilan diagnosis bisnes selama 15 minit dengan pelanggan baharu, senaraikan 8 soalan berbual yang semula jadi untuk membantu saya mengenal pasti dengan cepat aliran kerja mana yang paling berbaloi dipasang AI dahulu.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#36</em> Penulisan Kad Kajian Kes Projek Praktikal</span>
+              <button type="button" class="copy-btn" data-copy="Berdasarkan rekod projek ini: (latar belakang, alat yang digunakan seperti WhatsApp / Google Sheets, penambahbaikan akhir), tulis satu pengenalan kajian kes yang jelas di bawah 200 patah perkataan yang sesuai diletakkan dalam bahagian &quot;Projek Praktikal&quot; laman web.">Salin</button>
+            </div>
+            <p class="prompt-text">Berdasarkan rekod projek ini: (latar belakang, alat yang digunakan seperti WhatsApp / Google Sheets, penambahbaikan akhir), tulis satu pengenalan kajian kes yang jelas di bawah 200 patah perkataan yang sesuai diletakkan dalam bahagian &quot;Projek Praktikal&quot; laman web.</p>
+          </div></div></section>
+<section class="prompt-group"><h2 class="prompt-group-title">Modul 4: Operasi Harian AI PA, Google Sheets &amp; Kerjasama Pasukan (12 Prompt)</h2><div class="prompt-list">
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#37</em> Reka Medan Helaian Susulan Google Sheets</span>
+              <button type="button" class="copy-btn" data-copy="Saya mahu menggunakan Google Sheets untuk mengurus (pendaftaran acara / tempahan konsultasi / prospek jualan). Sila reka struktur pengepala jadual yang jelas (nama lajur, panduan pengisian, pilihan status dropdown) supaya pasukan mudah mengemas kininya dalam 5 minit sehari.">Salin</button>
+            </div>
+            <p class="prompt-text">Saya mahu menggunakan Google Sheets untuk mengurus (pendaftaran acara / tempahan konsultasi / prospek jualan). Sila reka struktur pengepala jadual yang jelas (nama lajur, panduan pengisian, pilihan status dropdown) supaya pasukan mudah mengemas kininya dalam 5 minit sehari.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#38</em> Susun Tugasan Harian &amp; Keutamaan</span>
+              <button type="button" class="copy-btn" data-copy="Ini ialah senarai tugasan harian saya yang dicatat secara berselerak: (tampal senarai). Bertindak sebagai AI PA saya, susunkan mengikut tiga kategori iaitu &quot;Wajib siap hari ini / Boleh diselesaikan guna templat / Tangguh dahulu&quot; dan anggarkan masa untuk setiap item.">Salin</button>
+            </div>
+            <p class="prompt-text">Ini ialah senarai tugasan harian saya yang dicatat secara berselerak: (tampal senarai). Bertindak sebagai AI PA saya, susunkan mengikut tiga kategori iaitu &quot;Wajib siap hari ini / Boleh diselesaikan guna templat / Tangguh dahulu&quot; dan anggarkan masa untuk setiap item.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#39</em> Tukar Rakaman/Nota Mesyuarat kepada Jadual Tindakan</span>
+              <button type="button" class="copy-btn" data-copy="Sila susun rekod mesyuarat di bawah ini menjadi senarai tindakan berstruktur: kesimpulan utama, perkara yang sudah diputuskan, jadual pegawai bertanggungjawab dan tarikh akhir, serta isu yang masih perlu disahkan: (tampal nota).">Salin</button>
+            </div>
+            <p class="prompt-text">Sila susun rekod mesyuarat di bawah ini menjadi senarai tindakan berstruktur: kesimpulan utama, perkara yang sudah diputuskan, jadual pegawai bertanggungjawab dan tarikh akhir, serta isu yang masih perlu disahkan: (tampal nota).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#40</em> Panduan Operasi Satu Halaman Pasukan (SOP)</span>
+              <button type="button" class="copy-btn" data-copy="Sila tulis satu panduan operasi tidak melebihi 6 langkah untuk &quot;(kerja harian khusus, seperti menyemak borang pendaftaran dan menghantar peringatan setiap hari)&quot; dengan bahasa yang ringkas dan terus terang supaya staf baharu tidak tersilap apabila mengikutinya.">Salin</button>
+            </div>
+            <p class="prompt-text">Sila tulis satu panduan operasi tidak melebihi 6 langkah untuk &quot;(kerja harian khusus, seperti menyemak borang pendaftaran dan menghantar peringatan setiap hari)&quot; dengan bahasa yang ringkas dan terus terang supaya staf baharu tidak tersilap apabila mengikutinya.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#41</em> Templat Nota Jemputan Google Calendar</span>
+              <button type="button" class="copy-btn" data-copy="Sila tulis satu nota standard untuk diletakkan dalam jemputan mesyuarat Google Calendar yang mengandungi: objektif sesi konsultasi kali ini, panduan pautan mesyuarat dalam talian, dan cara menghubungi jika mahu menukar tarikh.">Salin</button>
+            </div>
+            <p class="prompt-text">Sila tulis satu nota standard untuk diletakkan dalam jemputan mesyuarat Google Calendar yang mengandungi: objektif sesi konsultasi kali ini, panduan pautan mesyuarat dalam talian, dan cara menghubungi jika mahu menukar tarikh.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#42</em> Semakan Semula Data Susulan Mingguan</span>
+              <button type="button" class="copy-btn" data-copy="Ini ialah ringkasan pertanyaan dan pendaftaran minggu ini yang direkodkan dalam Google Sheets kami: (tampal data). Sila bantu saya rumuskan 3 perkara positif, 2 bahagian yang tersekat, dan 2 tindakan paling utama yang perlu dilaraskan minggu hadapan.">Salin</button>
+            </div>
+            <p class="prompt-text">Ini ialah ringkasan pertanyaan dan pendaftaran minggu ini yang direkodkan dalam Google Sheets kami: (tampal data). Sila bantu saya rumuskan 3 perkara positif, 2 bahagian yang tersekat, dan 2 tindakan paling utama yang perlu dilaraskan minggu hadapan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#43</em> Draf Pantas E-mel Bisnes Dwibahasa</span>
+              <button type="button" class="copy-btn" data-copy="Saya mahu menghantar satu e-mel kepada rakan kerjasama mengenai (perkara) dengan isi utama berikut: (senaraikan isi). Sila jana versi Bahasa Melayu dan versi Bahasa Inggeris yang sopan serta profesional, hadkan di bawah 120 patah perkataan.">Salin</button>
+            </div>
+            <p class="prompt-text">Saya mahu menghantar satu e-mel kepada rakan kerjasama mengenai (perkara) dengan isi utama berikut: (senaraikan isi). Sila jana versi Bahasa Melayu dan versi Bahasa Inggeris yang sopan serta profesional, hadkan di bawah 120 patah perkataan.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#44</em> Peraturan Pengarkiban Fail Pelanggan</span>
+              <button type="button" class="copy-btn" data-copy="Pasukan kami selalu menyimpan bahan, skrip, dan sebut harga secara berselerak. Sila reka satu peraturan penamaan folder dan pengarkiban Google Drive yang mudah supaya sesiapa sahaja boleh jumpa versi fail yang diperlukan dalam masa 10 saat.">Salin</button>
+            </div>
+            <p class="prompt-text">Pasukan kami selalu menyimpan bahan, skrip, dan sebut harga secara berselerak. Sila reka satu peraturan penamaan folder dan pengarkiban Google Drive yang mudah supaya sesiapa sahaja boleh jumpa versi fail yang diperlukan dalam masa 10 saat.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#45</em> Latihan 5 Hari untuk Staf Mahir Aliran AI</span>
+              <button type="button" class="copy-btn" data-copy="Untuk mengelakkan pasukan membiarkan alat AI tersadai selepas menerimanya, sila reka satu latihan ringan 5 hari yang hanya memerlukan 15 minit sehari untuk (jawatan, seperti khidmat pelanggan/operasi).">Salin</button>
+            </div>
+            <p class="prompt-text">Untuk mengelakkan pasukan membiarkan alat AI tersadai selepas menerimanya, sila reka satu latihan ringan 5 hari yang hanya memerlukan 15 minit sehari untuk (jawatan, seperti khidmat pelanggan/operasi).</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#46</em> Senarai Semak Ujian Penerimaan Projek</span>
+              <button type="button" class="copy-btn" data-copy="Kami baru menyiapkan satu aliran percubaan (AI CS / pengurusan tempahan) untuk pelanggan. Sila senaraikan senarai semak pra-pelancaran di bawah 10 perkara yang merangkumi ujian di telefon, pencetus kata kunci, dan semakan rekod ke dalam jadual.">Salin</button>
+            </div>
+            <p class="prompt-text">Kami baru menyiapkan satu aliran percubaan (AI CS / pengurusan tempahan) untuk pelanggan. Sila senaraikan senarai semak pra-pelancaran di bawah 10 perkara yang merangkumi ujian di telefon, pencetus kata kunci, dan semakan rekod ke dalam jadual.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#47</em> Susulan Pelanggan &amp; Pengumpulan Maklum Balas</span>
+              <button type="button" class="copy-btn" data-copy="Pelanggan sudah mencuba aliran AI kami selama dua minggu penuh. Sila tulis mesej susulan WhatsApp di bawah 70 patah perkataan untuk bertanya bahagian mana yang sudah lancar dan 1 perincian yang paling mereka mahu kami perhalusi.">Salin</button>
+            </div>
+            <p class="prompt-text">Pelanggan sudah mencuba aliran AI kami selama dua minggu penuh. Sila tulis mesej susulan WhatsApp di bawah 70 patah perkataan untuk bertanya bahagian mana yang sudah lancar dan 1 perincian yang paling mereka mahu kami perhalusi.</p>
+          </div>
+
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title"><em>#48</em> Kenal Pasti Kerja Berulang (Audit Tugas)</span>
+              <button type="button" class="copy-btn" data-copy="Saya seorang usahawan/pengurus dalam industri (industri). Di bawah ialah tugas utama saya dan pasukan sepanjang minggu: (senaraikan tugas). Sila bantu tanda 3 perkara yang paling sesuai diambil alih oleh AI PA atau alat automasi terlebih dahulu, dan jelaskan sebabnya.">Salin</button>
+            </div>
+            <p class="prompt-text">Saya seorang usahawan/pengurus dalam industri (industri). Di bawah ialah tugas utama saya dan pasukan sepanjang minggu: (senaraikan tugas). Sila bantu tanda 3 perkara yang paling sesuai diambil alih oleh AI PA atau alat automasi terlebih dahulu, dan jelaskan sebabnya.</p>
+          </div></div></section>
+      <aside class="article-cta-box">
+        <h2>Mahu guna kaedah ini terus dalam bisnes anda?</h2>
+        <div class="article-cta-actions">
+          <a href="../../../?claim=1#wa-quick-box" class="cta-btn cta-btn-gold">🎁 Tebus Pembantu AI Industri Percuma</a>
+          <a href="https://wa.me/601140535139?text=Hi%2C%20saya%20nak%20tahu%20bagaimana%20MORE%20AI%20boleh%20bantu%20bisnes%20saya." class="cta-btn cta-btn-outline" target="_blank" rel="noopener noreferrer" data-wa-intent="general" data-wa-loc="文章页底部WhatsApp">Tanya kami di WhatsApp</a>
+        </div>
+      </aside>
+    </article>
+  </main>
+
+  <script>
+    window.__MORE_AI_LANG__ = "ms";
+    try { localStorage.setItem('moreai_lang', "ms"); } catch (_) {}
+  </script>
+  <script src="../../../data.js?v=36"></script>
+  <script src="../../../partners.js?v=6"></script>
+  <script>
+    (() => {
+      const lang = "ms";
+      if (window.MoreAiWa && typeof window.MoreAiWa.refreshLinks === 'function') {
+        window.MoreAiWa.refreshLinks(lang);
+      }
+      // Preserve ?partner= when switching languages on article page
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const p = sp.get('partner');
+        if (p) {
+          document.querySelectorAll('.lang-link').forEach((a) => {
+            const u = new URL(a.getAttribute('href'), window.location.href);
+            u.searchParams.set('partner', p);
+            a.setAttribute('href', u.pathname + u.search);
+          });
+        }
+      } catch (_) {}
+
+      // Copy prompt buttons
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest && e.target.closest('.copy-btn');
+        if (!btn) return;
+        const text = btn.getAttribute('data-copy') || '';
+        const done = () => {
+          const orig = btn.textContent;
+          btn.textContent = "Disalin ✓";
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(done);
+        } else {
+          done();
+        }
+      });
+
+      // Record page_view using existing MORE AI analytics webhook conventions
+      try {
+        if (localStorage.getItem('moreai_notrack') === '1') return;
+        const cfg = window.KAIGE_DATA && window.KAIGE_DATA.config;
+        const webhookUrl = cfg && cfg.analytics && cfg.analytics.webhookUrl;
+        if (!webhookUrl) return;
+        let vid = localStorage.getItem('moreai_vid') || '';
+        if (!vid) {
+          vid = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem('moreai_vid', vid);
+        }
+        const sid = localStorage.getItem('moreai_sid') || ('s_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8));
+        const ref = typeof window.getMoreAiRef === 'function' ? window.getMoreAiRef() : null;
+        const partnerSlug = ref && ref.slug ? ref.slug : '';
+        const rawLabel = document.title;
+        const labeled = partnerSlug ? '[' + partnerSlug + '] ' + rawLabel : rawLabel;
+        const ua = navigator.userAgent || '';
+        const w = window.screen ? window.screen.width : window.innerWidth;
+        const device = /Mobi|Android|iPhone|iPod/i.test(ua) || w <= 768 ? '手机' : '电脑';
+        const payload = JSON.stringify({
+          type: 'page_view',
+          id: "page:article:ms:moreai-prompt-library",
+          label: labeled.slice(0, 200),
+          partner: partnerSlug,
+          visitor_id: vid,
+          session_id: sid,
+          device,
+          screen_w: w,
+          lang,
+          page_url: (window.location.origin + window.location.pathname).slice(0, 300),
+          ua: ua.slice(0, 240)
+        });
+        fetch(webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload
+        }).catch(() => {});
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

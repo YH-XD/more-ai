@@ -1533,6 +1533,55 @@
     }
   });
 
+  function buildArticleShareUrl(articleId, lang) {
+    const cleanId = encodeURIComponent(String(articleId || '').trim());
+    const l = lang || getLang();
+    if (l === 'en') return `https://moreai.my/articles/en/${cleanId}/`;
+    if (l === 'ms') return `https://moreai.my/articles/ms/${cleanId}/`;
+    return `https://moreai.my/articles/${cleanId}/`;
+  }
+
+  function appendCopyArticleLinkBtn(articleId) {
+    if (!modalFoot || !articleId) return;
+    const lang = getLang();
+    const label = lang === 'en' ? 'Copy article link' : lang === 'ms' ? 'Salin pautan artikel' : '复制文章链接';
+    const toastMsg = lang === 'en' ? 'Article link copied!' : lang === 'ms' ? 'Pautan artikel disalin!' : '已复制文章链接！';
+    const copyLinkBtn = document.createElement('button');
+    copyLinkBtn.type = 'button';
+    copyLinkBtn.className = 'btn-ghost article-copy-link-btn';
+    copyLinkBtn.textContent = label;
+    copyLinkBtn.dataset.articleUrl = buildArticleShareUrl(articleId, lang);
+    copyLinkBtn.addEventListener('click', () => {
+      const url = buildArticleShareUrl(articleId, getLang());
+      const done = () => showToast(toastMsg);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove();
+          done();
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+        done();
+      }
+    });
+    const closeBtn = modalFoot.querySelector('button.btn-ghost');
+    if (closeBtn) {
+      modalFoot.insertBefore(copyLinkBtn, closeBtn);
+    } else {
+      modalFoot.appendChild(copyLinkBtn);
+    }
+  }
+
   function handleDocAction(id) {
     const item = data.library.find((d) => d.id === id);
     if (!item) return;
@@ -1547,6 +1596,7 @@
         title: item.title,
         html: renderArticleHtml(item)
       });
+      appendCopyArticleLinkBtn(item.id);
     } else {
       trackEvent('download_word', `word:${item.id}`, item.title);
       bumpCardCountDom(`word:${item.id}`);
@@ -4080,6 +4130,7 @@
           title: artItem.title,
           html: renderArticleHtml(artItem)
         });
+        appendCopyArticleLinkBtn(artItem.id);
       }
     }
 
@@ -4106,5 +4157,14 @@
   initSectionAndScrollTracking();
   syncFromHash();
   loadLatestEvents();
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('claim') === '1' && !requestedEventId) {
+      sp.delete('claim');
+      const qs = sp.toString();
+      history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+      setTimeout(() => openClaimModal({ isAll: true, source: '文章页' }), 180);
+    }
+  } catch (_) {}
   trackEvent('page_view', 'page:home', document.title);
 })();
