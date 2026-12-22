@@ -33,29 +33,20 @@
 
 ---
 
-## 三、新增伙伴的固定流程
+## 三、新增伙伴流程（自助申请 + 后台审批，自动生效）
 
-当我说 **「新增伙伴 `<名字>`」** 并附上照片时，按以下步骤执行：
+现在无需手动改代码或上传照片，按以下 3 步即可自动生效：
 
-1. **生成 `slug`**：小写英文（仅限 `a-z`、`0-9`、`-`），不可与现有任何 `slug` 重复。
-2. **分配 `code`**：名字首字母大写 + 两位序号（例如第一个 `J` 开头为 `J01`，下一个 `J` 开头为 `J02`），不可与现有 `code` 重复。
-3. **处理照片**：压缩并转换为 `.webp`（或轻量 `.jpg`），放入 `assets/partners/<slug>.webp`（仅放经确认可公开展示的照片）。
-4. **写入 `partners.js`**：在 `profiles` 中新增该伙伴条目（含 `code`、`name`、`photo`，可选 `whatsappNumber`、`role`、`bio`、`caption`）。
-5. **建立短链接目录（含静态 Open Graph 标签）**：新增 `<slug>/index.html`（以 `hong/index.html` 为模板，把 `<slug>` 和标题替换为新伙伴），实现 `https://moreai.my/<slug>` 自动跳转到 `/?partner=<slug>`，并在 `<head>` 直接写入静态分享预览卡片标签（WhatsApp / Facebook 抓取器不执行 JS，必须写静态标签）：
-   - `og:type` = `website`
-   - `og:site_name` = `MORE AI`
-   - `og:title` = `MORE AI｜让 AI 帮你做事，也帮你做生意`
-   - `og:description` = 沿用首页 `index.html` 的 `description`
-   - `og:url` = `https://moreai.my/<slug>/`
-   - `og:image` = `https://moreai.my/assets/og-cover.jpg`（共用封面图 `assets/og-cover.jpg`，`1200×630`）
-   - `og:image:width` = `1200`，`og:image:height` = `630`
-   - `twitter:card` = `summary_large_image`
-6. **更新本文件对照表**：将新伙伴的 `slug` 与 `code` 登记到上方表格中。
-7. **运行校验脚本（必做）**：
-   ```bash
-   node scripts/check-partners.mjs
-   ```
-   确认检查通过（无缺失或重复的 `slug` / `code`，且 `index.html` 与每个 `<slug>/index.html` 均具备完整 Open Graph 标签及 `assets/og-cover.jpg`），再提交与推送。
-8. **回复确认**：将专属链接 `https://moreai.my/<slug>` 和对应的 `code` 回复给我。
+1. **伙伴填写申请页**：将专属申请链接 `https://moreai.my/join` 发给合作伙伴，伙伴填写名字、专属链接名（`slug`）、WhatsApp、邮箱并上传个人照片（浏览器自动压缩）后提交。
+2. **后台审批通过**：登录 `https://moreai.my/admin` → 打开「伙伴」分页 → 审核资料并点击 **「通过」**，系统自动分配永久伙伴代号（如 `J01`）并公开该伙伴的公开展示信息（`slug`、`code`、`name`、`photo`）。
+3. **网站自动生效**：
+   - **立即可用**：访客马上可以打开 `https://moreai.my/<slug>`（由根目录 `404.html` 即时跳转到 `/?partner=<slug>`，保留所有参数与 `#`），`partners.js` 自动读取已通过伙伴名单并缓存在 `localStorage`，套用名字、照片、首次永久归属与 WhatsApp 代号（动态伙伴统一发至 MORE AI 官方号码 `601140535139`）。
+   - **WhatsApp 分享预览图自动同步**：GitHub Action（`.github/workflows/sync-partner-pages.yml`）每小时自动运行一次（也可在 GitHub Actions 页面手动触发），为已通过的动态伙伴生成带静态 Open Graph 标签的 `<slug>/index.html`（不会覆盖 `hong`、`leadon` 或手动建立的目录），并自动触发 GitHub Pages 重建。
 
-> 注意：公开仓库严禁放入任何密码或私密资料。
+> **安全原则**：公开仓库（`YH-XD/more-ai`）只存放公开的链接名、代号与名字，严禁放入电话、邮箱、密码或后端代码。
+
+### 附：手动校验脚本
+如需在本地检查静态伙伴配置（`hong` / `leadon`）与 Open Graph 标签完整性，可运行：
+```bash
+node scripts/check-partners.mjs
+```

@@ -2,6 +2,13 @@
    Profiles and photos are public; never put passwords or other private data here. */
 (() => {
   const REF_KEY = 'moreai_partner_ref';
+  const REF_CODE_KEY = 'moreai_partner_ref_code';
+  const CACHE_KEY = 'moreai_partners_cache';
+  const DEFAULT_WA_NUMBER = '601140535139';
+  const DEFAULT_PHOTO = './assets/hong-photo.jpg';
+  const SLUG_RE = /^[a-z][a-z0-9-]{1,19}$/;
+  const CODE_RE = /^[A-Z][0-9]{2,3}$/;
+
   const profiles = Object.freeze({
     hong: Object.freeze({
       code: 'H01',
@@ -12,31 +19,158 @@
       name: 'Leadon',
       photo: './assets/partners/leadon.webp'
     })
-    // Add approved partner profiles here; see PARTNER-PAGES.md.
+    // Add approved static partner profiles here; see PARTNER-PAGES.md.
   });
 
-  const hasProfile = (s) => typeof s === 'string' && Object.prototype.hasOwnProperty.call(profiles, s);
-  const urlSlug = (new URLSearchParams(window.location.search).get('partner') || '').trim();
-  const validUrlSlug = hasProfile(urlSlug) ? urlSlug : null;
+  const hasStaticProfile = (s) => typeof s === 'string' && Object.prototype.hasOwnProperty.call(profiles, s);
+  const dynamicProfiles = Object.create(null);
 
-  // First-touch permanent attribution: write once when valid, never overwrite, no expiry.
-  let attributedSlug = null;
-  try {
-    const existing = localStorage.getItem(REF_KEY);
-    if (hasProfile(existing)) {
-      attributedSlug = existing;
-    } else if (validUrlSlug) {
-      localStorage.setItem(REF_KEY, validUrlSlug);
-      attributedSlug = validUrlSlug;
+  function sanitizeDynamicList(list) {
+    const out = [];
+    if (!Array.isArray(list)) return out;
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      if (!item || typeof item !== 'object') continue;
+      const slug = String(item.slug || '').trim().toLowerCase();
+      const code = String(item.code || '').trim().toUpperCase();
+      const name = String(item.name || '').trim();
+      const photo = String(item.photo || '').trim();
+      if (!SLUG_RE.test(slug) || !CODE_RE.test(code) || !name) continue;
+      if (hasStaticProfile(slug)) continue; // Never overwrite hong or leadon
+      out.push({
+        slug,
+        code,
+        name,
+        photo: /^https?:\/\//i.test(photo) ? photo : ''
+      });
     }
-  } catch (_) {
-    attributedSlug = validUrlSlug;
+    return out;
   }
 
+  function loadDynamicIntoMap(list) {
+    Object.keys(dynamicProfiles).forEach((k) => delete dynamicProfiles[k]);
+    sanitizeDynamicList(list).forEach((p) => {
+      dynamicProfiles[p.slug] = Object.freeze({
+        code: p.code,
+        name: p.name,
+        photo: p.photo,
+        isDynamic: true
+      });
+    });
+  }
+
+  function getProfile(s) {
+    if (typeof s !== 'string' || !s) return null;
+    if (hasStaticProfile(s)) return profiles[s];
+    if (Object.prototype.hasOwnProperty.call(dynamicProfiles, s)) return dynamicProfiles[s];
+    return null;
+  }
+
+  // Hydrate dynamic partners from localStorage cache immediately
+  try {
+    const rawCache = localStorage.getItem(CACHE_KEY);
+    if (rawCache) {
+      const parsed = JSON.parse(rawCache);
+      if (parsed && Array.isArray(parsed.list)) {
+        loadDynamicIntoMap(parsed.list);
+      }
+    }
+  } catch (_) {}
+
+  const rawUrlSlug = (new URLSearchParams(window.location.search).get('partner') || '').trim().toLowerCase();
+  const urlSlug = SLUG_RE.test(rawUrlSlug) ? rawUrlSlug : '';
+
+  // First-touch permanent attribution:
+  // - Never overwrite an already-recorded slug (even if dynamic list hasn't loaded or partner was later deactivated).
+  // - Store both slug and code so historical customers keep their code even if a partner is later deactivated.
+  let attributedSlug = null;
+  let attributedCode = null;
+  let hasStoredSlug = false;
+
+  function loadExistingAttribution() {
+    try {
+      const storedSlug = (localStorage.getItem(REF_KEY) || '').trim().toLowerCase();
+      const storedCode = (localStorage.getItem(REF_CODE_KEY) || '').trim().toUpperCase();
+      if (storedSlug && SLUG_RE.test(storedSlug)) {
+        hasStoredSlug = true;
+        attributedSlug = storedSlug;
+        const p = getProfile(storedSlug);
+        attributedCode = (p && p.code) || (CODE_RE.test(storedCode) ? storedCode : null);
+        if (attributedCode && storedCode !== attributedCode) {
+          try { localStorage.setItem(REF_CODE_KEY, attributedCode); } catch (_) {}
+        }
+        return;
+      }
+    } catch (_) {
+      // localStorage unavailable: fall back to current URL profile only
+      const p = getProfile(urlSlug);
+      if (p && p.code) {
+        attributedSlug = urlSlug;
+        attributedCode = p.code;
+      }
+      return;
+    }
+
+    // No stored slug yet: record if current URL partner is already known
+    if (urlSlug) {
+      const p = getProfile(urlSlug);
+      if (p && p.code) {
+        try {
+          localStorage.setItem(REF_KEY, urlSlug);
+          localStorage.setItem(REF_CODE_KEY, p.code);
+        } catch (_) {}
+        hasStoredSlug = true;
+        attributedSlug = urlSlug;
+        attributedCode = p.code;
+      }
+    }
+  }
+
+  function tryRecordAttributionAfterFetch() {
+    // Re-check stored slug first: NEVER overwrite an existing attribution
+    try {
+      const storedSlug = (localStorage.getItem(REF_KEY) || '').trim().toLowerCase();
+      if (storedSlug && SLUG_RE.test(storedSlug)) {
+        hasStoredSlug = true;
+        attributedSlug = storedSlug;
+        const p = getProfile(storedSlug);
+        const storedCode = (localStorage.getItem(REF_CODE_KEY) || '').trim().toUpperCase();
+        attributedCode = (p && p.code) || (CODE_RE.test(storedCode) ? storedCode : attributedCode);
+        if (attributedCode && storedCode !== attributedCode) {
+          try { localStorage.setItem(REF_CODE_KEY, attributedCode); } catch (_) {}
+        }
+        return;
+      }
+    } catch (_) {
+      if (!attributedSlug && urlSlug) {
+        const p = getProfile(urlSlug);
+        if (p && p.code) {
+          attributedSlug = urlSlug;
+          attributedCode = p.code;
+        }
+      }
+      return;
+    }
+
+    if (!hasStoredSlug && urlSlug) {
+      const p = getProfile(urlSlug);
+      if (p && p.code) {
+        try {
+          localStorage.setItem(REF_KEY, urlSlug);
+          localStorage.setItem(REF_CODE_KEY, p.code);
+        } catch (_) {}
+        hasStoredSlug = true;
+        attributedSlug = urlSlug;
+        attributedCode = p.code;
+      }
+    }
+  }
+
+  loadExistingAttribution();
+
   window.getMoreAiRef = () => {
-    if (!attributedSlug || !hasProfile(attributedSlug)) return null;
-    const p = profiles[attributedSlug];
-    return p && p.code ? { slug: attributedSlug, code: p.code } : null;
+    if (!attributedSlug || !attributedCode) return null;
+    return { slug: attributedSlug, code: attributedCode };
   };
 
   window.appendMoreAiRefCode = (text) => {
@@ -46,7 +180,7 @@
     const tag = '(' + ref.code + ')';
     const lines = base.split('\n');
     const first = lines[0] || '';
-    if (first.indexOf(tag) === -1 && !/\([A-Z]\d{2}\)\s*$/.test(first)) {
+    if (first.indexOf(tag) === -1 && !/\([A-Z]\d{2,3}\)\s*$/.test(first)) {
       lines[0] = /[。！？]$/.test(first) ? first + tag : (first ? first + ' ' + tag : tag);
     }
     return lines.join('\n');
@@ -54,29 +188,34 @@
 
   const config = window.KAIGE_DATA && window.KAIGE_DATA.config;
 
-  // Apply partner WhatsApp number (if current URL profile specifies one) and/or attribution code.
-  const activeProfile = validUrlSlug ? profiles[validUrlSlug] : null;
-  const number =
-    activeProfile &&
-    typeof activeProfile.whatsappNumber === 'string' &&
-    /^[1-9][0-9]{7,14}$/.test(activeProfile.whatsappNumber)
-      ? activeProfile.whatsappNumber
-      : null;
+  function applyWhatsappLinks() {
+    if (!config) return;
+    const activeProfile = getProfile(urlSlug);
+    // Dynamic partners always send to MORE AI's default number with (code)
+    const customNum =
+      activeProfile &&
+      !activeProfile.isDynamic &&
+      typeof activeProfile.whatsappNumber === 'string' &&
+      /^[1-9][0-9]{7,14}$/.test(activeProfile.whatsappNumber)
+        ? activeProfile.whatsappNumber
+        : null;
 
-  if (number && config) {
-    config.whatsappNumber = number;
-  }
+    if (customNum) {
+      config.whatsappNumber = customNum;
+    }
 
-  const ref = window.getMoreAiRef();
-  if ((number || ref) && config) {
-    const targetNum = config.whatsappNumber || '601140535139';
+    const ref = window.getMoreAiRef();
+    if (!customNum && !ref) return;
+
+    const targetNum = config.whatsappNumber || DEFAULT_WA_NUMBER;
     config.whatsappUrl =
       'https://wa.me/' + targetNum + '?text=' + encodeURIComponent(window.appendMoreAiRefCode(config.whatsappDefaultText || ''));
+
     document.querySelectorAll('a[href*="wa.me"]').forEach((link) => {
       try {
         const url = new URL(link.href);
         if (url.hostname === 'wa.me') {
-          const numPath = number ? '/' + number : url.pathname;
+          const numPath = customNum ? '/' + customNum : url.pathname;
           const origText = url.searchParams.get('text') || config.whatsappDefaultText || '';
           const nextText = window.appendMoreAiRefCode(origText);
           link.href = 'https://wa.me' + numPath + '?text=' + encodeURIComponent(nextText);
@@ -85,19 +224,40 @@
     });
   }
 
-  // Page visual display (name/photo/bio) always follows current URL ?partner= only.
-  if (!validUrlSlug) return;
-  const profile = profiles[validUrlSlug];
-
   const setText = (selector, value) => {
     if (typeof value !== 'string' || !value.trim()) return;
     const node = document.querySelector(selector);
     if (node) node.textContent = value;
   };
   const localized = (values, lang) => values && (values[lang] || values.zh);
-  const apply = (lang = 'zh') => {
+
+  function setPartnerAreaHidden(hidden) {
+    const selectors = ['#about .about-photo-card', '#about .hong-profile-box'];
+    selectors.forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (el) el.style.visibility = hidden ? 'hidden' : '';
+    });
+  }
+
+  function applyPartnerProfile(lang = 'zh') {
+    const profile = getProfile(urlSlug);
+    if (!profile) return;
     const photo = document.querySelector('#about .photo-frame img');
-    if (photo && profile.photo) photo.src = profile.photo;
+    if (photo) {
+      if (!photo.dataset.fallbackBound) {
+        photo.dataset.fallbackBound = '1';
+        photo.addEventListener('error', () => {
+          if (photo.getAttribute('src') !== DEFAULT_PHOTO) {
+            photo.src = DEFAULT_PHOTO;
+          }
+        });
+      }
+      if (profile.photo) {
+        photo.src = profile.photo;
+      } else {
+        photo.src = DEFAULT_PHOTO;
+      }
+    }
     if (profile.name) {
       setText('#about .photo-caption strong', profile.name + ' · MORE AI');
       if (photo) photo.alt = profile.name + ' · MORE AI';
@@ -116,7 +276,54 @@
       setText('#about .hong-badge', localized(profile.role, lang) || labels[lang] || labels.zh);
       setText('#about .photo-caption span', localized(profile.caption, lang) || labels[lang] || labels.zh);
     }
-  };
-  window.applyMoreAiPartnerProfile = apply;
-  apply('zh');
+  }
+
+  window.applyMoreAiPartnerProfile = applyPartnerProfile;
+
+  // Apply immediately if known statically or from cache
+  applyWhatsappLinks();
+  const knownImmediately = Boolean(getProfile(urlSlug));
+  if (knownImmediately) {
+    applyPartnerProfile(window.__MORE_AI_LANG__ || 'zh');
+  }
+
+  // If URL has an uncached partner slug, temporarily hide the About person card to avoid flashing Hong
+  const pendingUnknownSlug = Boolean(urlSlug && !knownImmediately);
+  let revealTimer = null;
+  if (pendingUnknownSlug) {
+    setPartnerAreaHidden(true);
+    revealTimer = setTimeout(() => setPartnerAreaHidden(false), 3500);
+  }
+
+  // Background fetch of approved dynamic partners list
+  const webhookUrl = config && config.analytics && config.analytics.webhookUrl;
+  if (webhookUrl && typeof fetch === 'function') {
+    const apiUrl = webhookUrl + (webhookUrl.indexOf('?') === -1 ? '?' : '&') + 'action=partners';
+    fetch(apiUrl)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json && json.ok === true && Array.isArray(json.partners)) {
+          const clean = sanitizeDynamicList(json.partners);
+          loadDynamicIntoMap(clean);
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ list: clean, ts: Date.now() }));
+          } catch (_) {}
+          tryRecordAttributionAfterFetch();
+          applyWhatsappLinks();
+          if (getProfile(urlSlug)) {
+            applyPartnerProfile(window.__MORE_AI_LANG__ || 'zh');
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (pendingUnknownSlug) {
+          if (revealTimer) clearTimeout(revealTimer);
+          setPartnerAreaHidden(false);
+        }
+      });
+  } else if (pendingUnknownSlug) {
+    if (revealTimer) clearTimeout(revealTimer);
+    setPartnerAreaHidden(false);
+  }
 })();

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>MORE AI</title>
+  <script>
+    (function () {
+      var RESERVED = {
+        admin: 1, join: 1, assets: 1, downloads: 1, scripts: 1,
+        p: 1, www: 1, index: 1, '404': 1
+      };
+      var cleanPath = String(location.pathname || '').replace(/^\/+|\/+$/g, '');
+      if (cleanPath && cleanPath.indexOf('/') === -1) {
+        var slug = cleanPath.toLowerCase();
+        if (/^[a-z][a-z0-9-]{1,19}$/.test(slug) && !RESERVED[slug]) {
+          var dest = new URL('/', location.origin);
+          dest.search = location.search;
+          dest.searchParams.set('partner', slug);
+          dest.hash = location.hash;
+          location.replace(dest.href);
+          return;
+        }
+      }
+      document.documentElement.classList.add('is-404');
+    })();
+  </script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: #F6F6F7;
+      color: #151515;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    html.is-404 body {
+      display: flex;
+    }
+    .box {
+      max-width: 420px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #E4E4E7;
+      border-radius: 22px;
+      padding: 36px 26px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(21, 21, 21, 0.06);
+    }
+    .code {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #7A5900;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+    p {
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      color: #52525B;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 10px 26px;
+      border-radius: 12px;
+      background: #FFC107;
+      color: #151515;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="code">404</div>
+    <h1>找不到页面</h1>
+    <p>你访问的页面不存在或已移动。Page not found.</p>
+    <a href="/" class="btn">返回首页</a>
+  </div>
+</body>
+</html>
