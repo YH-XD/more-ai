@@ -111,6 +111,16 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+function escapeBodyWithStrong(str) {
+  return escapeHtml(str)
+    .replace(/&lt;strong&gt;/gi, '<strong>')
+    .replace(/&lt;\/strong&gt;/gi, '</strong>');
+}
+
+function stripTags(str) {
+  return String(str || '').replace(/<\/?strong>/gi, '');
+}
+
 function escapeJsonLd(obj) {
   return JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
 }
@@ -559,19 +569,19 @@ function renderArticleBodyHtml(rich, copyLabel) {
     parts.push(`<div class="article-meta">${rich.meta.map((m) => `<span>${escapeHtml(m)}</span>`).join('')}</div>`);
   }
   if (rich.lead) {
-    parts.push(`<p class="article-lead">${escapeHtml(rich.lead)}</p>`);
+    parts.push(`<p class="article-lead">${escapeBodyWithStrong(rich.lead)}</p>`);
   }
   if (Array.isArray(rich.blocks)) {
     rich.blocks.forEach((b) => {
       const inner = [];
-      if (b.heading) inner.push(`<h2>${escapeHtml(b.heading)}</h2>`);
+      if (b.heading) inner.push(`<h2>${escapeHtml(stripTags(b.heading))}</h2>`);
       if (Array.isArray(b.paragraphs)) {
-        b.paragraphs.forEach((p) => inner.push(`<p>${escapeHtml(p)}</p>`));
+        b.paragraphs.forEach((p) => inner.push(`<p>${escapeBodyWithStrong(p)}</p>`));
       }
       if (Array.isArray(b.list)) {
-        inner.push(`<ul>${b.list.map((li) => `<li>${escapeHtml(li)}</li>`).join('')}</ul>`);
+        inner.push(`<ul>${b.list.map((li) => `<li>${escapeBodyWithStrong(li)}</li>`).join('')}</ul>`);
       }
-      if (b.tip) inner.push(`<div class="article-tip">${escapeHtml(b.tip)}</div>`);
+      if (b.tip) inner.push(`<div class="article-tip">${escapeBodyWithStrong(b.tip)}</div>`);
       parts.push(`<section class="article-sec">${inner.join('\n')}</section>`);
     });
   }
@@ -690,8 +700,9 @@ function renderArticlePage({ id, lang, meta, rich, availLangs, waNum }) {
   const dirPrefix = lang === 'zh' ? '../' : '../../';
   const urlPath = lang === 'zh' ? `/articles/${id}/` : `/articles/${lang}/${id}/`;
   const canonical = `${SITE_ORIGIN}${urlPath}`;
-  const pageTitle = `${meta.title}${ui.siteSuffix}`;
-  const description = meta.summary || rich.lead || meta.title;
+  const cleanTitle = stripTags(meta.title);
+  const pageTitle = `${cleanTitle}${ui.siteSuffix}`;
+  const description = stripTags(meta.summary || rich.lead || meta.title);
 
   const hreflangs = [];
   if (availLangs.length > 1) {
@@ -710,7 +721,7 @@ function renderArticlePage({ id, lang, meta, rich, availLangs, waNum }) {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: meta.title,
+    headline: cleanTitle,
     description,
     inLanguage: ui.inLanguage,
     url: canonical,
