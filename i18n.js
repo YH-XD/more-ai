@@ -9,6 +9,7 @@
       title: 'MORE AI | Let AI Work For You — And Grow Your Business',
       promo: '<span>🎁 <strong>Free Gift:</strong> 10 Industry AI Assistants — Claim Here →</span>',
       nav: {
+        events: 'Events',
         about: 'About',
         solutions: 'Solutions',
         teaching: 'Training',
@@ -161,6 +162,7 @@
       title: 'MORE AI | Biar AI Bantu Kerja Anda & Kembangkan Bisnes',
       promo: '<span>🎁 <strong>Percuma Terhad:</strong> 10 Pembantu AI Industri — Tebus Sini →</span>',
       nav: {
+        events: 'Acara',
         about: 'Tentang',
         solutions: 'Solusi AI',
         teaching: 'Latihan',

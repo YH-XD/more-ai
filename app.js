@@ -74,13 +74,18 @@
 
   function closeModal() {
     const panel = modalBackdrop.querySelector('.modal-panel');
-    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal');
+    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal');
     modalBackdrop.hidden = true;
     modalBody.innerHTML = '';
     modalFoot.hidden = false;
     document.body.style.overflow = '';
     activeClaimModalState = null;
     activeArticleId = null;
+    activeEventModal = null;
+    if (eventWaRedirectTimer) {
+      clearTimeout(eventWaRedirectTimer);
+      eventWaRedirectTimer = null;
+    }
     if (window._moreAiAudio && window._moreAiAudio.resumeAfterVideo) {
       window._moreAiAudio.resumeAfterVideo();
     }
@@ -150,7 +155,7 @@
     const raw = (window.location.hash || '#top').replace(/^#/, '');
     if (raw === 'library') {
       showLibrary(false);
-    } else if (['about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate', 'contact'].includes(raw)) {
+    } else if (['events', 'about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate', 'contact'].includes(raw)) {
       scrollToSection(raw, false);
     } else {
       viewHome.hidden = false;
@@ -2594,6 +2599,607 @@
     }
   }
 
+  // ==================== LATEST EVENTS SECTION & REGISTRATION MODAL ====================
+  let loadedEvents = [];
+  let activeEventModal = null;
+  let eventWaRedirectTimer = null;
+
+  const EVENTS_I18N = {
+    zh: {
+      kicker: 'EVENTS · 最新活动',
+      title: '最新活动',
+      lead: '近期公开分享会、实战工作坊与线下交流，名额有限，欢迎直接在线报名。',
+      mytSuffix: '（马来西亚时间）',
+      registerBtn: '我要报名',
+      modalKicker: '活动报名',
+      nameLabel: '姓名',
+      namePh: '请输入你的姓名',
+      phoneLabel: 'WhatsApp',
+      phonePh: '例如：012-3456789 或 +60123456789',
+      emailLabel: '邮箱',
+      emailPh: '例如：name@example.com',
+      fieldPh: '请填写',
+      privacy: '您的资料只用于本次活动的联系与通知。',
+      submitBtn: '提交报名',
+      submittingBtn: '提交中…',
+      cancelBtn: '取消',
+      successTitle: '报名成功',
+      successDuplicate: '你已报名过此活动，无需重复提交。',
+      successEmailed: '确认邮件已发送，请检查垃圾箱',
+      redirectHint: '2 秒后自动跳转到 WhatsApp，如未跳转请点击下方按钮。',
+      openWaBtn: '打开 WhatsApp',
+      closeBtn: '关闭',
+      err: {
+        name: '请填写你的姓名。',
+        phone: '请填写有效的 WhatsApp 号码。',
+        email: '请填写有效的邮箱地址。',
+        field: (f) => `请填写必填项：${f || ''}`,
+        closed: '该活动报名已结束或暂未开放。',
+        busy: '当前提交人数较多，请稍后再试。',
+        server: '提交失败，请稍后重试或直接通过 WhatsApp 联系我们。'
+      }
+    },
+    en: {
+      kicker: 'EVENTS · UPCOMING',
+      title: 'Latest Events',
+      lead: 'Upcoming workshops, live sessions, and meetups. Limited seats — register directly online.',
+      mytSuffix: ' (MYT)',
+      registerBtn: 'Register Now',
+      modalKicker: 'Event Registration',
+      nameLabel: 'Full Name',
+      namePh: 'Enter your name',
+      phoneLabel: 'WhatsApp',
+      phonePh: 'e.g. 012-3456789 or +60123456789',
+      emailLabel: 'Email',
+      emailPh: 'e.g. name@example.com',
+      fieldPh: 'Enter your answer',
+      privacy: 'Your information will only be used to contact and notify you about this event.',
+      submitBtn: 'Submit Registration',
+      submittingBtn: 'Submitting…',
+      cancelBtn: 'Cancel',
+      successTitle: 'Registration Successful',
+      successDuplicate: 'You have already registered for this event.',
+      successEmailed: 'Confirmation email sent — please check your spam folder.',
+      redirectHint: 'Redirecting to WhatsApp in 2 seconds. Click below if it does not open automatically.',
+      openWaBtn: 'Open WhatsApp',
+      closeBtn: 'Close',
+      err: {
+        name: 'Please enter your name.',
+        phone: 'Please enter a valid WhatsApp number.',
+        email: 'Please enter a valid email address.',
+        field: (f) => `Please fill in the required field: ${f || ''}`,
+        closed: 'Registration for this event is closed.',
+        busy: 'High traffic right now. Please try again in a moment.',
+        server: 'Submission failed. Please try again or contact us on WhatsApp.'
+      }
+    },
+    ms: {
+      kicker: 'ACARA · TERKINI',
+      title: 'Acara Terkini',
+      lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini. Tempat terhad — daftar terus di sini.',
+      mytSuffix: ' (Waktu Malaysia)',
+      registerBtn: 'Daftar Sekarang',
+      modalKicker: 'Pendaftaran Acara',
+      nameLabel: 'Nama Penuh',
+      namePh: 'Masukkan nama anda',
+      phoneLabel: 'WhatsApp',
+      phonePh: 'cth. 012-3456789 atau +60123456789',
+      emailLabel: 'E-mel',
+      emailPh: 'cth. nama@example.com',
+      fieldPh: 'Masukkan jawapan',
+      privacy: 'Maklumat anda hanya digunakan untuk menghubungi dan memaklumkan anda mengenai acara ini.',
+      submitBtn: 'Hantar Pendaftaran',
+      submittingBtn: 'Menghantar…',
+      cancelBtn: 'Batal',
+      successTitle: 'Pendaftaran Berjaya',
+      successDuplicate: 'Anda telah pun mendaftar untuk acara ini.',
+      successEmailed: 'E-mel pengesahan telah dihantar — sila semak folder spam anda.',
+      redirectHint: 'Mengalih ke WhatsApp dalam 2 saat. Tekan butang di bawah jika tidak dibuka secara automatik.',
+      openWaBtn: 'Buka WhatsApp',
+      closeBtn: 'Tutup',
+      err: {
+        name: 'Sila masukkan nama anda.',
+        phone: 'Sila masukkan nombor WhatsApp yang sah.',
+        email: 'Sila masukkan alamat e-mel yang sah.',
+        field: (f) => `Sila isi ruangan wajib: ${f || ''}`,
+        closed: 'Pendaftaran untuk acara ini telah ditutup.',
+        busy: 'Trafik tinggi buat masa ini. Sila cuba sebentar lagi.',
+        server: 'Penghantaran gagal. Sila cuba lagi atau hubungi kami di WhatsApp.'
+      }
+    }
+  };
+
+  function getEventsCopy() {
+    const lang = getLang();
+    return EVENTS_I18N[lang] || EVENTS_I18N.zh;
+  }
+
+  function formatEventDateTime(ev, copy) {
+    const d1 = String(ev.date || '').trim();
+    const d2 = String(ev.endDate || '').trim();
+    const t = String(ev.time || '').trim();
+    const datePart = d1 && d2 && d2 !== d1 ? `${d1} ~ ${d2}` : d1;
+    if (datePart && t) return `${datePart} · ${t}${copy.mytSuffix}`;
+    if (datePart) return datePart;
+    if (t) return `${t}${copy.mytSuffix}`;
+    return '';
+  }
+
+  function isSafeHttpUrl(url) {
+    return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+  }
+
+  function setEventsVisible(visible) {
+    const sec = document.getElementById('events');
+    const dNav = document.getElementById('nav-events');
+    const mNav = document.getElementById('mobile-nav-events');
+    if (sec) sec.hidden = !visible;
+    if (dNav) dNav.hidden = !visible;
+    if (mNav) mNav.hidden = !visible;
+  }
+
+  function renderEventsSection() {
+    const sec = document.getElementById('events');
+    const grid = document.getElementById('events-grid');
+    if (!sec || !grid) return;
+    if (!loadedEvents.length) {
+      setEventsVisible(false);
+      return;
+    }
+
+    const copy = getEventsCopy();
+    const kickerEl = document.getElementById('events-kicker');
+    const titleEl = document.getElementById('events-title');
+    const leadEl = document.getElementById('events-lead');
+    if (kickerEl) kickerEl.textContent = copy.kicker;
+    if (titleEl) titleEl.textContent = copy.title;
+    if (leadEl) leadEl.textContent = copy.lead;
+
+    setEventsVisible(true);
+    grid.textContent = '';
+
+    loadedEvents.forEach((ev) => {
+      const card = document.createElement('article');
+      card.className = 'event-card';
+
+      if (isSafeHttpUrl(ev.poster)) {
+        const posterWrap = document.createElement('div');
+        posterWrap.className = 'event-poster-wrap';
+        const img = document.createElement('img');
+        img.className = 'event-poster';
+        img.src = ev.poster.trim();
+        img.alt = String(ev.title || '');
+        img.loading = 'lazy';
+        posterWrap.appendChild(img);
+        card.appendChild(posterWrap);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'event-card-body';
+
+      const metaRow = document.createElement('div');
+      metaRow.className = 'event-meta-row';
+
+      const dtText = formatEventDateTime(ev, copy);
+      if (dtText) {
+        const dtBadge = document.createElement('span');
+        dtBadge.className = 'event-meta-badge is-date';
+        dtBadge.textContent = dtText;
+        metaRow.appendChild(dtBadge);
+      }
+
+      const modePlace = [ev.mode, ev.place].map((s) => String(s || '').trim()).filter(Boolean).join(' · ');
+      if (modePlace) {
+        const mpBadge = document.createElement('span');
+        mpBadge.className = 'event-meta-badge';
+        mpBadge.textContent = modePlace;
+        metaRow.appendChild(mpBadge);
+      }
+
+      if (metaRow.childNodes.length) {
+        body.appendChild(metaRow);
+      }
+
+      const h3 = document.createElement('h3');
+      h3.className = 'event-card-title';
+      h3.textContent = String(ev.title || '');
+      body.appendChild(h3);
+
+      const tagline = String(ev.tagline || '').trim();
+      if (tagline) {
+        const pTag = document.createElement('p');
+        pTag.className = 'event-card-tagline';
+        pTag.textContent = tagline;
+        body.appendChild(pTag);
+      }
+
+      const intro = String(ev.intro || '').trim();
+      if (intro) {
+        const pIntro = document.createElement('p');
+        pIntro.className = 'event-card-intro';
+        pIntro.textContent = intro;
+        body.appendChild(pIntro);
+      }
+
+      const foot = document.createElement('div');
+      foot.className = 'event-card-foot';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-primary event-reg-btn';
+      btn.textContent = copy.registerBtn;
+      btn.addEventListener('click', () => openEventRegisterModal(ev));
+      foot.appendChild(btn);
+      body.appendChild(foot);
+
+      card.appendChild(body);
+      grid.appendChild(card);
+    });
+
+    recalcFolderSticky();
+    updateScrollSpy();
+  }
+
+  function createEventFormField({ labelText, required, inputType = 'text', name, placeholder, autocomplete, value = '', fieldLabel = '' }) {
+    const label = document.createElement('label');
+    label.className = 'wa-field event-field';
+
+    const titleRow = document.createElement('span');
+    titleRow.className = 'event-field-label';
+    titleRow.textContent = labelText;
+    if (required) {
+      const req = document.createElement('em');
+      req.className = 'event-req-mark';
+      req.textContent = ' *';
+      titleRow.appendChild(req);
+    }
+    label.appendChild(titleRow);
+
+    const input = document.createElement('input');
+    input.type = inputType;
+    if (name) input.name = name;
+    if (fieldLabel) input.dataset.fieldLabel = fieldLabel;
+    if (placeholder) input.placeholder = placeholder;
+    if (autocomplete) input.autocomplete = autocomplete;
+    if (required) input.required = true;
+    input.value = value;
+    label.appendChild(input);
+
+    return { label, input };
+  }
+
+  function buildEventWaHref(eventTitle) {
+    const baseMsg = `Hi，我已报名「${String(eventTitle || '').trim()}」`;
+    const msg = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(baseMsg) : baseMsg;
+    const num = (data.config && data.config.whatsappNumber) || '601140535139';
+    return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+  }
+
+  function renderEventSuccessInModal(ev, resJson) {
+    const copy = getEventsCopy();
+    const titleStr = String((resJson && resJson.title) || ev.title || '');
+    const waHref = buildEventWaHref(titleStr);
+
+    modalBody.textContent = '';
+    const box = document.createElement('div');
+    box.className = 'event-success-box';
+
+    const icon = document.createElement('div');
+    icon.className = 'event-success-icon';
+    icon.textContent = '✓';
+    box.appendChild(icon);
+
+    const h4 = document.createElement('h4');
+    h4.className = 'event-success-title';
+    h4.textContent = copy.successTitle;
+    box.appendChild(h4);
+
+    if (titleStr) {
+      const pTitle = document.createElement('p');
+      pTitle.className = 'event-success-event';
+      pTitle.textContent = titleStr;
+      box.appendChild(pTitle);
+    }
+
+    if (resJson && resJson.duplicate) {
+      const pDup = document.createElement('p');
+      pDup.className = 'event-success-note';
+      pDup.textContent = copy.successDuplicate;
+      box.appendChild(pDup);
+    }
+
+    if (resJson && resJson.emailed === true) {
+      const pEmail = document.createElement('p');
+      pEmail.className = 'event-success-email';
+      pEmail.textContent = copy.successEmailed;
+      box.appendChild(pEmail);
+    }
+
+    const pHint = document.createElement('p');
+    pHint.className = 'event-success-hint';
+    pHint.textContent = copy.redirectHint;
+    box.appendChild(pHint);
+
+    const actions = document.createElement('div');
+    actions.className = 'event-success-actions';
+
+    const waBtn = document.createElement('a');
+    waBtn.href = waHref;
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.className = 'btn-primary btn-lg';
+    waBtn.textContent = copy.openWaBtn;
+    actions.appendChild(waBtn);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-ghost';
+    closeBtn.textContent = copy.closeBtn;
+    closeBtn.addEventListener('click', closeModal);
+    actions.appendChild(closeBtn);
+
+    box.appendChild(actions);
+    modalBody.appendChild(box);
+
+    if (eventWaRedirectTimer) clearTimeout(eventWaRedirectTimer);
+    eventWaRedirectTimer = setTimeout(() => {
+      eventWaRedirectTimer = null;
+      if (!modalBackdrop.hidden && activeEventModal && activeEventModal.id === ev.id) {
+        window.open(waHref, '_blank', 'noopener,noreferrer');
+      }
+    }, 2000);
+  }
+
+  function openEventRegisterModal(ev, preserve = null) {
+    const copy = getEventsCopy();
+    activeEventModal = ev;
+    openModal({
+      kicker: copy.modalKicker,
+      title: String(ev.title || ''),
+      html: '',
+      panelClass: 'is-claim-modal is-event-modal',
+      hideFoot: true
+    });
+
+    modalBody.textContent = '';
+
+    const metaStr = [
+      formatEventDateTime(ev, copy),
+      [ev.mode, ev.place].map((s) => String(s || '').trim()).filter(Boolean).join(' · ')
+    ]
+      .filter(Boolean)
+      .join(' ｜ ');
+    if (metaStr) {
+      const metaEl = document.createElement('p');
+      metaEl.className = 'event-modal-meta';
+      metaEl.textContent = metaStr;
+      modalBody.appendChild(metaEl);
+    }
+
+    const form = document.createElement('form');
+    form.className = 'event-reg-form';
+    form.id = 'event-reg-form';
+    form.noValidate = false;
+
+    const nameField = createEventFormField({
+      labelText: copy.nameLabel,
+      required: true,
+      inputType: 'text',
+      name: 'name',
+      placeholder: copy.namePh,
+      autocomplete: 'name',
+      value: (preserve && preserve.name) || ''
+    });
+    const phoneField = createEventFormField({
+      labelText: copy.phoneLabel,
+      required: true,
+      inputType: 'tel',
+      name: 'phone',
+      placeholder: copy.phonePh,
+      autocomplete: 'tel',
+      value: (preserve && preserve.phone) || ''
+    });
+    const emailField = createEventFormField({
+      labelText: copy.emailLabel,
+      required: true,
+      inputType: 'email',
+      name: 'email',
+      placeholder: copy.emailPh,
+      autocomplete: 'email',
+      value: (preserve && preserve.email) || ''
+    });
+
+    form.appendChild(nameField.label);
+    form.appendChild(phoneField.label);
+    form.appendChild(emailField.label);
+
+    const dynamicInputs = [];
+    const fields = Array.isArray(ev.fields) ? ev.fields : [];
+    fields.forEach((f, idx) => {
+      if (!f || !f.label) return;
+      const lbl = String(f.label).trim();
+      if (!lbl) return;
+      const dyn = createEventFormField({
+        labelText: lbl,
+        required: Boolean(f.required),
+        inputType: 'text',
+        name: `extra_${idx}`,
+        placeholder: copy.fieldPh,
+        value: (preserve && preserve.answers && preserve.answers[lbl]) || '',
+        fieldLabel: lbl
+      });
+      dynamicInputs.push({ label: lbl, required: Boolean(f.required), input: dyn.input });
+      form.appendChild(dyn.label);
+    });
+
+    // Hidden honeypot field: website
+    const hpWrap = document.createElement('div');
+    hpWrap.className = 'event-hp-wrap';
+    hpWrap.setAttribute('aria-hidden', 'true');
+    const hpInput = document.createElement('input');
+    hpInput.type = 'text';
+    hpInput.name = 'website';
+    hpInput.tabIndex = -1;
+    hpInput.autocomplete = 'off';
+    hpWrap.appendChild(hpInput);
+    form.appendChild(hpWrap);
+
+    const errBox = document.createElement('p');
+    errBox.className = 'event-form-error';
+    errBox.setAttribute('role', 'alert');
+    errBox.hidden = true;
+    form.appendChild(errBox);
+
+    const actions = document.createElement('div');
+    actions.className = 'event-form-actions';
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'submit';
+    submitBtn.className = 'btn-primary btn-lg event-submit-btn';
+    submitBtn.textContent = copy.submitBtn;
+    actions.appendChild(submitBtn);
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'btn-ghost';
+    cancelBtn.textContent = copy.cancelBtn;
+    cancelBtn.addEventListener('click', closeModal);
+    actions.appendChild(cancelBtn);
+
+    form.appendChild(actions);
+
+    const privacy = document.createElement('p');
+    privacy.className = 'event-privacy-note';
+    privacy.textContent = copy.privacy;
+    form.appendChild(privacy);
+
+    const showErr = (msg) => {
+      errBox.textContent = msg;
+      errBox.hidden = false;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const c = getEventsCopy();
+      errBox.hidden = true;
+
+      const nameVal = nameField.input.value.trim();
+      const phoneVal = phoneField.input.value.trim();
+      const emailVal = emailField.input.value.trim();
+
+      if (!nameVal) {
+        showErr(c.err.name);
+        nameField.input.focus();
+        return;
+      }
+      if (!phoneVal) {
+        showErr(c.err.phone);
+        phoneField.input.focus();
+        return;
+      }
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        showErr(c.err.email);
+        emailField.input.focus();
+        return;
+      }
+
+      const answers = {};
+      for (const item of dynamicInputs) {
+        const v = item.input.value.trim();
+        if (item.required && !v) {
+          showErr(c.err.field(item.label));
+          item.input.focus();
+          return;
+        }
+        answers[item.label] = v;
+      }
+
+      const webhookUrl = analyticsCfg && analyticsCfg.webhookUrl;
+      if (!webhookUrl) {
+        showErr(c.err.server);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = c.submittingBtn;
+
+      try {
+        const ctx = getSessionContext();
+        const env = detectDeviceAndBrowser();
+        const ref = typeof window.getMoreAiRef === 'function' ? window.getMoreAiRef() : null;
+        const payload = {
+          type: 'event_register',
+          event_id: ev.id,
+          name: nameVal,
+          phone: phoneVal,
+          email: emailVal,
+          answers,
+          website: hpInput.value || '',
+          partner: ref && ref.slug ? ref.slug : '',
+          visitor_id: ctx.visitor_id,
+          session_id: ctx.session_id,
+          lang: getLang(),
+          device: env.device,
+          browser: env.browser,
+          source: ctx.source,
+          page_url: `${window.location.origin}${window.location.pathname}${window.location.hash || ''}`.slice(0, 300),
+          ua: env.ua
+        };
+
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const resJson = await res.json();
+
+        if (resJson && resJson.ok === true) {
+          renderEventSuccessInModal(ev, resJson);
+          return;
+        }
+
+        const errCode = resJson && resJson.error ? String(resJson.error) : 'server';
+        if (errCode === 'field') {
+          showErr(c.err.field(resJson.field || ''));
+        } else if (typeof c.err[errCode] === 'string') {
+          showErr(c.err[errCode]);
+        } else {
+          showErr(c.err.server);
+        }
+      } catch (_) {
+        showErr(c.err.server);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = c.submitBtn;
+      }
+    });
+
+    modalBody.appendChild(form);
+  }
+
+  function loadLatestEvents() {
+    const webhookUrl = analyticsCfg && analyticsCfg.webhookUrl;
+    if (!webhookUrl) {
+      setEventsVisible(false);
+      return;
+    }
+    const url = `${webhookUrl}${webhookUrl.includes('?') ? '&' : '?'}action=events`;
+    fetch(url)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json && json.ok && Array.isArray(json.events) && json.events.length > 0) {
+          loadedEvents = json.events;
+          renderEventsSection();
+        } else {
+          loadedEvents = [];
+          setEventsVisible(false);
+        }
+      })
+      .catch(() => {
+        loadedEvents = [];
+        setEventsVisible(false);
+      });
+  }
+
   // Expose lightweight hooks for i18n.js language switching
   window._moreAiSkills = data.skills || [];
   window._moreAiFolders = folderDefs;
@@ -2605,6 +3211,22 @@
     renderHeroSkillDrop();
     renderLibrary();
     renderFooterSocials();
+    renderEventsSection();
+    if (activeEventModal && !modalBackdrop.hidden) {
+      const ef = document.getElementById('event-reg-form');
+      if (ef) {
+        const answers = {};
+        ef.querySelectorAll('input[data-field-label]').forEach((inp) => {
+          answers[inp.dataset.fieldLabel] = inp.value || '';
+        });
+        openEventRegisterModal(activeEventModal, {
+          name: (ef.querySelector('input[name="name"]') || {}).value || '',
+          phone: (ef.querySelector('input[name="phone"]') || {}).value || '',
+          email: (ef.querySelector('input[name="email"]') || {}).value || '',
+          answers
+        });
+      }
+    }
     const lang = getLang();
     folderDefs.forEach((f) => {
       const sec = document.getElementById(f.id);
@@ -2683,5 +3305,6 @@
   initMobileShelfAndBar();
   initSectionAndScrollTracking();
   syncFromHash();
+  loadLatestEvents();
   trackEvent('page_view', 'page:home', document.title);
 })();
