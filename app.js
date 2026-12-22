@@ -2636,6 +2636,11 @@
       sessionDateSlots: (n) => `${n} 场`,
       sessionTimeHint: '请选择时间（马来西亚时间）',
       sessionPickDateFirst: '请先在上方选择日期',
+      attendLabel: '参加方式',
+      attendPh: '请选择',
+      attendOnline: '线上',
+      attendOffline: '线下',
+      attendRowPrefix: '参加方式：',
       registerBtn: '立即报名',
       modalTitle: '活动报名',
       optionalSuffix: '（选填）',
@@ -2671,6 +2676,7 @@
         email: '请填写有效的邮箱地址。',
         field: (f) => `请填写必填项：${f || ''}`,
         session: '请选择场次（该场可能已开始，请刷新后再选）',
+        attend: '请选择参加方式。',
         already: '这个邮箱已经报过名了，要改场次请 WhatsApp 联系我们',
         closed: '该活动报名已结束或暂未开放。',
         busy: '当前提交人数较多，请稍后再试。',
@@ -2688,6 +2694,11 @@
       sessionDateSlots: (n) => (n === 1 ? '1 slot' : `${n} slots`),
       sessionTimeHint: 'Select a time slot (MYT)',
       sessionPickDateFirst: 'Please select a date above first',
+      attendLabel: 'Attendance Mode',
+      attendPh: 'Please select',
+      attendOnline: 'Online',
+      attendOffline: 'In person',
+      attendRowPrefix: 'Attendance: ',
       registerBtn: 'Register Now',
       modalTitle: 'Event Registration',
       optionalSuffix: ' (Optional)',
@@ -2723,6 +2734,7 @@
         email: 'Please enter a valid email address.',
         field: (f) => `Please fill in the required field: ${f || ''}`,
         session: 'Please select a session (this slot may have already started — refresh to pick another).',
+        attend: 'Please select how you will attend.',
         already: 'This email is already registered. Please WhatsApp us if you need to change your session.',
         closed: 'Registration for this event is closed.',
         busy: 'High traffic right now. Please try again in a moment.',
@@ -2740,6 +2752,11 @@
       sessionDateSlots: (n) => `${n} sesi`,
       sessionTimeHint: 'Pilih masa (Waktu Malaysia)',
       sessionPickDateFirst: 'Sila pilih tarikh di atas dahulu',
+      attendLabel: 'Cara Penyertaan',
+      attendPh: 'Sila pilih',
+      attendOnline: 'Dalam talian',
+      attendOffline: 'Bersemuka',
+      attendRowPrefix: 'Penyertaan: ',
       registerBtn: 'Daftar Sekarang',
       modalTitle: 'Pendaftaran Acara',
       optionalSuffix: ' (Pilihan)',
@@ -2775,6 +2792,7 @@
         email: 'Sila masukkan alamat e-mel yang sah.',
         field: (f) => `Sila isi ruangan wajib: ${f || ''}`,
         session: 'Sila pilih sesi (sesi ini mungkin sudah bermula — muat semula untuk pilih yang lain).',
+        attend: 'Sila pilih cara penyertaan anda.',
         already: 'E-mel ini telah pun berdaftar. Sila hubungi kami di WhatsApp jika ingin tukar sesi.',
         closed: 'Pendaftaran untuk acara ini telah ditutup.',
         busy: 'Trafik tinggi buat masa ini. Sila cuba sebentar lagi.',
@@ -2928,6 +2946,30 @@
     return ev && Array.isArray(ev.sessions) ? ev.sessions.filter((s) => s && s.id && s.date) : [];
   }
 
+  function formatEventSessionsDates(sessions, lang) {
+    const seen = new Set();
+    const dates = [];
+    sessions.forEach((s) => {
+      const d = String(s.date || '').trim();
+      if (d && !seen.has(d)) {
+        seen.add(d);
+        dates.push(formatSingleDate(d, lang));
+      }
+    });
+    const sep = lang === 'zh' ? '、' : ', ';
+    return dates.join(sep);
+  }
+
+  function isHybridEvent(ev) {
+    return String((ev && ev.mode) || '').trim() === '线上+线下';
+  }
+
+  function formatAttendDisplay(attendVal, copy) {
+    if (attendVal === '线上') return copy.attendOnline;
+    if (attendVal === '线下') return copy.attendOffline;
+    return String(attendVal || '').trim();
+  }
+
   function formatSessionSlotTime(sess) {
     const start = String((sess && sess.start) || '').trim();
     const end = String((sess && sess.end) || '').trim();
@@ -2959,9 +3001,7 @@
     const rows = [];
     const sessions = getEventSessions(ev);
     if (sessions.length > 0) {
-      const d1 = String(ev.date || sessions[0].date || '').trim();
-      const d2 = String(ev.endDate || sessions[sessions.length - 1].date || '').trim();
-      const dateText = formatEventDate({ date: d1, endDate: d2 }, lang);
+      const dateText = formatEventSessionsDates(sessions, lang);
       if (dateText) rows.push({ icon: 'calendar', text: dateText });
       rows.push({ icon: 'clock', text: copy.sessionsAvail(sessions.length) });
     } else {
@@ -3242,16 +3282,18 @@
     return { wrap, select, input };
   }
 
-  function buildEventWaHref(eventTitle, sessionText = '') {
+  function buildEventWaHref(eventTitle, sessionText = '', attendVal = '') {
     const cleanTitle = String(eventTitle || '').trim();
     const cleanSess = String(sessionText || '').trim();
-    const baseMsg = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
-    const msg = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(baseMsg) : baseMsg;
+    const firstLineBase = cleanSess ? `Hi，我已报名「${cleanTitle}」（${cleanSess}）` : `Hi，我已报名「${cleanTitle}」`;
+    const firstLine = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(firstLineBase) : firstLineBase;
+    const cleanAttend = String(attendVal || '').trim();
+    const msg = cleanAttend ? `${firstLine}\n参加方式：${cleanAttend}` : firstLine;
     const num = (data.config && data.config.whatsappNumber) || '601140535139';
     return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
   }
 
-  function renderEventSuccessInModal(ev, resJson, selectedSess = null) {
+  function renderEventSuccessInModal(ev, resJson, selectedSess = null, selectedAttend = '') {
     const lang = getLang();
     const copy = getEventsCopy();
     const titleStr = String((resJson && resJson.title) || ev.title || '');
@@ -3259,7 +3301,8 @@
     const waSessionText = parsedSess
       ? [parsedSess.date, parsedSess.time].filter(Boolean).join(' ')
       : '';
-    const waHref = buildEventWaHref(titleStr, waSessionText);
+    const finalAttend = String((resJson && resJson.attend) || selectedAttend || '').trim();
+    const waHref = buildEventWaHref(titleStr, waSessionText, finalAttend);
 
     const panel = modalBackdrop.querySelector('.modal-panel');
     if (panel) panel.classList.add('is-event-success');
@@ -3316,6 +3359,12 @@
       if (locText) infoRows.push({ icon: getEventLocationIconKind(ev), text: locText });
     } else {
       infoRows = buildEventInfoRows(ev, lang, copy);
+    }
+    if (finalAttend) {
+      infoRows.push({
+        icon: finalAttend === '线上' ? 'video' : 'pin',
+        text: `${copy.attendRowPrefix}${formatAttendDisplay(finalAttend, copy)}`
+      });
     }
     if (infoRows.length) {
       const rowsWrap = document.createElement('div');
@@ -3461,9 +3510,7 @@
     const compactItems = [];
     const sessions = getEventSessions(ev);
     if (sessions.length > 0) {
-      const d1 = String(ev.date || sessions[0].date || '').trim();
-      const d2 = String(ev.endDate || sessions[sessions.length - 1].date || '').trim();
-      const dStr = formatEventDate({ date: d1, endDate: d2 }, lang);
+      const dStr = formatEventSessionsDates(sessions, lang);
       if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
       compactItems.push({ icon: 'clock', text: copy.sessionsAvail(sessions.length) });
     } else {
@@ -3650,6 +3697,50 @@
       };
     }
 
+    // Hybrid event (ev.mode === '线上+线下'): required attendance mode selector
+    let attendSelectEl = null;
+    if (isHybridEvent(ev)) {
+      const attendWrap = document.createElement('div');
+      attendWrap.className = 'wa-field event-field event-attend-field';
+
+      const attendLbl = document.createElement('label');
+      attendLbl.className = 'event-field-label';
+      attendLbl.textContent = copy.attendLabel;
+      const reqMark = document.createElement('em');
+      reqMark.className = 'event-req-mark';
+      reqMark.textContent = ' *';
+      attendLbl.appendChild(reqMark);
+      attendWrap.appendChild(attendLbl);
+
+      attendSelectEl = document.createElement('select');
+      attendSelectEl.name = 'attend';
+      attendSelectEl.className = 'event-session-date-select';
+      attendSelectEl.required = true;
+      attendSelectEl.setAttribute('aria-label', copy.attendLabel);
+
+      const optBlank = document.createElement('option');
+      optBlank.value = '';
+      optBlank.textContent = copy.attendPh;
+      attendSelectEl.appendChild(optBlank);
+
+      const optOnline = document.createElement('option');
+      optOnline.value = '线上';
+      optOnline.textContent = copy.attendOnline;
+      attendSelectEl.appendChild(optOnline);
+
+      const optOffline = document.createElement('option');
+      optOffline.value = '线下';
+      optOffline.textContent = copy.attendOffline;
+      attendSelectEl.appendChild(optOffline);
+
+      if (preserve && (preserve.attend === '线上' || preserve.attend === '线下')) {
+        attendSelectEl.value = preserve.attend;
+      }
+
+      attendWrap.appendChild(attendSelectEl);
+      form.appendChild(attendWrap);
+    }
+
     const dynamicInputs = [];
     const fields = Array.isArray(ev.fields) ? ev.fields : [];
     fields.forEach((f, idx) => {
@@ -3742,6 +3833,13 @@
         return;
       }
 
+      const attendVal = attendSelectEl ? attendSelectEl.value.trim() : '';
+      if (attendSelectEl && !attendVal) {
+        showErr(c.err.attend);
+        attendSelectEl.focus();
+        return;
+      }
+
       const answers = {};
       for (const item of dynamicInputs) {
         const v = item.input.value.trim();
@@ -3787,6 +3885,9 @@
         if (selectedSession) {
           payload.session = String(selectedSession.id);
         }
+        if (attendSelectEl && attendVal) {
+          payload.attend = attendVal;
+        }
 
         const res = await fetch(webhookUrl, {
           method: 'POST',
@@ -3796,7 +3897,7 @@
         const resJson = await res.json();
 
         if (resJson && resJson.ok === true) {
-          renderEventSuccessInModal(ev, resJson, selectedSession);
+          renderEventSuccessInModal(ev, resJson, selectedSession, attendVal);
           return;
         }
 
@@ -3902,6 +4003,7 @@
           email: (ef.querySelector('input[name="email"]') || {}).value || '',
           session_date: (ef.querySelector('select[name="session_date"]') || {}).value || '',
           session: (ef.querySelector('input[name="session"]') || {}).value || '',
+          attend: (ef.querySelector('select[name="attend"]') || {}).value || '',
           answers
         });
       }
