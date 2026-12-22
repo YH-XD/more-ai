@@ -40,12 +40,12 @@
   // Modal
   function openModal({ kicker, title, html, panelClass = '', hideFoot = false }) {
     const panel = modalBackdrop.querySelector('.modal-panel');
+    const classes = panelClass ? String(panelClass).trim().split(/\s+/).filter(Boolean) : [];
+    const isEvent = classes.includes('is-event-modal');
+    modalBackdrop.classList.toggle('is-event-backdrop', isEvent);
     if (panel) {
-      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal');
-      if (panelClass) {
-        const classes = String(panelClass).trim().split(/\s+/).filter(Boolean);
-        if (classes.length) panel.classList.add(...classes);
-      }
+      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal', 'is-event-success');
+      if (classes.length) panel.classList.add(...classes);
     }
     modalKicker.textContent = kicker || '';
     modalTitle.textContent = title || '';
@@ -77,7 +77,8 @@
 
   function closeModal() {
     const panel = modalBackdrop.querySelector('.modal-panel');
-    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal');
+    modalBackdrop.classList.remove('is-event-backdrop');
+    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal', 'is-event-success');
     modalBackdrop.hidden = true;
     modalBody.innerHTML = '';
     modalFoot.hidden = false;
@@ -2625,12 +2626,13 @@
 
   const EVENTS_I18N = {
     zh: {
-      kicker: 'EVENTS · 最新活动',
+      kicker: '最新活动',
       title: '最新活动',
       lead: '近期公开分享会、实战工作坊与线下交流，名额有限，欢迎直接在线报名。',
       mytSuffix: '（马来西亚时间）',
-      registerBtn: '我要报名',
-      modalKicker: '活动报名',
+      registerBtn: '立即报名',
+      modalTitle: '活动报名',
+      optionalSuffix: '（选填）',
       openingTitle: '正在打开报名表…',
       openingDesc: '正在读取活动信息，请稍候。',
       notFoundTitle: '活动已结束或不存在',
@@ -2640,19 +2642,22 @@
       nameLabel: '姓名',
       namePh: '请输入你的姓名',
       phoneLabel: 'WhatsApp',
-      phonePh: '例如：012-3456789 或 +60123456789',
+      phonePh: '例如：011-1111 1111',
+      phoneOtherOpt: '其他',
+      phoneOtherPh: '例如：+971 50 123 4567',
       emailLabel: '邮箱',
       emailPh: '例如：name@example.com',
-      fieldPh: '请填写',
+      fieldPh: (lbl) => `请输入${lbl}`,
       privacy: '您的资料只用于本次活动的联系与通知。',
-      submitBtn: '提交报名',
+      submitBtn: '确认报名',
       submittingBtn: '提交中…',
-      cancelBtn: '取消',
-      successTitle: '报名成功',
+      successTitle: '报名成功！',
+      successSub: '我们已收到你的报名资料。',
       successDuplicate: '你已报名过此活动，无需重复提交。',
-      successEmailed: '确认邮件已发送，请检查垃圾箱',
-      redirectHint: '2 秒后自动跳转到 WhatsApp，如未跳转请点击下方按钮。',
+      successNotice: '请留意确认邮件与活动通知。',
+      redirectHint: '3 秒后将自动跳转到 WhatsApp…',
       openWaBtn: '打开 WhatsApp',
+      backToEventsBtn: '返回活动页面',
       closeBtn: '关闭',
       err: {
         name: '请填写你的姓名。',
@@ -2665,12 +2670,13 @@
       }
     },
     en: {
-      kicker: 'EVENTS · UPCOMING',
+      kicker: 'Latest Events',
       title: 'Latest Events',
       lead: 'Upcoming workshops, live sessions, and meetups. Limited seats — register directly online.',
       mytSuffix: ' (MYT)',
       registerBtn: 'Register Now',
-      modalKicker: 'Event Registration',
+      modalTitle: 'Event Registration',
+      optionalSuffix: ' (Optional)',
       openingTitle: 'Opening registration form…',
       openingDesc: 'Loading event details, please wait a moment.',
       notFoundTitle: 'Event Unavailable',
@@ -2680,19 +2686,22 @@
       nameLabel: 'Full Name',
       namePh: 'Enter your name',
       phoneLabel: 'WhatsApp',
-      phonePh: 'e.g. 012-3456789 or +60123456789',
+      phonePh: 'e.g. 011-1111 1111',
+      phoneOtherOpt: 'Other',
+      phoneOtherPh: 'e.g. +971 50 123 4567',
       emailLabel: 'Email',
       emailPh: 'e.g. name@example.com',
-      fieldPh: 'Enter your answer',
+      fieldPh: (lbl) => `Enter ${lbl}`,
       privacy: 'Your information will only be used to contact and notify you about this event.',
-      submitBtn: 'Submit Registration',
+      submitBtn: 'Confirm Registration',
       submittingBtn: 'Submitting…',
-      cancelBtn: 'Cancel',
-      successTitle: 'Registration Successful',
+      successTitle: 'Registration Successful!',
+      successSub: 'We have received your registration details.',
       successDuplicate: 'You have already registered for this event.',
-      successEmailed: 'Confirmation email sent — please check your spam folder.',
-      redirectHint: 'Redirecting to WhatsApp in 2 seconds. Click below if it does not open automatically.',
+      successNotice: 'Please watch for your confirmation email and event updates.',
+      redirectHint: 'Redirecting to WhatsApp in 3 seconds…',
       openWaBtn: 'Open WhatsApp',
+      backToEventsBtn: 'Back to Events',
       closeBtn: 'Close',
       err: {
         name: 'Please enter your name.',
@@ -2705,12 +2714,13 @@
       }
     },
     ms: {
-      kicker: 'ACARA · TERKINI',
+      kicker: 'Acara Terkini',
       title: 'Acara Terkini',
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini. Tempat terhad — daftar terus di sini.',
       mytSuffix: ' (Waktu Malaysia)',
       registerBtn: 'Daftar Sekarang',
-      modalKicker: 'Pendaftaran Acara',
+      modalTitle: 'Pendaftaran Acara',
+      optionalSuffix: ' (Pilihan)',
       openingTitle: 'Membuka borang pendaftaran…',
       openingDesc: 'Sedang memuatkan maklumat acara, sila tunggu sebentar.',
       notFoundTitle: 'Acara Tidak Tersedia',
@@ -2720,19 +2730,22 @@
       nameLabel: 'Nama Penuh',
       namePh: 'Masukkan nama anda',
       phoneLabel: 'WhatsApp',
-      phonePh: 'cth. 012-3456789 atau +60123456789',
+      phonePh: 'cth. 011-1111 1111',
+      phoneOtherOpt: 'Lain-lain',
+      phoneOtherPh: 'cth. +971 50 123 4567',
       emailLabel: 'E-mel',
       emailPh: 'cth. nama@example.com',
-      fieldPh: 'Masukkan jawapan',
+      fieldPh: (lbl) => `Masukkan ${lbl}`,
       privacy: 'Maklumat anda hanya digunakan untuk menghubungi dan memaklumkan anda mengenai acara ini.',
-      submitBtn: 'Hantar Pendaftaran',
+      submitBtn: 'Sahkan Pendaftaran',
       submittingBtn: 'Menghantar…',
-      cancelBtn: 'Batal',
-      successTitle: 'Pendaftaran Berjaya',
+      successTitle: 'Pendaftaran Berjaya!',
+      successSub: 'Kami telah menerima maklumat pendaftaran anda.',
       successDuplicate: 'Anda telah pun mendaftar untuk acara ini.',
-      successEmailed: 'E-mel pengesahan telah dihantar — sila semak folder spam anda.',
-      redirectHint: 'Mengalih ke WhatsApp dalam 2 saat. Tekan butang di bawah jika tidak dibuka secara automatik.',
+      successNotice: 'Sila semak e-mel pengesahan dan makluman acara.',
+      redirectHint: 'Mengalih ke WhatsApp dalam 3 saat…',
       openWaBtn: 'Buka WhatsApp',
+      backToEventsBtn: 'Kembali ke Halaman Acara',
       closeBtn: 'Tutup',
       err: {
         name: 'Sila masukkan nama anda.',
@@ -2751,15 +2764,151 @@
     return EVENTS_I18N[lang] || EVENTS_I18N.zh;
   }
 
-  function formatEventDateTime(ev, copy) {
+  function createEventSvg(kind, size = 18) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', kind === 'check' ? '2.8' : '1.9');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('ev-svg-icon');
+
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+      svg.appendChild(el);
+    };
+
+    if (kind === 'calendar') {
+      add('rect', { x: '3', y: '4', width: '18', height: '18', rx: '2.5' });
+      add('line', { x1: '16', y1: '2', x2: '16', y2: '6' });
+      add('line', { x1: '8', y1: '2', x2: '8', y2: '6' });
+      add('line', { x1: '3', y1: '10', x2: '21', y2: '10' });
+      add('rect', { x: '7', y: '14', width: '2.5', height: '2.5', rx: '0.5', fill: 'currentColor', stroke: 'none' });
+      add('rect', { x: '11.5', y: '14', width: '2.5', height: '2.5', rx: '0.5', fill: 'currentColor', stroke: 'none' });
+    } else if (kind === 'clock') {
+      add('circle', { cx: '12', cy: '12', r: '9.5' });
+      add('polyline', { points: '12 7 12 12 15.5 14' });
+    } else if (kind === 'video') {
+      add('rect', { x: '2.5', y: '6', width: '14', height: '12', rx: '2.2' });
+      add('polygon', { points: '22 7.5 16.5 12 22 16.5 22 7.5' });
+    } else if (kind === 'pin') {
+      add('path', { d: 'M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 1 1 18.5 10c0 5.4-6.5 11-6.5 11z' });
+      add('circle', { cx: '12', cy: '10', r: '2.3' });
+    } else if (kind === 'mail') {
+      add('rect', { x: '2.5', y: '5', width: '19', height: '14', rx: '2.2' });
+      add('polyline', { points: '3 6.5 12 13 21 6.5' });
+    } else if (kind === 'check') {
+      add('polyline', { points: '5 12.5 10 17.5 19.5 7.5' });
+    }
+    return svg;
+  }
+
+  function formatSingleDate(dateStr, lang) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(dateStr || '').trim());
+    if (!m) return String(dateStr || '').trim();
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    const d = Number(m[3]);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    const wd = dt.getUTCDay();
+    if (lang === 'en') {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${days[wd]}, ${d} ${mons[mo - 1]} ${y}`;
+    }
+    if (lang === 'ms') {
+      const days = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+      const mons = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+      return `${days[wd]}, ${d} ${mons[mo - 1]} ${y}`;
+    }
+    const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+    return `${y}年${mo}月${d}日 ${days[wd]}`;
+  }
+
+  function formatEventDate(ev, lang) {
     const d1 = String(ev.date || '').trim();
     const d2 = String(ev.endDate || '').trim();
-    const t = String(ev.time || '').trim();
-    const datePart = d1 && d2 && d2 !== d1 ? `${d1} ~ ${d2}` : d1;
-    if (datePart && t) return `${datePart} · ${t}${copy.mytSuffix}`;
-    if (datePart) return datePart;
-    if (t) return `${t}${copy.mytSuffix}`;
-    return '';
+    if (!d1) return '';
+    if (d2 && d2 !== d1) {
+      return `${formatSingleDate(d1, lang)} – ${formatSingleDate(d2, lang)}`;
+    }
+    return formatSingleDate(d1, lang);
+  }
+
+  function formatClockPart(hh, mm, lang) {
+    const h = Number(hh);
+    const min = String(mm).padStart(2, '0');
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    if (lang === 'en') {
+      return `${h12}:${min} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+    if (lang === 'ms') {
+      const period = h < 12 ? 'pagi' : h < 14 ? 'tengah hari' : h < 19 ? 'petang' : 'malam';
+      return `${h12}:${min} ${period}`;
+    }
+    const period = h < 6 ? '凌晨' : h < 12 ? '上午' : h === 12 ? '中午' : h < 18 ? '下午' : '晚上';
+    return `${period} ${h12}:${min}`;
+  }
+
+  function formatEventTime(ev, lang, copy, withMyt = true) {
+    const raw = String(ev.time || '').trim();
+    if (!raw) return '';
+    let formatted = raw;
+    const rangeMatch = /^(\d{1,2}):(\d{2})\s*[-–~至]\s*(\d{1,2}):(\d{2})$/.exec(raw);
+    const singleMatch = /^(\d{1,2}):(\d{2})$/.exec(raw);
+    if (singleMatch) {
+      formatted = formatClockPart(singleMatch[1], singleMatch[2], lang);
+    } else if (rangeMatch) {
+      const startPart = formatClockPart(rangeMatch[1], rangeMatch[2], lang);
+      const endH = Number(rangeMatch[3]);
+      const endMin = String(rangeMatch[4]).padStart(2, '0');
+      const endH12 = endH % 12 === 0 ? 12 : endH % 12;
+      if (lang === 'en') {
+        formatted = `${startPart} – ${endH12}:${endMin} ${endH >= 12 ? 'PM' : 'AM'}`;
+      } else if (lang === 'ms') {
+        formatted = `${startPart} – ${formatClockPart(rangeMatch[3], rangeMatch[4], lang)}`;
+      } else {
+        formatted = `${startPart} – ${endH12}:${endMin}`;
+      }
+    }
+    if (withMyt && !/(马来西亚|MYT|Malaysia)/i.test(formatted)) {
+      return `${formatted}${copy.mytSuffix}`;
+    }
+    return formatted;
+  }
+
+  function formatEventLocation(ev) {
+    const mode = String(ev.mode || '').trim();
+    const place = String(ev.place || '').trim();
+    if (mode && place && place !== mode) {
+      return mode.includes(place) ? mode : `${mode} · ${place}`;
+    }
+    return mode || place || '';
+  }
+
+  function getEventLocationIconKind(ev) {
+    const text = `${ev.mode || ''} ${ev.place || ''}`;
+    if (/(线上|在线|zoom|online|webinar|google meet|meet|teams|live|dalam talian)/i.test(text)) {
+      return 'video';
+    }
+    return 'pin';
+  }
+
+  function buildEventInfoRows(ev, lang, copy) {
+    const rows = [];
+    const dateText = formatEventDate(ev, lang);
+    if (dateText) rows.push({ icon: 'calendar', text: dateText });
+    const timeText = formatEventTime(ev, lang, copy, true);
+    if (timeText) rows.push({ icon: 'clock', text: timeText });
+    const locText = formatEventLocation(ev);
+    if (locText) rows.push({ icon: getEventLocationIconKind(ev), text: locText });
+    return rows;
   }
 
   function isSafeHttpUrl(url) {
@@ -2784,6 +2933,7 @@
       return;
     }
 
+    const lang = getLang();
     const copy = getEventsCopy();
     const kickerEl = document.getElementById('events-kicker');
     const titleEl = document.getElementById('events-title');
@@ -2814,29 +2964,6 @@
       const body = document.createElement('div');
       body.className = 'event-card-body';
 
-      const metaRow = document.createElement('div');
-      metaRow.className = 'event-meta-row';
-
-      const dtText = formatEventDateTime(ev, copy);
-      if (dtText) {
-        const dtBadge = document.createElement('span');
-        dtBadge.className = 'event-meta-badge is-date';
-        dtBadge.textContent = dtText;
-        metaRow.appendChild(dtBadge);
-      }
-
-      const modePlace = [ev.mode, ev.place].map((s) => String(s || '').trim()).filter(Boolean).join(' · ');
-      if (modePlace) {
-        const mpBadge = document.createElement('span');
-        mpBadge.className = 'event-meta-badge';
-        mpBadge.textContent = modePlace;
-        metaRow.appendChild(mpBadge);
-      }
-
-      if (metaRow.childNodes.length) {
-        body.appendChild(metaRow);
-      }
-
       const h3 = document.createElement('h3');
       h3.className = 'event-card-title';
       h3.textContent = String(ev.title || '');
@@ -2858,11 +2985,27 @@
         body.appendChild(pIntro);
       }
 
+      const infoRows = buildEventInfoRows(ev, lang, copy);
+      if (infoRows.length) {
+        const infoBox = document.createElement('div');
+        infoBox.className = 'event-info-box';
+        infoRows.forEach((row) => {
+          const line = document.createElement('div');
+          line.className = 'event-info-row';
+          line.appendChild(createEventSvg(row.icon, 18));
+          const span = document.createElement('span');
+          span.textContent = row.text;
+          line.appendChild(span);
+          infoBox.appendChild(line);
+        });
+        body.appendChild(infoBox);
+      }
+
       const foot = document.createElement('div');
       foot.className = 'event-card-foot';
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn-primary event-reg-btn';
+      btn.className = 'event-gold-btn event-reg-btn';
       btn.textContent = copy.registerBtn;
       btn.addEventListener('click', () => openEventRegisterModal(ev));
       foot.appendChild(btn);
@@ -2876,13 +3019,13 @@
     updateScrollSpy();
   }
 
-  function createEventFormField({ labelText, required, inputType = 'text', name, placeholder, autocomplete, value = '', fieldLabel = '' }) {
+  function createEventFormField({ labelText, required, optionalSuffix = '', inputType = 'text', name, placeholder, autocomplete, value = '', fieldLabel = '' }) {
     const label = document.createElement('label');
     label.className = 'wa-field event-field';
 
     const titleRow = document.createElement('span');
     titleRow.className = 'event-field-label';
-    titleRow.textContent = labelText;
+    titleRow.textContent = required ? labelText : `${labelText}${optionalSuffix}`;
     if (required) {
       const req = document.createElement('em');
       req.className = 'event-req-mark';
@@ -2904,6 +3047,105 @@
     return { label, input };
   }
 
+  const EVENT_PHONE_CODES = ['+60', '+65', '+86', '+852', '+886', '+62', '+66', '+673', '+84', '+63', '+61', '+44', '+1'];
+
+  function normalizeEventPhone(codeVal, rawInput) {
+    const cleaned = String(rawInput || '').trim().replace(/[\s\-()_.]/g, '');
+    if (!cleaned) return '';
+    if (cleaned.startsWith('+')) {
+      const digits = cleaned.slice(1).replace(/\D/g, '');
+      return digits.length >= 6 ? `+${digits}` : '';
+    }
+    if (cleaned.startsWith('00')) {
+      const digits = cleaned.slice(2).replace(/\D/g, '');
+      return digits.length >= 6 ? `+${digits}` : '';
+    }
+    if (codeVal === 'other' || !codeVal) {
+      const digits = cleaned.replace(/\D/g, '');
+      return digits.length >= 6 ? `+${digits}` : '';
+    }
+    const ccDigits = String(codeVal).replace(/\D/g, '');
+    let digits = cleaned.replace(/\D/g, '');
+    const minDupLen = ccDigits.length === 1 ? 11 : ccDigits.length + 8;
+    if (ccDigits && digits.startsWith(ccDigits) && digits.length >= minDupLen) {
+      digits = digits.slice(ccDigits.length);
+    }
+    digits = digits.replace(/^0+/, '');
+    return digits.length >= 6 ? `+${ccDigits}${digits}` : '';
+  }
+
+  function createEventPhoneField({ labelText, required, placeholder, otherPlaceholder, otherOptLabel, codeValue = '+60', phoneValue = '' }) {
+    const wrap = document.createElement('div');
+    wrap.className = 'wa-field event-field';
+
+    const titleRow = document.createElement('label');
+    titleRow.className = 'event-field-label';
+    titleRow.textContent = labelText;
+    if (required) {
+      const req = document.createElement('em');
+      req.className = 'event-req-mark';
+      req.textContent = ' *';
+      titleRow.appendChild(req);
+    }
+    wrap.appendChild(titleRow);
+
+    const row = document.createElement('div');
+    row.className = 'event-phone-row';
+
+    const select = document.createElement('select');
+    select.name = 'phone_code';
+    select.className = 'event-phone-code';
+    select.setAttribute('aria-label', labelText);
+    EVENT_PHONE_CODES.forEach((code) => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = code;
+      if (code === codeValue) opt.selected = true;
+      select.appendChild(opt);
+    });
+    const otherOpt = document.createElement('option');
+    otherOpt.value = 'other';
+    otherOpt.textContent = otherOptLabel;
+    if (codeValue === 'other') otherOpt.selected = true;
+    select.appendChild(otherOpt);
+
+    const input = document.createElement('input');
+    input.type = 'tel';
+    input.name = 'phone';
+    input.className = 'event-phone-input';
+    input.autocomplete = 'tel-national';
+    input.placeholder = codeValue === 'other' ? otherPlaceholder : placeholder;
+    if (required) input.required = true;
+    input.value = phoneValue;
+
+    select.addEventListener('change', () => {
+      input.placeholder = select.value === 'other' ? otherPlaceholder : placeholder;
+    });
+
+    const cleanPhoneDisplay = () => {
+      const raw = input.value.trim();
+      if (!raw) return;
+      const full = normalizeEventPhone(select.value, raw);
+      if (!full) {
+        input.value = raw.replace(/[\s\-()_.]/g, '');
+        return;
+      }
+      if (select.value !== 'other' && full.startsWith(select.value)) {
+        input.value = full.slice(select.value.length);
+      } else {
+        input.value = full;
+      }
+    };
+    input.addEventListener('blur', cleanPhoneDisplay);
+    select.addEventListener('change', cleanPhoneDisplay);
+
+    row.appendChild(select);
+    row.appendChild(input);
+    wrap.appendChild(row);
+
+    return { wrap, select, input };
+  }
+
   function buildEventWaHref(eventTitle) {
     const baseMsg = `Hi，我已报名「${String(eventTitle || '').trim()}」`;
     const msg = typeof window.appendMoreAiRefCode === 'function' ? window.appendMoreAiRefCode(baseMsg) : baseMsg;
@@ -2912,17 +3154,24 @@
   }
 
   function renderEventSuccessInModal(ev, resJson) {
+    const lang = getLang();
     const copy = getEventsCopy();
     const titleStr = String((resJson && resJson.title) || ev.title || '');
     const waHref = buildEventWaHref(titleStr);
 
+    const panel = modalBackdrop.querySelector('.modal-panel');
+    if (panel) panel.classList.add('is-event-success');
+
+    modalKicker.textContent = '';
+    modalTitle.textContent = '';
     modalBody.textContent = '';
+
     const box = document.createElement('div');
     box.className = 'event-success-box';
 
     const icon = document.createElement('div');
     icon.className = 'event-success-icon';
-    icon.textContent = '✓';
+    icon.appendChild(createEventSvg('check', 34));
     box.appendChild(icon);
 
     const h4 = document.createElement('h4');
@@ -2930,12 +3179,10 @@
     h4.textContent = copy.successTitle;
     box.appendChild(h4);
 
-    if (titleStr) {
-      const pTitle = document.createElement('p');
-      pTitle.className = 'event-success-event';
-      pTitle.textContent = titleStr;
-      box.appendChild(pTitle);
-    }
+    const pSub = document.createElement('p');
+    pSub.className = 'event-success-sub';
+    pSub.textContent = copy.successSub;
+    box.appendChild(pSub);
 
     if (resJson && resJson.duplicate) {
       const pDup = document.createElement('p');
@@ -2944,17 +3191,38 @@
       box.appendChild(pDup);
     }
 
-    if (resJson && resJson.emailed === true) {
-      const pEmail = document.createElement('p');
-      pEmail.className = 'event-success-email';
-      pEmail.textContent = copy.successEmailed;
-      box.appendChild(pEmail);
-    }
+    const summaryCard = document.createElement('div');
+    summaryCard.className = 'event-success-card';
 
-    const pHint = document.createElement('p');
-    pHint.className = 'event-success-hint';
-    pHint.textContent = copy.redirectHint;
-    box.appendChild(pHint);
+    const sTitle = document.createElement('div');
+    sTitle.className = 'event-success-card-title';
+    sTitle.textContent = titleStr;
+    summaryCard.appendChild(sTitle);
+
+    const infoRows = buildEventInfoRows(ev, lang, copy);
+    if (infoRows.length) {
+      const rowsWrap = document.createElement('div');
+      rowsWrap.className = 'event-success-card-rows';
+      infoRows.forEach((row) => {
+        const line = document.createElement('div');
+        line.className = 'event-info-row';
+        line.appendChild(createEventSvg(row.icon, 17));
+        const span = document.createElement('span');
+        span.textContent = row.text;
+        line.appendChild(span);
+        rowsWrap.appendChild(line);
+      });
+      summaryCard.appendChild(rowsWrap);
+    }
+    box.appendChild(summaryCard);
+
+    const noticeBar = document.createElement('div');
+    noticeBar.className = 'event-success-notice';
+    noticeBar.appendChild(createEventSvg('mail', 17));
+    const noticeSpan = document.createElement('span');
+    noticeSpan.textContent = copy.successNotice;
+    noticeBar.appendChild(noticeSpan);
+    box.appendChild(noticeBar);
 
     const actions = document.createElement('div');
     actions.className = 'event-success-actions';
@@ -2963,18 +3231,24 @@
     waBtn.href = waHref;
     waBtn.target = '_blank';
     waBtn.rel = 'noopener noreferrer';
-    waBtn.className = 'btn-primary btn-lg';
+    waBtn.className = 'event-gold-btn';
     waBtn.textContent = copy.openWaBtn;
     actions.appendChild(waBtn);
 
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'btn-ghost';
-    closeBtn.textContent = copy.closeBtn;
-    closeBtn.addEventListener('click', closeModal);
-    actions.appendChild(closeBtn);
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'event-outline-btn';
+    backBtn.textContent = copy.backToEventsBtn;
+    backBtn.addEventListener('click', closeModal);
+    actions.appendChild(backBtn);
 
     box.appendChild(actions);
+
+    const pHint = document.createElement('p');
+    pHint.className = 'event-success-hint';
+    pHint.textContent = copy.redirectHint;
+    box.appendChild(pHint);
+
     modalBody.appendChild(box);
 
     if (eventWaRedirectTimer) clearTimeout(eventWaRedirectTimer);
@@ -2983,7 +3257,7 @@
       if (!modalBackdrop.hidden && activeEventModal && activeEventModal.id === ev.id) {
         window.location.href = waHref;
       }
-    }, 2000);
+    }, 3000);
   }
 
   function openEventStatusModal(kind) {
@@ -3004,10 +3278,10 @@
           : copy.loadErrorDesc;
 
     openModal({
-      kicker: copy.modalKicker,
+      kicker: '',
       title: titleText,
       html: '',
-      panelClass: 'is-claim-modal is-event-modal',
+      panelClass: 'is-event-modal',
       hideFoot: true
     });
 
@@ -3030,7 +3304,7 @@
     if (kind !== 'loading') {
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.className = 'btn-primary';
+      closeBtn.className = 'event-gold-btn';
       closeBtn.textContent = copy.closeBtn;
       closeBtn.addEventListener('click', closeModal);
       box.appendChild(closeBtn);
@@ -3040,31 +3314,56 @@
   }
 
   function openEventRegisterModal(ev, preserve = null) {
+    const lang = getLang();
     const copy = getEventsCopy();
     activeEventStatusKind = null;
     activeEventModal = ev;
     openModal({
-      kicker: copy.modalKicker,
-      title: String(ev.title || ''),
+      kicker: '',
+      title: copy.modalTitle,
       html: '',
-      panelClass: 'is-claim-modal is-event-modal',
+      panelClass: 'is-event-modal',
       hideFoot: true
     });
 
     modalBody.textContent = '';
 
-    const metaStr = [
-      formatEventDateTime(ev, copy),
-      [ev.mode, ev.place].map((s) => String(s || '').trim()).filter(Boolean).join(' · ')
-    ]
-      .filter(Boolean)
-      .join(' ｜ ');
-    if (metaStr) {
-      const metaEl = document.createElement('p');
-      metaEl.className = 'event-modal-meta';
-      metaEl.textContent = metaStr;
-      modalBody.appendChild(metaEl);
+    // Soft-gold event summary card
+    const summaryBox = document.createElement('div');
+    summaryBox.className = 'event-modal-summary';
+
+    const sumTitle = document.createElement('div');
+    sumTitle.className = 'event-modal-summary-title';
+    sumTitle.textContent = String(ev.title || '');
+    summaryBox.appendChild(sumTitle);
+
+    const compactWrap = document.createElement('div');
+    compactWrap.className = 'event-modal-summary-meta-wrap';
+    const compactMeta = document.createElement('div');
+    compactMeta.className = 'event-modal-summary-meta';
+    const compactItems = [];
+    const dStr = formatEventDate(ev, lang);
+    if (dStr) compactItems.push({ icon: 'calendar', text: dStr });
+    const tStr = formatEventTime(ev, lang, copy, false);
+    if (tStr) compactItems.push({ icon: 'clock', text: tStr });
+    const lStr = formatEventLocation(ev);
+    if (lStr) compactItems.push({ icon: getEventLocationIconKind(ev), text: lStr });
+
+    compactItems.forEach((item) => {
+      const chip = document.createElement('span');
+      chip.className = 'event-summary-chip';
+      chip.appendChild(createEventSvg(item.icon, 13));
+      const txt = document.createElement('span');
+      txt.textContent = item.text;
+      chip.appendChild(txt);
+      compactMeta.appendChild(chip);
+    });
+
+    if (compactItems.length) {
+      compactWrap.appendChild(compactMeta);
+      summaryBox.appendChild(compactWrap);
     }
+    modalBody.appendChild(summaryBox);
 
     const form = document.createElement('form');
     form.className = 'event-reg-form';
@@ -3080,14 +3379,14 @@
       autocomplete: 'name',
       value: (preserve && preserve.name) || ''
     });
-    const phoneField = createEventFormField({
+    const phoneField = createEventPhoneField({
       labelText: copy.phoneLabel,
       required: true,
-      inputType: 'tel',
-      name: 'phone',
       placeholder: copy.phonePh,
-      autocomplete: 'tel',
-      value: (preserve && preserve.phone) || ''
+      otherPlaceholder: copy.phoneOtherPh,
+      otherOptLabel: copy.phoneOtherOpt,
+      codeValue: (preserve && preserve.phone_code) || '+60',
+      phoneValue: (preserve && preserve.phone) || ''
     });
     const emailField = createEventFormField({
       labelText: copy.emailLabel,
@@ -3100,7 +3399,7 @@
     });
 
     form.appendChild(nameField.label);
-    form.appendChild(phoneField.label);
+    form.appendChild(phoneField.wrap);
     form.appendChild(emailField.label);
 
     const dynamicInputs = [];
@@ -3109,16 +3408,18 @@
       if (!f || !f.label) return;
       const lbl = String(f.label).trim();
       if (!lbl) return;
+      const isReq = Boolean(f.required);
       const dyn = createEventFormField({
         labelText: lbl,
-        required: Boolean(f.required),
+        required: isReq,
+        optionalSuffix: copy.optionalSuffix,
         inputType: 'text',
         name: `extra_${idx}`,
-        placeholder: copy.fieldPh,
+        placeholder: typeof copy.fieldPh === 'function' ? copy.fieldPh(lbl) : copy.fieldPh,
         value: (preserve && preserve.answers && preserve.answers[lbl]) || '',
         fieldLabel: lbl
       });
-      dynamicInputs.push({ label: lbl, required: Boolean(f.required), input: dyn.input });
+      dynamicInputs.push({ label: lbl, required: isReq, input: dyn.input });
       form.appendChild(dyn.label);
     });
 
@@ -3145,16 +3446,9 @@
 
     const submitBtn = document.createElement('button');
     submitBtn.type = 'submit';
-    submitBtn.className = 'btn-primary btn-lg event-submit-btn';
+    submitBtn.className = 'event-gold-btn event-submit-btn';
     submitBtn.textContent = copy.submitBtn;
     actions.appendChild(submitBtn);
-
-    const cancelBtn = document.createElement('button');
-    cancelBtn.type = 'button';
-    cancelBtn.className = 'btn-ghost';
-    cancelBtn.textContent = copy.cancelBtn;
-    cancelBtn.addEventListener('click', closeModal);
-    actions.appendChild(cancelBtn);
 
     form.appendChild(actions);
 
@@ -3174,7 +3468,7 @@
       errBox.hidden = true;
 
       const nameVal = nameField.input.value.trim();
-      const phoneVal = phoneField.input.value.trim();
+      const phoneVal = normalizeEventPhone(phoneField.select.value, phoneField.input.value);
       const emailVal = emailField.input.value.trim();
 
       if (!nameVal) {
@@ -3345,6 +3639,7 @@
         });
         openEventRegisterModal(activeEventModal, {
           name: (ef.querySelector('input[name="name"]') || {}).value || '',
+          phone_code: (ef.querySelector('select[name="phone_code"]') || {}).value || '+60',
           phone: (ef.querySelector('input[name="phone"]') || {}).value || '',
           email: (ef.querySelector('input[name="email"]') || {}).value || '',
           answers
