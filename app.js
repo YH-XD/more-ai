@@ -2541,6 +2541,10 @@
       title: '最新活动',
       lead: '近期公开分享会、实战工作坊与线下交流，欢迎直接在线报名。',
       askWaLink: '有问题？先 WhatsApp 问我们',
+      shareBtn: '分享活动',
+      shareCopied: '已复制活动链接！',
+      introMore: '展开介绍',
+      introLess: '收起',
       mytSuffix: '（马来西亚时间）',
       sessionLabel: '选择日期和时间',
       sessionPh: '请选择',
@@ -2597,6 +2601,10 @@
       title: 'Latest Events',
       lead: 'Upcoming workshops, live sessions, and meetups — register directly online.',
       askWaLink: 'Have a question? Ask us on WhatsApp',
+      shareBtn: 'Share event',
+      shareCopied: 'Event link copied!',
+      introMore: 'Read more',
+      introLess: 'Show less',
       mytSuffix: ' (MYT)',
       sessionLabel: 'Select date and time',
       sessionPh: 'Please select',
@@ -2653,6 +2661,10 @@
       title: 'Acara Terkini',
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini — daftar terus di sini.',
       askWaLink: 'Ada soalan? Tanya kami di WhatsApp',
+      shareBtn: 'Kongsi acara',
+      shareCopied: 'Pautan acara disalin!',
+      introMore: 'Baca lagi',
+      introLess: 'Tutup',
       mytSuffix: ' (Waktu Malaysia)',
       sessionLabel: 'Pilih tarikh dan masa',
       sessionPh: 'Sila pilih',
@@ -3430,6 +3442,35 @@
     modalBody.appendChild(box);
   }
 
+  function buildEventShareUrl(eventId) {
+    const cleanId = String(eventId || '').trim();
+    const ref = typeof window.getMoreAiRef === 'function' ? window.getMoreAiRef() : null;
+    const slug = ref && ref.slug ? String(ref.slug).trim().toLowerCase() : '';
+    const base = slug ? `https://moreai.my/${encodeURIComponent(slug)}/` : 'https://moreai.my/';
+    return cleanId ? `${base}?event=${encodeURIComponent(cleanId)}` : base;
+  }
+
+  function buildEventModalPoster(ev) {
+    const wrap = document.createElement('div');
+    wrap.className = 'event-modal-poster-wrap';
+    const titleText = String(ev.title || '');
+    if (isSafeHttpUrl(ev.poster)) {
+      const img = document.createElement('img');
+      img.className = 'event-modal-poster';
+      img.src = ev.poster.trim();
+      img.alt = titleText;
+      img.addEventListener('error', () => {
+        wrap.classList.add('is-fallback-cover');
+        mountDefaultEventCover(wrap, titleText);
+      }, { once: true });
+      wrap.appendChild(img);
+    } else {
+      wrap.classList.add('is-fallback-cover');
+      mountDefaultEventCover(wrap, titleText);
+    }
+    return wrap;
+  }
+
   function openEventRegisterModal(ev, preserve = null) {
     const lang = getLang();
     const copy = getEventsCopy();
@@ -3445,14 +3486,64 @@
 
     modalBody.textContent = '';
 
-    // Soft-gold event summary card
+    // 1. Full poster (no cropping; falls back to default cover if missing/error)
+    modalBody.appendChild(buildEventModalPoster(ev));
+
+    // 2. Soft-gold event summary card (Title -> Date/Time -> Location -> Intro -> Share)
     const summaryBox = document.createElement('div');
     summaryBox.className = 'event-modal-summary';
+
+    const sumHeadRow = document.createElement('div');
+    sumHeadRow.className = 'event-modal-summary-head';
 
     const sumTitle = document.createElement('div');
     sumTitle.className = 'event-modal-summary-title';
     sumTitle.textContent = String(ev.title || '');
-    summaryBox.appendChild(sumTitle);
+    sumHeadRow.appendChild(sumTitle);
+
+    const shareBtn = document.createElement('button');
+    shareBtn.type = 'button';
+    shareBtn.className = 'event-share-btn';
+    shareBtn.dataset.shareUrl = buildEventShareUrl(ev.id);
+    shareBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>${copy.shareBtn}</span>`;
+    shareBtn.addEventListener('click', () => {
+      const shareUrl = buildEventShareUrl(ev.id);
+      const isMobileDevice =
+        /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+      const copyFallback = () => {
+        const done = () => showToast(copy.shareCopied);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = shareUrl;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove();
+            done();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = shareUrl;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove();
+          done();
+        }
+      };
+      if (isMobileDevice && typeof navigator.share === 'function') {
+        navigator.share({ title: String(ev.title || 'MORE AI'), url: shareUrl }).catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          copyFallback();
+        });
+      } else {
+        copyFallback();
+      }
+    });
+    sumHeadRow.appendChild(shareBtn);
+    summaryBox.appendChild(sumHeadRow);
 
     const compactWrap = document.createElement('div');
     compactWrap.className = 'event-modal-summary-meta-wrap';
@@ -3485,6 +3576,34 @@
       compactWrap.appendChild(compactMeta);
       summaryBox.appendChild(compactWrap);
     }
+
+    const introParts = [String(ev.tagline || '').trim(), String(ev.intro || '').trim()].filter(Boolean);
+    if (introParts.length) {
+      const introText = introParts.join('\n');
+      const introWrap = document.createElement('div');
+      introWrap.className = 'event-modal-intro-wrap';
+      const introEl = document.createElement('p');
+      introEl.className = 'event-modal-intro';
+      introEl.textContent = introText;
+      introWrap.appendChild(introEl);
+
+      if (introText.length > 90 || introParts.length > 1) {
+        introEl.classList.add('is-clamped');
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'event-intro-toggle';
+        toggleBtn.textContent = copy.introMore;
+        toggleBtn.setAttribute('aria-expanded', 'false');
+        toggleBtn.addEventListener('click', () => {
+          const expanded = !introEl.classList.toggle('is-clamped');
+          toggleBtn.textContent = expanded ? copy.introLess : copy.introMore;
+          toggleBtn.setAttribute('aria-expanded', String(expanded));
+        });
+        introWrap.appendChild(toggleBtn);
+      }
+      summaryBox.appendChild(introWrap);
+    }
+
     modalBody.appendChild(summaryBox);
 
     const form = document.createElement('form');
