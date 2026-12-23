@@ -2,6 +2,8 @@
   const data = window.KAIGE_DATA;
   const waUrl = data.config.whatsappUrl;
 
+  const isEventsPage = Boolean(document.body && document.body.dataset.page === 'events');
+  const ASSET_ROOT = (document.body && document.body.dataset.root) || '.';
   const viewHome = document.getElementById('view-home');
   const viewLibrary = document.getElementById('view-library');
   const navLinks = document.querySelectorAll('.top-nav .nav-link, .mobile-nav-drawer .mobile-nav-link');
@@ -161,7 +163,14 @@
   }
 
   function syncFromHash() {
+    if (!viewHome || !viewLibrary) return;
     const raw = (window.location.hash || '#top').replace(/^#/, '');
+    if (raw === 'events' && !requestedEventId) {
+      const dest = new URL('./events/', window.location.href);
+      dest.search = window.location.search;
+      window.location.replace(dest.href);
+      return;
+    }
     if (raw === 'library') {
       showLibrary(false);
     } else if (['events', 'about', 'solutions', 'teaching', 'projects', 'knowledge', 'cooperate', 'contact'].includes(raw)) {
@@ -197,6 +206,11 @@
   document.addEventListener('click', (e) => {
     const navEl = e.target.closest('[data-nav]');
     if (navEl) {
+      const hrefAttr = navEl.getAttribute('href') || '';
+      if (hrefAttr && !hrefAttr.startsWith('#')) {
+        closeMobileMenu();
+        return;
+      }
       e.preventDefault();
       closeMobileMenu();
       scrollToSection(navEl.dataset.nav);
@@ -265,10 +279,13 @@
     }
   });
 
-  document.getElementById('back-to-top').addEventListener('click', (e) => {
-    e.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  const backToTopBtn = document.getElementById('back-to-top');
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
   window.addEventListener('hashchange', syncFromHash);
 
@@ -1766,19 +1783,25 @@
       .join('');
   }
 
-  document.getElementById('library-filters').addEventListener('click', (e) => {
-    const btn = e.target.closest('.filter-btn');
-    if (!btn) return;
-    document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('is-active'));
-    btn.classList.add('is-active');
-    currentFilter = btn.dataset.filter;
-    renderLibrary();
-  });
+  const libFiltersEl = document.getElementById('library-filters');
+  if (libFiltersEl) {
+    libFiltersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      currentFilter = btn.dataset.filter;
+      renderLibrary();
+    });
+  }
 
-  document.getElementById('library-search').addEventListener('input', (e) => {
-    currentQuery = e.target.value;
-    renderLibrary();
-  });
+  const libSearchEl = document.getElementById('library-search');
+  if (libSearchEl) {
+    libSearchEl.addEventListener('input', (e) => {
+      currentQuery = e.target.value;
+      renderLibrary();
+    });
+  }
 
   // Stacked Folder Sections & Progressive Top Tab Shelf
   const folderDefs = [
@@ -1827,7 +1850,7 @@
   }
 
   function recalcFolderSticky() {
-    if (viewHome.hidden) return;
+    if (!viewHome || viewHome.hidden) return;
     const scrollY = window.scrollY;
     folderDefs.forEach((f) => {
       const el = document.getElementById(f.id);
@@ -1838,7 +1861,7 @@
 
   function updateFolderShelf(activeId) {
     if (!folderShelf || !folderShelfTrack) return;
-    if (viewHome.hidden) {
+    if (!viewHome || viewHome.hidden) {
       hideFolderShelf();
       return;
     }
@@ -1967,7 +1990,7 @@
   function updateScrollSpy() {
     spyTicking = false;
     syncMobilePromoCollapse();
-    if (viewHome.hidden) {
+    if (!viewHome || viewHome.hidden) {
       hideFolderShelf();
       return;
     }
@@ -2589,6 +2612,7 @@
 
   // ==================== LATEST EVENTS SECTION & REGISTRATION MODAL ====================
   let loadedEvents = [];
+  let eventsLoadState = 'loading'; // 'loading' | 'loaded' | 'empty' | 'error'
   let activeEventModal = null;
   let activeEventStatusKind = null; // 'loading' | 'not_found' | 'load_error' | null
   let eventWaRedirectTimer = null;
@@ -2608,6 +2632,11 @@
       kicker: '最新活动',
       title: '最新活动',
       lead: '近期公开分享会、实战工作坊与线下交流，欢迎直接在线报名。',
+      pageTitle: '最新活动｜MORE AI',
+      backHome: '← 返回官网',
+      loadingMsg: '读取中…',
+      emptyMsg: '暂时没有活动，下一场会放在这里。',
+      errorMsg: '暂时读不到活动，请稍后再试。',
       askWaLink: '有问题？先 WhatsApp 问我们',
       shareBtn: '分享活动',
       shareCopied: '已复制活动链接！',
@@ -2668,6 +2697,11 @@
       kicker: 'Latest Events',
       title: 'Latest Events',
       lead: 'Upcoming workshops, live sessions, and meetups — register directly online.',
+      pageTitle: 'Latest Events | MORE AI',
+      backHome: '← Back to Home',
+      loadingMsg: 'Loading…',
+      emptyMsg: 'No upcoming events right now. The next one will be posted here.',
+      errorMsg: 'Unable to load events right now. Please try again later.',
       askWaLink: 'Have a question? Ask us on WhatsApp',
       shareBtn: 'Share event',
       shareCopied: 'Event link copied!',
@@ -2728,6 +2762,11 @@
       kicker: 'Acara Terkini',
       title: 'Acara Terkini',
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini — daftar terus di sini.',
+      pageTitle: 'Acara Terkini | MORE AI',
+      backHome: '← Kembali ke Utama',
+      loadingMsg: 'Sedang memuatkan…',
+      emptyMsg: 'Tiada acara buat masa ini. Acara seterusnya akan dipaparkan di sini.',
+      errorMsg: 'Tidak dapat memuatkan acara buat masa ini. Sila cuba lagi sebentar lagi.',
       askWaLink: 'Ada soalan? Tanya kami di WhatsApp',
       shareBtn: 'Kongsi acara',
       shareCopied: 'Pautan acara disalin!',
@@ -3042,11 +3081,7 @@
 
   function setEventsVisible(visible) {
     const sec = document.getElementById('events');
-    const dNav = document.getElementById('nav-events');
-    const mNav = document.getElementById('mobile-nav-events');
-    if (sec) sec.hidden = !visible;
-    if (dNav) dNav.hidden = !visible;
-    if (mNav) mNav.hidden = !visible;
+    if (sec) sec.hidden = isEventsPage ? false : !visible;
   }
 
   function mountDefaultEventCover(posterWrap, titleText) {
@@ -3055,7 +3090,7 @@
 
     const bgImg = document.createElement('img');
     bgImg.className = 'event-poster is-default-bg';
-    bgImg.src = './assets/event-cover-default.jpg';
+    bgImg.src = `${ASSET_ROOT}/assets/event-cover-default.jpg`;
     bgImg.alt = '';
     bgImg.loading = 'lazy';
     posterWrap.appendChild(bgImg);
@@ -3096,10 +3131,6 @@
     const sec = document.getElementById('events');
     const grid = document.getElementById('events-grid');
     if (!sec || !grid) return;
-    if (!loadedEvents.length) {
-      setEventsVisible(false);
-      return;
-    }
 
     const lang = getLang();
     const copy = getEventsCopy();
@@ -3110,8 +3141,41 @@
     if (titleEl) titleEl.textContent = copy.title;
     if (leadEl) leadEl.textContent = copy.lead;
 
-    setEventsVisible(true);
-    grid.textContent = '';
+    if (isEventsPage) {
+      document.title = copy.pageTitle;
+      const backEl = document.getElementById('events-back-home');
+      if (backEl) backEl.textContent = copy.backHome;
+      setEventsVisible(true);
+      grid.textContent = '';
+      if (eventsLoadState === 'loading') {
+        const p = document.createElement('p');
+        p.className = 'events-state-msg';
+        p.textContent = copy.loadingMsg;
+        grid.appendChild(p);
+        return;
+      }
+      if (eventsLoadState === 'error') {
+        const p = document.createElement('p');
+        p.className = 'events-state-msg is-error';
+        p.textContent = copy.errorMsg;
+        grid.appendChild(p);
+        return;
+      }
+      if (!loadedEvents.length) {
+        const p = document.createElement('p');
+        p.className = 'events-state-msg';
+        p.textContent = copy.emptyMsg;
+        grid.appendChild(p);
+        return;
+      }
+    } else {
+      if (!loadedEvents.length) {
+        setEventsVisible(false);
+        return;
+      }
+      setEventsVisible(true);
+      grid.textContent = '';
+    }
 
     loadedEvents.forEach((ev) => {
       const card = document.createElement('article');
@@ -3860,7 +3924,7 @@
     privacy.className = 'event-privacy-note';
     privacy.appendChild(document.createTextNode(copy.privacy + ' '));
     const privLink = document.createElement('a');
-    privLink.href = './privacy/';
+    privLink.href = `${ASSET_ROOT}/privacy/`;
     privLink.target = '_blank';
     privLink.rel = 'noopener noreferrer';
     privLink.className = 'privacy-inline-link';
@@ -4010,6 +4074,9 @@
     const webhookUrl = analyticsCfg && analyticsCfg.webhookUrl;
     const hasDeepLink = Boolean(requestedEventId);
 
+    eventsLoadState = 'loading';
+    if (isEventsPage) renderEventsSection();
+
     if (hasDeepLink) {
       eventDeepLinkActive = true;
       eventDeepLinkDismissed = false;
@@ -4017,7 +4084,10 @@
     }
 
     if (!webhookUrl) {
-      setEventsVisible(false);
+      loadedEvents = [];
+      eventsLoadState = 'error';
+      if (isEventsPage) renderEventsSection();
+      else setEventsVisible(false);
       if (hasDeepLink && !eventDeepLinkDismissed) {
         openEventStatusModal('load_error');
       }
@@ -4030,14 +4100,17 @@
       .then((json) => {
         if (!json || !json.ok || !Array.isArray(json.events)) {
           loadedEvents = [];
-          setEventsVisible(false);
+          eventsLoadState = 'error';
+          if (isEventsPage) renderEventsSection();
+          else setEventsVisible(false);
           if (hasDeepLink && !eventDeepLinkDismissed) {
             openEventStatusModal('load_error');
           }
           return;
         }
         loadedEvents = json.events;
-        if (loadedEvents.length > 0) {
+        eventsLoadState = loadedEvents.length > 0 ? 'loaded' : 'empty';
+        if (isEventsPage || loadedEvents.length > 0) {
           renderEventsSection();
         } else {
           setEventsVisible(false);
@@ -4054,7 +4127,9 @@
       })
       .catch(() => {
         loadedEvents = [];
-        setEventsVisible(false);
+        eventsLoadState = 'error';
+        if (isEventsPage) renderEventsSection();
+        else setEventsVisible(false);
         if (hasDeepLink && !eventDeepLinkDismissed) {
           openEventStatusModal('load_error');
         }
@@ -4160,29 +4235,33 @@
   };
 
   // Init
-  renderSolutions();
-  renderProjects();
-  renderFeaturedLibrary();
-  renderCooperate();
-  renderFaq();
-  renderHeroSkillDrop();
-  renderLibrary();
-  renderFooterSocials();
-  initFolderStack();
-  initMobileCarousels();
-  initMobileReadMore();
-  initMobileShelfAndBar();
-  initSectionAndScrollTracking();
-  syncFromHash();
+  if (!isEventsPage) {
+    renderSolutions();
+    renderProjects();
+    renderFeaturedLibrary();
+    renderCooperate();
+    renderFaq();
+    renderHeroSkillDrop();
+    renderLibrary();
+    renderFooterSocials();
+    initFolderStack();
+    initMobileCarousels();
+    initMobileReadMore();
+    initMobileShelfAndBar();
+    initSectionAndScrollTracking();
+    syncFromHash();
+  }
   loadLatestEvents();
-  try {
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.get('claim') === '1' && !requestedEventId) {
-      sp.delete('claim');
-      const qs = sp.toString();
-      history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
-      setTimeout(() => openClaimModal({ isAll: true, source: '文章页' }), 180);
-    }
-  } catch (_) {}
-  trackEvent('page_view', 'page:home', document.title);
+  if (!isEventsPage) {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('claim') === '1' && !requestedEventId) {
+        sp.delete('claim');
+        const qs = sp.toString();
+        history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+        setTimeout(() => openClaimModal({ isAll: true, source: '文章页' }), 180);
+      }
+    } catch (_) {}
+  }
+  trackEvent('page_view', isEventsPage ? 'page:events' : 'page:home', document.title);
 })();

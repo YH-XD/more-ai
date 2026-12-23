@@ -32,7 +32,16 @@
     href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="./styles.css?v=44" />
+  <script>
+    (function () {
+      if (location.hash === '#events' && !new URLSearchParams(location.search).get('event')) {
+        var d = new URL('./events/', location.href);
+        d.search = location.search;
+        location.replace(d.href);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=45" />
 </head>
 <body>
   <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
@@ -54,7 +63,7 @@
       </a>
 
       <nav class="top-nav" aria-label="主导航">
-        <a href="#events" class="nav-link" data-nav="events" id="nav-events" hidden>最新活动</a>
+        <a href="./events/" class="nav-link" data-nav="events" id="nav-events">最新活动</a>
         <a href="#solutions" class="nav-link" data-nav="solutions">AI 业务方案</a>
         <a href="#projects" class="nav-link" data-nav="projects">实战项目</a>
         <a href="#about" class="nav-link" data-nav="about">关于 MORE AI</a>
@@ -121,7 +130,7 @@
 
     <!-- Mobile Dropdown Menu -->
     <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="手机端导航" hidden>
-      <a href="#events" class="mobile-nav-link" data-nav="events" id="mobile-nav-events" hidden><span>最新活动</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
+      <a href="./events/" class="mobile-nav-link" data-nav="events" id="mobile-nav-events"><span>最新活动</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#solutions" class="mobile-nav-link" data-nav="solutions"><span>AI 业务方案</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#projects" class="mobile-nav-link" data-nav="projects"><span>实战项目</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
       <a href="#about" class="mobile-nav-link" data-nav="about"><span>关于 MORE AI</span><span class="mnav-arrow" aria-hidden="true">→</span></a>
@@ -736,7 +745,7 @@
   <script src="./articles.js?v=33"></script>
   <script src="./articles-en.js?v=33"></script>
   <script src="./articles-ms.js?v=33"></script>
-  <script src="./app.js?v=49"></script>
+  <script src="./app.js?v=50"></script>
   <script src="./i18n.js?v=42"></script>
 </body>
 </html>

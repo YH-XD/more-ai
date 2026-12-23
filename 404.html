@@ -8,18 +8,30 @@
   <script>
     (function () {
       var RESERVED = {
-        admin: 1, join: 1, assets: 1, downloads: 1, scripts: 1,
+        admin: 1, join: 1, events: 1, articles: 1, privacy: 1,
+        assets: 1, downloads: 1, scripts: 1,
         p: 1, www: 1, index: 1, '404': 1
       };
       var cleanPath = String(location.pathname || '').replace(/^\/+|\/+$/g, '');
-      if (cleanPath && cleanPath.indexOf('/') === -1) {
-        var slug = cleanPath.toLowerCase();
+      var parts = cleanPath ? cleanPath.split('/') : [];
+      if (parts.length === 1) {
+        var slug = parts[0].toLowerCase();
         if (/^[a-z][a-z0-9-]{1,19}$/.test(slug) && !RESERVED[slug]) {
           var dest = new URL('/', location.origin);
           dest.search = location.search;
           dest.searchParams.set('partner', slug);
           dest.hash = location.hash;
           location.replace(dest.href);
+          return;
+        }
+      } else if (parts.length === 2 && parts[1].toLowerCase() === 'events') {
+        var slug2 = parts[0].toLowerCase();
+        if (/^[a-z][a-z0-9-]{1,19}$/.test(slug2) && !RESERVED[slug2]) {
+          var dest2 = new URL('/events/', location.origin);
+          dest2.search = location.search;
+          dest2.searchParams.set('partner', slug2);
+          dest2.hash = location.hash;
+          location.replace(dest2.href);
           return;
         }
       }
