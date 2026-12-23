@@ -8,6 +8,11 @@
   const DEFAULT_PHOTO = './assets/hong-photo.jpg';
   const SLUG_RE = /^[a-z][a-z0-9-]{1,19}$/;
   const CODE_RE = /^[A-Z][0-9]{2,3}$/;
+  const RESERVED_SLUGS = new Set([
+    'admin', 'join', 'events', 'articles', 'privacy',
+    'assets', 'downloads', 'scripts', 'p', 'www', 'index', '404'
+  ]);
+  const isValidPartnerSlug = (s) => typeof s === 'string' && SLUG_RE.test(s) && !RESERVED_SLUGS.has(s);
 
   const profiles = Object.freeze({
     hong: Object.freeze({
@@ -35,7 +40,7 @@
       const code = String(item.code || '').trim().toUpperCase();
       const name = String(item.name || '').trim();
       const photo = String(item.photo || '').trim();
-      if (!SLUG_RE.test(slug) || !CODE_RE.test(code) || !name) continue;
+      if (!isValidPartnerSlug(slug) || !CODE_RE.test(code) || !name) continue;
       if (hasStaticProfile(slug)) continue; // Never overwrite hong or leadon
       out.push({
         slug,
@@ -78,7 +83,7 @@
   } catch (_) {}
 
   const rawUrlSlug = (new URLSearchParams(window.location.search).get('partner') || '').trim().toLowerCase();
-  const urlSlug = SLUG_RE.test(rawUrlSlug) ? rawUrlSlug : '';
+  const urlSlug = isValidPartnerSlug(rawUrlSlug) ? rawUrlSlug : '';
 
   // First-touch permanent attribution:
   // - Never overwrite an already-recorded slug (even if dynamic list hasn't loaded or partner was later deactivated).
@@ -172,6 +177,60 @@
     if (!attributedSlug || !attributedCode) return null;
     return { slug: attributedSlug, code: attributedCode };
   };
+
+  window.getMoreAiCurrentPartner = () => {
+    if (urlSlug && getProfile(urlSlug)) return urlSlug;
+    if (attributedSlug && isValidPartnerSlug(attributedSlug)) return attributedSlug;
+    return '';
+  };
+
+  window.withMoreAiPartner = (href, overrideSlug) => {
+    const raw = String(href || '').trim();
+    if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return raw;
+    const slug = typeof overrideSlug === 'string' ? overrideSlug : window.getMoreAiCurrentPartner();
+    if (!slug) return raw;
+    try {
+      const u = new URL(raw, window.location.href);
+      if (u.origin !== window.location.origin) return raw;
+      if (/^\/admin(\/|$)/i.test(u.pathname)) return raw;
+      u.searchParams.set('partner', slug);
+      return u.pathname + u.search + u.hash;
+    } catch (_) {
+      return raw;
+    }
+  };
+
+  function syncPartnerAddressAndLinks() {
+    const slug = window.getMoreAiCurrentPartner();
+    if (!slug) return;
+    // On standalone /events/ page, if URL has no ?partner= but attribution exists, append to address bar
+    if (document.body && document.body.dataset.page === 'events' && !urlSlug) {
+      try {
+        const cur = new URL(window.location.href);
+        if (!cur.searchParams.get('partner')) {
+          cur.searchParams.set('partner', slug);
+          history.replaceState(null, '', cur.pathname + cur.search + cur.hash);
+        }
+      } catch (_) {}
+    }
+    // Propagate current partner across all same-origin internal page links (nav, logo, back-home, lang switcher, articles, privacy)
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const raw = (a.getAttribute('href') || '').trim();
+      if (!raw || raw.startsWith('#') || /^(mailto:|tel:|javascript:)/i.test(raw)) return;
+      if (a.dataset && a.dataset.waIntent) return;
+      try {
+        const u = new URL(raw, window.location.href);
+        if (u.origin !== window.location.origin) return;
+        if (/^\/admin(\/|$)/i.test(u.pathname)) return;
+        if (u.pathname === window.location.pathname && u.hash && !u.search) return;
+        if (u.searchParams.get('partner') === slug) return;
+        u.searchParams.set('partner', slug);
+        a.setAttribute('href', u.pathname + u.search + u.hash);
+      } catch (_) {}
+    });
+  }
+
+  window.syncMoreAiPartnerLinks = syncPartnerAddressAndLinks;
 
   window.appendMoreAiRefCode = (text) => {
     const base = String(text || '');
@@ -430,6 +489,7 @@
 
   // Apply immediately if known statically or from cache
   applyWhatsappLinks();
+  syncPartnerAddressAndLinks();
   const knownImmediately = Boolean(getProfile(urlSlug));
   if (knownImmediately) {
     applyPartnerProfile(window.__MORE_AI_LANG__ || 'zh');
@@ -458,6 +518,7 @@
           } catch (_) {}
           tryRecordAttributionAfterFetch();
           applyWhatsappLinks();
+          syncPartnerAddressAndLinks();
           if (getProfile(urlSlug)) {
             applyPartnerProfile(window.__MORE_AI_LANG__ || 'zh');
           }

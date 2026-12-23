@@ -370,6 +370,7 @@
           <p class="updated">${c.updated}</p>
           ${secHtml}
           <div class="foot-back"><a href="../" class="home-btn">${c.backHome}</a></div>`;
+        if (typeof window.syncMoreAiPartnerLinks === 'function') window.syncMoreAiPartnerLinks();
       }
 
       document.querySelectorAll('.lang-btn').forEach((btn) => {
@@ -383,5 +384,7 @@
       render(saved);
     })();
   </script>
+  <script src="../data.js?v=36"></script>
+  <script src="../partners.js?v=7"></script>
 </body>
 </html>

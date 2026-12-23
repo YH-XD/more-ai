@@ -557,11 +557,14 @@
     </aside>
   </main>
   <script src="../data.js?v=36"></script>
-  <script src="../partners.js?v=6"></script>
+  <script src="../partners.js?v=7"></script>
   <script>
     (() => {
       if (window.MoreAiWa && typeof window.MoreAiWa.refreshLinks === 'function') {
         window.MoreAiWa.refreshLinks('zh');
+      }
+      if (typeof window.syncMoreAiPartnerLinks === 'function') {
+        window.syncMoreAiPartnerLinks();
       }
     })();
   </script>

@@ -613,25 +613,16 @@ function buildArticleRuntimeScript(lang, pageId) {
     try { localStorage.setItem('moreai_lang', ${JSON.stringify(lang)}); } catch (_) {}
   </script>
   <script src="${lang === 'zh' ? '../../' : '../../../'}data.js?v=36"></script>
-  <script src="${lang === 'zh' ? '../../' : '../../../'}partners.js?v=6"></script>
+  <script src="${lang === 'zh' ? '../../' : '../../../'}partners.js?v=7"></script>
   <script>
     (() => {
       const lang = ${JSON.stringify(lang)};
       if (window.MoreAiWa && typeof window.MoreAiWa.refreshLinks === 'function') {
         window.MoreAiWa.refreshLinks(lang);
       }
-      // Preserve ?partner= when switching languages on article page
-      try {
-        const sp = new URLSearchParams(window.location.search);
-        const p = sp.get('partner');
-        if (p) {
-          document.querySelectorAll('.lang-link').forEach((a) => {
-            const u = new URL(a.getAttribute('href'), window.location.href);
-            u.searchParams.set('partner', p);
-            a.setAttribute('href', u.pathname + u.search);
-          });
-        }
-      } catch (_) {}
+      if (typeof window.syncMoreAiPartnerLinks === 'function') {
+        window.syncMoreAiPartnerLinks();
+      }
 
       // Copy prompt buttons
       document.addEventListener('click', (e) => {
@@ -909,11 +900,14 @@ ${cardsHtml}
     </aside>
   </main>
   <script src="../data.js?v=36"></script>
-  <script src="../partners.js?v=6"></script>
+  <script src="../partners.js?v=7"></script>
   <script>
     (() => {
       if (window.MoreAiWa && typeof window.MoreAiWa.refreshLinks === 'function') {
         window.MoreAiWa.refreshLinks('zh');
+      }
+      if (typeof window.syncMoreAiPartnerLinks === 'function') {
+        window.syncMoreAiPartnerLinks();
       }
     })();
   </script>

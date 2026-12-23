@@ -168,6 +168,10 @@
     if (raw === 'events' && !requestedEventId) {
       const dest = new URL('./events/', window.location.href);
       dest.search = window.location.search;
+      if (!dest.searchParams.get('partner') && typeof window.getMoreAiCurrentPartner === 'function') {
+        const curPartner = window.getMoreAiCurrentPartner();
+        if (curPartner) dest.searchParams.set('partner', curPartner);
+      }
       window.location.replace(dest.href);
       return;
     }
@@ -1571,9 +1575,14 @@
   function buildArticleShareUrl(articleId, lang) {
     const cleanId = encodeURIComponent(String(articleId || '').trim());
     const l = lang || getLang();
-    if (l === 'en') return `https://moreai.my/articles/en/${cleanId}/`;
-    if (l === 'ms') return `https://moreai.my/articles/ms/${cleanId}/`;
-    return `https://moreai.my/articles/${cleanId}/`;
+    const base =
+      l === 'en'
+        ? `https://moreai.my/articles/en/${cleanId}/`
+        : l === 'ms'
+          ? `https://moreai.my/articles/ms/${cleanId}/`
+          : `https://moreai.my/articles/${cleanId}/`;
+    const slug = typeof window.getMoreAiCurrentPartner === 'function' ? window.getMoreAiCurrentPartner() : '';
+    return slug ? `${base}?partner=${encodeURIComponent(slug)}` : base;
   }
 
   function appendCopyArticleLinkBtn(articleId) {
@@ -3576,8 +3585,10 @@
 
   function buildEventShareUrl(eventId) {
     const cleanId = String(eventId || '').trim();
-    const ref = typeof window.getMoreAiRef === 'function' ? window.getMoreAiRef() : null;
-    const slug = ref && ref.slug ? String(ref.slug).trim().toLowerCase() : '';
+    const slug =
+      typeof window.getMoreAiCurrentPartner === 'function'
+        ? window.getMoreAiCurrentPartner()
+        : (typeof window.getMoreAiRef === 'function' && window.getMoreAiRef() ? window.getMoreAiRef().slug : '');
     const base = slug ? `https://moreai.my/${encodeURIComponent(slug)}/` : 'https://moreai.my/';
     return cleanId ? `${base}?event=${encodeURIComponent(cleanId)}` : base;
   }
@@ -3924,7 +3935,9 @@
     privacy.className = 'event-privacy-note';
     privacy.appendChild(document.createTextNode(copy.privacy + ' '));
     const privLink = document.createElement('a');
-    privLink.href = `${ASSET_ROOT}/privacy/`;
+    privLink.href = typeof window.withMoreAiPartner === 'function'
+      ? window.withMoreAiPartner(`${ASSET_ROOT}/privacy/`)
+      : `${ASSET_ROOT}/privacy/`;
     privLink.target = '_blank';
     privLink.rel = 'noopener noreferrer';
     privLink.className = 'privacy-inline-link';
@@ -4232,6 +4245,7 @@
     renderMobileShelfMenu();
     recalcFolderSticky();
     updateScrollSpy();
+    if (typeof window.syncMoreAiPartnerLinks === 'function') window.syncMoreAiPartnerLinks();
   };
 
   // Init
@@ -4263,5 +4277,6 @@
       }
     } catch (_) {}
   }
+  if (typeof window.syncMoreAiPartnerLinks === 'function') window.syncMoreAiPartnerLinks();
   trackEvent('page_view', isEventsPage ? 'page:events' : 'page:home', document.title);
 })();
