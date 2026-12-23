@@ -88,7 +88,7 @@
       coopHeading: 'How to Work With Us',
       coopLead: 'Whether you want to build it yourself, fix a team bottleneck, or package your expertise into an AI product — let’s talk.',
       formTitle: 'Want to organize your question before messaging WhatsApp?',
-      formSub: 'Fill in the optional fields below and click "Continue to WhatsApp" to generate a pre-filled message before sending.',
+      formSub: 'Enter your WhatsApp number (required; other fields are optional) and click "Continue to WhatsApp" to generate a pre-filled message before sending.',
       formLabels: ['Your Name', 'Company or Industry', 'Problem to Solve', 'Topic of Interest'],
       formPlaceholders: [
         'e.g. Mr. Tan / May',
@@ -242,7 +242,7 @@
       coopHeading: 'Cara Bekerjasama',
       coopLead: 'Sama ada anda mahu belajar bina sendiri, selesaikan halangan operasi pasukan, atau tukar kepakaran jadi produk AI — mari berbual.',
       formTitle: 'Mahu susun soalan dahulu sebelum hantar ke WhatsApp?',
-      formSub: 'Isi maklumat di bawah (pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.',
+      formSub: 'Isi nombor WhatsApp anda (wajib; ruangan lain adalah pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.',
       formLabels: ['Nama Anda', 'Syarikat atau Industri', 'Masalah Ingin Diselesaikan', 'Perkara Yang Diminati'],
       formPlaceholders: [
         'Cth: En. Ahmad / May',

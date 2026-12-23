@@ -998,6 +998,8 @@
     return `领取 Skill：${sk.industry}｜${sk.title}`;
   }
 
+  const EVENT_PHONE_CODES = ['+60', '+65', '+86', '+852', '+886', '+62', '+66', '+673', '+84', '+63', '+61', '+44', '+1'];
+
   function getFormStrings(claimMode, skillTitle, isAll) {
     const lang = getLang();
     const rec = lang === 'en' ? 'Recommended' : lang === 'ms' ? 'Disyorkan' : '建议填写';
@@ -1011,6 +1013,36 @@
       lang === 'en' ? 'Please select your industry' : lang === 'ms' ? 'Sila pilih industri anda' : '请选择你的行业';
     const otherLabel = lang === 'en' ? 'Other' : lang === 'ms' ? 'Lain-lain' : '其他';
     const backFlow = lang === 'en' ? '← Back to Workflow' : lang === 'ms' ? '← Kembali ke Aliran' : '← 返回看流程';
+    const phoneCopy =
+      lang === 'en'
+        ? {
+            label: 'WhatsApp number',
+            hint: 'Use the number you are on WhatsApp with',
+            ph: 'e.g. 011-1111 1111',
+            otherPh: 'e.g. +971 50 123 4567',
+            otherOpt: 'Other',
+            errEmpty: 'Please enter your WhatsApp number so we can reach you',
+            errInvalid: "That number doesn't look right. Please check it"
+          }
+        : lang === 'ms'
+          ? {
+              label: 'Nombor WhatsApp',
+              hint: 'Guna nombor WhatsApp yang anda guna sekarang',
+              ph: 'cth. 011-1111 1111',
+              otherPh: 'cth. +971 50 123 4567',
+              otherOpt: 'Lain-lain',
+              errEmpty: 'Sila isi nombor WhatsApp supaya kami boleh hubungi anda',
+              errInvalid: 'Nombor itu nampak tidak betul. Sila semak semula'
+            }
+          : {
+              label: 'WhatsApp 号码',
+              hint: '请填你现在用的 WhatsApp 号码',
+              ph: '例如：011-1111 1111',
+              otherPh: '例如：+971 50 123 4567',
+              otherOpt: '其他',
+              errEmpty: '请填 WhatsApp 号码，我们才能联系你',
+              errInvalid: '号码好像不对，请再检查一次'
+            };
     const lbls =
       lang === 'en'
         ? { name: 'Your Name', company: 'Company or Industry', other: 'Please enter your industry', question: 'Problem to Solve', topic: 'Topic of Interest' }
@@ -1056,7 +1088,7 @@
           : lang === 'ms'
             ? 'WhatsApp akan dibuka selepas hantar — tekan Hantar untuk menebus.'
             : '提交后会打开 WhatsApp，确认后点发送即可领取。';
-      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys };
+      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy };
     }
 
     const title =
@@ -1067,10 +1099,10 @@
           : '想先整理好问题再发到 WhatsApp？';
     const sub =
       lang === 'en'
-        ? 'Fill in the optional fields below and click "Continue to WhatsApp" to generate a pre-filled message before sending.'
+        ? 'Enter your WhatsApp number (required; other fields are optional) and click "Continue to WhatsApp" to generate a pre-filled message before sending.'
         : lang === 'ms'
-          ? 'Isi maklumat di bawah (pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.'
-          : '填写下面信息（选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。';
+          ? 'Isi nombor WhatsApp anda (wajib; ruangan lain adalah pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.'
+          : '填写 WhatsApp 号码（必填，其他选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。';
     const btn =
       lang === 'en' ? 'Continue to WhatsApp →' : lang === 'ms' ? 'Teruskan ke WhatsApp →' : '继续到 WhatsApp →';
     const hint =
@@ -1079,7 +1111,85 @@
         : lang === 'ms'
           ? 'Maklumat yang anda isi akan dimasukkan secara automatik — semak dahulu sebelum hantar.'
           : '会自动带上你填的内容，确认后再发送。';
-    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys };
+    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy };
+  }
+
+  function populatePhoneCodeSelect(selectEl, preserveVal) {
+    if (!selectEl) return;
+    const prev = preserveVal !== undefined && preserveVal !== '' ? preserveVal : (selectEl.value || '+60');
+    const s = getFormStrings(false, '', true);
+    selectEl.textContent = '';
+    EVENT_PHONE_CODES.forEach((code) => {
+      const opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = code;
+      if (code === prev) opt.selected = true;
+      selectEl.appendChild(opt);
+    });
+    const otherOpt = document.createElement('option');
+    otherOpt.value = 'other';
+    otherOpt.textContent = s.phoneCopy.otherOpt;
+    if (prev === 'other') otherOpt.selected = true;
+    selectEl.appendChild(otherOpt);
+    if (!selectEl.value) selectEl.value = '+60';
+  }
+
+  function validateInquiryPhone(codeVal, rawInput) {
+    const raw = String(rawInput || '').trim();
+    if (!raw) return { ok: false, reason: 'empty', phone: '' };
+    const normalized = normalizeEventPhone(codeVal, raw);
+    if (!normalized) return { ok: false, reason: 'invalid', phone: '' };
+    if (normalized.startsWith('+60')) {
+      const localDigits = normalized.slice(3);
+      if (localDigits.startsWith('0') || localDigits.length < 8 || localDigits.length > 10) {
+        return { ok: false, reason: 'invalid', phone: '' };
+      }
+    }
+    return { ok: true, reason: '', phone: normalized };
+  }
+
+  function setInquiryPhoneError(form, reason) {
+    if (!form) return;
+    const phoneInput = form.querySelector('input[name="phone"]');
+    const errEl = form.querySelector('.field-phone-err');
+    const s = getFormStrings(false, '', true);
+    form.dataset.phoneErr = reason || '';
+    if (phoneInput) phoneInput.classList.toggle('is-invalid', Boolean(reason));
+    if (errEl) {
+      if (reason === 'empty') {
+        errEl.textContent = s.phoneCopy.errEmpty;
+        errEl.hidden = false;
+      } else if (reason === 'invalid') {
+        errEl.textContent = s.phoneCopy.errInvalid;
+        errEl.hidden = false;
+      } else {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    }
+  }
+
+  function refreshInquiryPhoneCopy(form) {
+    if (!form) return;
+    const s = getFormStrings(false, '', true);
+    const wrap = form.querySelector('.field-phone');
+    if (!wrap) return;
+    const lblEl = wrap.querySelector('.field-lbl-text');
+    if (lblEl) lblEl.textContent = s.phoneCopy.label;
+    const hintEl = wrap.querySelector('.field-phone-hint');
+    if (hintEl) hintEl.textContent = s.phoneCopy.hint;
+    const codeSel = wrap.querySelector('select[name="phone_code"]');
+    if (codeSel) {
+      codeSel.setAttribute('aria-label', s.phoneCopy.label);
+      populatePhoneCodeSelect(codeSel);
+    }
+    const phoneInput = wrap.querySelector('input[name="phone"]');
+    if (phoneInput) {
+      phoneInput.placeholder = codeSel && codeSel.value === 'other' ? s.phoneCopy.otherPh : s.phoneCopy.ph;
+    }
+    if (form.dataset.phoneErr) {
+      setInquiryPhoneError(form, form.dataset.phoneErr);
+    }
   }
 
   function populateIndustrySelect(selectEl, preserveVal) {
@@ -1220,12 +1330,23 @@
     e.preventDefault();
     const fd = new FormData(form);
     const name = (fd.get('name') || '').toString().trim();
+    const phoneCode = (fd.get('phone_code') || '+60').toString().trim();
+    const phoneRaw = (fd.get('phone') || '').toString().trim();
     const companyVal = (fd.get('company') || '').toString().trim();
     const companyOther = (fd.get('company_other') || '').toString().trim();
     const questionVal = (fd.get('question') || '').toString().trim();
     const questionOther = (fd.get('question_other') || '').toString().trim();
     const topic = (fd.get('topic') || '').toString().trim();
     const claimMode = form.dataset.claimMode === '1' || isClaimTopic(topic);
+
+    const phoneCheck = validateInquiryPhone(phoneCode, phoneRaw);
+    if (!phoneCheck.ok) {
+      setInquiryPhoneError(form, phoneCheck.reason);
+      const phoneInput = form.querySelector('input[name="phone"]');
+      if (phoneInput) phoneInput.focus();
+      return;
+    }
+    setInquiryPhoneError(form, '');
 
     let company = '';
     if (companyVal === '__other__') {
@@ -1254,13 +1375,6 @@
     };
     const intent = claimMode ? 'claim' : (QUESTION_INTENT_MAP[questionVal] || 'general');
 
-    // A2: Non-claim mode with all fields empty -> default WhatsApp URL
-    if (!claimMode && !name && !company && !question && !topic) {
-      trackEvent('click_whatsapp', 'wa:general:需求表单(空)', '快速表单 · 直接跳 WhatsApp [general]');
-      window.open(buildWaUrl('general'), '_blank', 'noopener,noreferrer');
-      return;
-    }
-
     const s = getFormStrings(claimMode, '', true);
     const finalTopic = topic || (claimMode ? formatClaimTopicText({ kind: 'all' }) : '');
     const extraLines = [];
@@ -1275,6 +1389,7 @@
     trackEvent('form_submit', `form:${claimMode ? 'claim' : 'consult'}:${finalTopic || 'general'}`, tagLabel, {
       lead: {
         name,
+        phone: phoneCheck.phone,
         company,
         question,
         topic: finalTopic,
@@ -1291,6 +1406,38 @@
   function bindInquiryForm(form) {
     if (!form || form.dataset.boundForm) return;
     form.dataset.boundForm = '1';
+    const phoneCodeSel = form.querySelector('select[name="phone_code"]');
+    const phoneInput = form.querySelector('input[name="phone"]');
+    if (phoneCodeSel) {
+      populatePhoneCodeSelect(phoneCodeSel);
+      const cleanPhoneDisplay = () => {
+        if (!phoneInput) return;
+        const s = getFormStrings(false, '', true);
+        phoneInput.placeholder = phoneCodeSel.value === 'other' ? s.phoneCopy.otherPh : s.phoneCopy.ph;
+        const raw = phoneInput.value.trim();
+        if (!raw) return;
+        const full = normalizeEventPhone(phoneCodeSel.value, raw);
+        if (!full) {
+          phoneInput.value = raw.replace(/[\s\-()_.]/g, '');
+          return;
+        }
+        if (phoneCodeSel.value !== 'other' && full.startsWith(phoneCodeSel.value)) {
+          phoneInput.value = full.slice(phoneCodeSel.value.length);
+        } else {
+          phoneInput.value = full;
+        }
+      };
+      phoneCodeSel.addEventListener('change', () => {
+        cleanPhoneDisplay();
+        if (form.dataset.phoneErr) setInquiryPhoneError(form, '');
+      });
+      if (phoneInput) {
+        phoneInput.addEventListener('blur', cleanPhoneDisplay);
+        phoneInput.addEventListener('input', () => {
+          if (form.dataset.phoneErr) setInquiryPhoneError(form, '');
+        });
+      }
+    }
     const sel = form.querySelector('select[name="company"]');
     if (sel) {
       populateIndustrySelect(sel);
@@ -1322,7 +1469,16 @@
           <span><em class="field-lbl-text">${s.lbls.name}</em><i class="field-rec-tag">${s.rec}</i></span>
           <input type="text" name="name" placeholder="${escapeAttr(s.phs.name)}" />
         </label>
-        <label class="field">
+        <div class="field field-phone">
+          <span><em class="field-lbl-text">${s.phoneCopy.label}</em><em class="field-req-mark" aria-hidden="true"> *</em></span>
+          <div class="event-phone-row">
+            <select name="phone_code" class="event-phone-code" aria-label="${escapeAttr(s.phoneCopy.label)}"></select>
+            <input type="tel" name="phone" class="event-phone-input" autocomplete="tel-national" placeholder="${escapeAttr(s.phoneCopy.ph)}" required />
+          </div>
+          <small class="field-phone-hint">${s.phoneCopy.hint}</small>
+          <small class="field-phone-err" role="alert" hidden></small>
+        </div>
+        <label class="field field-wide">
           <span><em class="field-lbl-text">${s.lbls.company}</em><i class="field-rec-tag">${s.rec}</i></span>
           <select name="company" class="field-select"></select>
         </label>
@@ -1410,6 +1566,18 @@
     }
     if (preserveValues) {
       if (preserveValues.name) form.querySelector('input[name="name"]').value = preserveValues.name;
+      if (preserveValues.phone_code) {
+        const pcSel = form.querySelector('select[name="phone_code"]');
+        if (pcSel) populatePhoneCodeSelect(pcSel, preserveValues.phone_code);
+      }
+      if (preserveValues.phone !== undefined) {
+        const pInp = form.querySelector('input[name="phone"]');
+        if (pInp) pInp.value = preserveValues.phone;
+      }
+      if (preserveValues.phoneErr) {
+        setInquiryPhoneError(form, preserveValues.phoneErr);
+      }
+      refreshInquiryPhoneCopy(form);
       if (preserveValues.company_other) form.querySelector('input[name="company_other"]').value = preserveValues.company_other;
       if (preserveValues.question !== undefined) {
         const qSel = form.querySelector('select[name="question"]');
@@ -3343,8 +3511,6 @@
     return { label, input };
   }
 
-  const EVENT_PHONE_CODES = ['+60', '+65', '+86', '+852', '+886', '+62', '+66', '+673', '+84', '+63', '+61', '+44', '+1'];
-
   function normalizeEventPhone(codeVal, rawInput) {
     const cleaned = String(rawInput || '').trim().replace(/[\s\-()_.]/g, '');
     if (!cleaned) return '';
@@ -4258,6 +4424,7 @@
     const bottomForm = document.getElementById('wa-quick-form');
     const bottomBox = document.getElementById('wa-quick-box');
     if (bottomForm) {
+      refreshInquiryPhoneCopy(bottomForm);
       const sel = bottomForm.querySelector('select[name="company"]');
       populateIndustrySelect(sel);
       const qSel = bottomForm.querySelector('select[name="question"]');
@@ -4273,6 +4440,9 @@
       if (mf) {
         const pv = {
           name: (mf.querySelector('input[name="name"]') || {}).value || '',
+          phone_code: (mf.querySelector('select[name="phone_code"]') || {}).value || '+60',
+          phone: (mf.querySelector('input[name="phone"]') || {}).value || '',
+          phoneErr: mf.dataset.phoneErr || '',
           company: (mf.querySelector('select[name="company"]') || {}).value || '',
           company_other: (mf.querySelector('input[name="company_other"]') || {}).value || '',
           question: (mf.querySelector('select[name="question"]') || {}).value || '',
