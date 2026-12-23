@@ -47,7 +47,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=47" />
+  <link rel="stylesheet" href="./styles.css?v=48" />
 </head>
 <body>
   <!-- ==================== TOP PROMO ANNOUNCEMENT BAR ==================== -->
@@ -549,15 +549,16 @@
           <div class="wa-quick-box" id="wa-quick-box">
             <div class="wa-quick-head">
               <h3>想先整理好问题再发到 WhatsApp？</h3>
-              <p>填写 WhatsApp 号码（必填，其他选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。</p>
+              <p>填写称呼和 WhatsApp 号码（必填，其他选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。</p>
             </div>
 
             <form class="wa-quick-form" id="wa-quick-form" novalidate>
               <p class="claim-guide-note" hidden>留下称呼和行业，我们可以发给你更适合你行业的版本。</p>
               <div class="wa-form-grid">
-                <label class="field">
-                  <span><em class="field-lbl-text">怎么称呼你</em><i class="field-rec-tag" hidden>建议填写</i></span>
-                  <input type="text" name="name" placeholder="例如：陈先生 / May" />
+                <label class="field field-name">
+                  <span><em class="field-lbl-text">怎么称呼你</em><em class="field-req-mark" aria-hidden="true"> *</em></span>
+                  <input type="text" name="name" placeholder="例如：陈先生 / May" required />
+                  <small class="field-name-err" role="alert" hidden></small>
                 </label>
                 <div class="field field-phone">
                   <span><em class="field-lbl-text">WhatsApp 号码</em><em class="field-req-mark" aria-hidden="true"> *</em></span>
@@ -568,14 +569,14 @@
                   <small class="field-phone-hint">请填你现在用的 WhatsApp 号码</small>
                   <small class="field-phone-err" role="alert" hidden></small>
                 </div>
-                <label class="field field-wide">
-                  <span><em class="field-lbl-text">公司或行业</em><i class="field-rec-tag" hidden>建议填写</i></span>
-                  <select name="company" class="field-select"></select>
-                </label>
-                <label class="field field-wide field-company-other" hidden>
-                  <span><em class="field-lbl-text">请填写你的行业</em></span>
-                  <input type="text" name="company_other" placeholder="例如：教育培训 / 餐饮 / 营销顾问" />
-                </label>
+                <div class="field field-wide field-industry">
+                  <span><em class="field-lbl-text">你的行业</em><i class="field-rec-tag" hidden>建议填写</i></span>
+                  <select name="company" class="field-select" aria-label="你的行业"></select>
+                  <div class="industry-other-inline" hidden>
+                    <input type="text" name="company_other" placeholder="请写你的行业（可以不填）" />
+                    <button type="button" class="industry-rechoose-btn">重新选择</button>
+                  </div>
+                </div>
                 <label class="field field-wide">
                   <span><em class="field-lbl-text">想解决的问题</em></span>
                   <select name="question" class="field-select"></select>
@@ -763,7 +764,7 @@
   <script src="./articles.js?v=33"></script>
   <script src="./articles-en.js?v=33"></script>
   <script src="./articles-ms.js?v=33"></script>
-  <script src="./app.js?v=54"></script>
-  <script src="./i18n.js?v=43"></script>
+  <script src="./app.js?v=55"></script>
+  <script src="./i18n.js?v=44"></script>
 </body>
 </html>

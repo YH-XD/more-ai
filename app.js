@@ -1000,6 +1000,38 @@
 
   const EVENT_PHONE_CODES = ['+60', '+65', '+86', '+852', '+886', '+62', '+66', '+673', '+84', '+63', '+61', '+44', '+1'];
 
+  const INDUSTRY_OPTIONS = [
+    { id: 'fnb', zh: '餐饮', en: 'Food & beverage', ms: 'Makanan & minuman' },
+    { id: 'retail', zh: '零售、门市', en: 'Retail shop', ms: 'Kedai runcit' },
+    { id: 'ecommerce', zh: '网店、电商', en: 'Online store', ms: 'Kedai dalam talian' },
+    { id: 'wholesale', zh: '批发、贸易', en: 'Wholesale & trading', ms: 'Borong & perdagangan' },
+    { id: 'manufacturing', zh: '制造、工厂', en: 'Manufacturing', ms: 'Pembuatan & kilang' },
+    { id: 'construction', zh: '建筑、装修、建材', en: 'Construction & renovation', ms: 'Pembinaan & ubah suai' },
+    { id: 'automotive', zh: '汽车、配件、维修', en: 'Automotive', ms: 'Automotif' },
+    { id: 'logistics', zh: '物流、仓储', en: 'Logistics & warehousing', ms: 'Logistik & gudang' },
+    { id: 'beauty', zh: '美容、美发、护肤', en: 'Beauty & hair', ms: 'Kecantikan & rambut' },
+    { id: 'health', zh: '医疗、保健', en: 'Health & wellness', ms: 'Kesihatan' },
+    { id: 'education', zh: '教育、培训', en: 'Education & training', ms: 'Pendidikan & latihan' },
+    { id: 'property', zh: '房地产', en: 'Property', ms: 'Hartanah' },
+    { id: 'finance', zh: '保险、理财、会计', en: 'Insurance, finance & accounting', ms: 'Insurans, kewangan & perakaunan' },
+    { id: 'professional', zh: '专业服务（法律、顾问、设计）', en: 'Professional services', ms: 'Perkhidmatan profesional' },
+    { id: 'tourism', zh: '旅游、酒店', en: 'Travel & hotels', ms: 'Pelancongan & hotel' },
+    { id: 'marketing', zh: '广告、活动、媒体', en: 'Marketing, events & media', ms: 'Pemasaran, acara & media' }
+  ];
+
+  const SKILL_INDUSTRY_MAP = {
+    hardware: 'wholesale',
+    food: 'wholesale',
+    equipment: 'wholesale',
+    retail: 'retail',
+    fnb: 'fnb',
+    building: 'construction',
+    renovation: 'construction',
+    furniture: 'manufacturing',
+    logistics: 'logistics',
+    autoparts: 'automotive'
+  };
+
   function getFormStrings(claimMode, skillTitle, isAll) {
     const lang = getLang();
     const rec = lang === 'en' ? 'Recommended' : lang === 'ms' ? 'Disyorkan' : '建议填写';
@@ -1043,18 +1075,22 @@
               errEmpty: '请填 WhatsApp 号码，我们才能联系你',
               errInvalid: '号码好像不对，请再检查一次'
             };
+    const nameErrEmpty =
+      lang === 'en' ? 'Please enter your name' : lang === 'ms' ? 'Sila isi nama anda' : '请填怎么称呼你';
+    const rechooseIndustry =
+      lang === 'en' ? 'Choose again' : lang === 'ms' ? 'Pilih semula' : '重新选择';
     const lbls =
       lang === 'en'
-        ? { name: 'Your Name', company: 'Company or Industry', other: 'Please enter your industry', question: 'Problem to Solve', topic: 'Topic of Interest' }
+        ? { name: 'Your Name', company: 'Your industry', other: 'Type your industry', question: 'Problem to Solve', topic: 'Topic of Interest' }
         : lang === 'ms'
-          ? { name: 'Nama Anda', company: 'Syarikat atau Industri', other: 'Sila nyatakan industri anda', question: 'Masalah Ingin Diselesaikan', topic: 'Perkara Yang Diminati' }
-          : { name: '怎么称呼你', company: '公司或行业', other: '请填写你的行业', question: '想解决的问题', topic: '想了解的项目' };
+          ? { name: 'Nama Anda', company: 'Industri anda', other: 'Taip industri anda', question: 'Masalah Ingin Diselesaikan', topic: 'Perkara Yang Diminati' }
+          : { name: '怎么称呼你', company: '你的行业', other: '请写你的行业', question: '想解决的问题', topic: '想了解的项目' };
     const phs =
       lang === 'en'
-        ? { name: 'e.g. Mr. Tan / May', other: 'e.g. Education / F&B / Marketing', question: 'e.g. WhatsApp auto-reply / Turn course into AI Skill', topic: 'Auto-filled or type manually' }
+        ? { name: 'e.g. Mr. Tan / May', other: 'Type your industry (optional)', question: 'e.g. WhatsApp auto-reply / Turn course into AI Skill', topic: 'Auto-filled or type manually' }
         : lang === 'ms'
-          ? { name: 'Cth: En. Ahmad / May', other: 'Cth: Pendidikan / F&B / Pemasaran', question: 'Cth: Balasan automatik WhatsApp / AI Skill', topic: 'Diisi automatik atau taip sendiri' }
-          : { name: '例如：陈先生 / May', other: '例如：教育培训 / 餐饮 / 营销顾问', question: '例如：想做 WhatsApp 自动回复与报名记录 / 想把课程做成 AI Skill', topic: '点击上方按钮会自动填入，也可手动修改' };
+          ? { name: 'Cth: En. Ahmad / May', other: 'Taip industri anda (pilihan)', question: 'Cth: Balasan automatik WhatsApp / AI Skill', topic: 'Diisi automatik atau taip sendiri' }
+          : { name: '例如：陈先生 / May', other: '请写你的行业（可以不填）', question: '例如：想做 WhatsApp 自动回复与报名记录 / 想把课程做成 AI Skill', topic: '点击上方按钮会自动填入，也可手动修改' };
     const waKeys =
       lang === 'en'
         ? { topic: 'Topic', name: 'Name', company: 'Company/Industry', question: 'Question' }
@@ -1088,7 +1124,7 @@
           : lang === 'ms'
             ? 'WhatsApp akan dibuka selepas hantar — tekan Hantar untuk menebus.'
             : '提交后会打开 WhatsApp，确认后点发送即可领取。';
-      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy };
+      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, nameErrEmpty, rechooseIndustry };
     }
 
     const title =
@@ -1099,10 +1135,10 @@
           : '想先整理好问题再发到 WhatsApp？';
     const sub =
       lang === 'en'
-        ? 'Enter your WhatsApp number (required; other fields are optional) and click "Continue to WhatsApp" to generate a pre-filled message before sending.'
+        ? 'Enter your name and WhatsApp number (required; other fields are optional) and click "Continue to WhatsApp" to generate a pre-filled message before sending.'
         : lang === 'ms'
-          ? 'Isi nombor WhatsApp anda (wajib; ruangan lain adalah pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.'
-          : '填写 WhatsApp 号码（必填，其他选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。';
+          ? 'Isi nama dan nombor WhatsApp anda (wajib; ruangan lain adalah pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.'
+          : '填写称呼和 WhatsApp 号码（必填，其他选填），点击「继续到 WhatsApp」会自动生成带预填信息的对话，确认后再点发送即可。';
     const btn =
       lang === 'en' ? 'Continue to WhatsApp →' : lang === 'ms' ? 'Teruskan ke WhatsApp →' : '继续到 WhatsApp →';
     const hint =
@@ -1111,7 +1147,7 @@
         : lang === 'ms'
           ? 'Maklumat yang anda isi akan dimasukkan secara automatik — semak dahulu sebelum hantar.'
           : '会自动带上你填的内容，确认后再发送。';
-    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy };
+    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, nameErrEmpty, rechooseIndustry };
   }
 
   function populatePhoneCodeSelect(selectEl, preserveVal) {
@@ -1192,14 +1228,49 @@
     }
   }
 
+  function setInquiryNameError(form, reason) {
+    if (!form) return;
+    const nameInput = form.querySelector('input[name="name"]');
+    const errEl = form.querySelector('.field-name-err');
+    const s = getFormStrings(false, '', true);
+    form.dataset.nameErr = reason || '';
+    if (nameInput) nameInput.classList.toggle('is-invalid', Boolean(reason));
+    if (errEl) {
+      if (reason === 'empty') {
+        errEl.textContent = s.nameErrEmpty;
+        errEl.hidden = false;
+      } else {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    }
+  }
+
+  function refreshInquiryNameAndIndustryCopy(form) {
+    if (!form) return;
+    const s = getFormStrings(false, '', true);
+    if (form.dataset.nameErr) {
+      setInquiryNameError(form, form.dataset.nameErr);
+    }
+    const indWrap = form.querySelector('.field-industry');
+    if (indWrap) {
+      const sel = indWrap.querySelector('select[name="company"]');
+      if (sel) sel.setAttribute('aria-label', s.lbls.company);
+      const otherInp = indWrap.querySelector('input[name="company_other"]');
+      if (otherInp) otherInp.placeholder = s.phs.other;
+      const rechooseBtn = indWrap.querySelector('.industry-rechoose-btn');
+      if (rechooseBtn) rechooseBtn.textContent = s.rechooseIndustry;
+    }
+  }
+
   function populateIndustrySelect(selectEl, preserveVal) {
     if (!selectEl) return;
     const prev = preserveVal !== undefined ? preserveVal : selectEl.value;
+    const lang = getLang();
     const s = getFormStrings(false, '', true);
-    const skills = data.skills || [];
     const opts = [`<option value="">${s.selectPlaceholder}</option>`];
-    skills.forEach((sk) => {
-      opts.push(`<option value="${escapeAttr(sk.id)}">${sk.industry}</option>`);
+    INDUSTRY_OPTIONS.forEach((ind) => {
+      opts.push(`<option value="${escapeAttr(ind.id)}">${ind[lang] || ind.zh}</option>`);
     });
     opts.push(`<option value="__other__">${s.otherLabel}</option>`);
     selectEl.innerHTML = opts.join('');
@@ -1209,7 +1280,7 @@
       selectEl.value = '';
     }
     const form = selectEl.closest('form');
-    if (form) toggleOtherIndustry(form);
+    if (form) toggleOtherIndustry(form, false);
   }
 
   const problemOptions = [
@@ -1286,12 +1357,17 @@
     otherWrap.hidden = sel.value !== '__other__';
   }
 
-  function toggleOtherIndustry(form) {
+  function toggleOtherIndustry(form, focusInput = false) {
     const sel = form.querySelector('select[name="company"]');
-    const otherWrap = form.querySelector('.field-company-other');
-    if (!sel || !otherWrap) return;
+    const otherInline = form.querySelector('.industry-other-inline');
+    if (!sel || !otherInline) return;
     const isOther = sel.value === '__other__';
-    otherWrap.hidden = !isOther;
+    sel.hidden = isOther;
+    otherInline.hidden = !isOther;
+    if (isOther && focusInput) {
+      const inp = otherInline.querySelector('input[name="company_other"]');
+      if (inp) inp.focus();
+    }
   }
 
   function applyFormMode(container, form, { topic = '', skillIdx = null } = {}) {
@@ -1339,28 +1415,34 @@
     const topic = (fd.get('topic') || '').toString().trim();
     const claimMode = form.dataset.claimMode === '1' || isClaimTopic(topic);
 
+    const nameMissing = !name;
     const phoneCheck = validateInquiryPhone(phoneCode, phoneRaw);
-    if (!phoneCheck.ok) {
-      setInquiryPhoneError(form, phoneCheck.reason);
-      const phoneInput = form.querySelector('input[name="phone"]');
-      if (phoneInput) phoneInput.focus();
+    if (nameMissing || !phoneCheck.ok) {
+      setInquiryNameError(form, nameMissing ? 'empty' : '');
+      setInquiryPhoneError(form, !phoneCheck.ok ? phoneCheck.reason : '');
+      const targetInput = nameMissing
+        ? form.querySelector('input[name="name"]')
+        : form.querySelector('input[name="phone"]');
+      if (targetInput) targetInput.focus();
       return;
     }
+    setInquiryNameError(form, '');
     setInquiryPhoneError(form, '');
 
+    const lang = getLang();
+    const s = getFormStrings(claimMode, '', true);
     let company = '';
     if (companyVal === '__other__') {
-      company = companyOther;
+      company = companyOther || s.otherLabel;
     } else if (companyVal) {
-      const sk = (data.skills || []).find((x) => x.id === companyVal);
-      company = sk ? sk.industry : companyVal;
+      const ind = INDUSTRY_OPTIONS.find((x) => x.id === companyVal);
+      company = ind ? (ind[lang] || ind.zh) : companyVal;
     }
 
     let question = '';
     if (questionVal === '__other__') {
       question = questionOther;
     } else if (questionVal) {
-      const lang = getLang();
       const po = problemOptions.find((x) => x.id === questionVal);
       question = po ? (po[lang] || po.zh) : questionVal;
     }
@@ -1375,7 +1457,6 @@
     };
     const intent = claimMode ? 'claim' : (QUESTION_INTENT_MAP[questionVal] || 'general');
 
-    const s = getFormStrings(claimMode, '', true);
     const finalTopic = topic || (claimMode ? formatClaimTopicText({ kind: 'all' }) : '');
     const extraLines = [];
     if (finalTopic) extraLines.push(`${s.waKeys.topic}：${finalTopic}`);
@@ -1438,10 +1519,26 @@
         });
       }
     }
+    const nameInput = form.querySelector('input[name="name"]');
+    if (nameInput) {
+      nameInput.addEventListener('input', () => {
+        if (form.dataset.nameErr) setInquiryNameError(form, '');
+      });
+    }
     const sel = form.querySelector('select[name="company"]');
     if (sel) {
       populateIndustrySelect(sel);
-      sel.addEventListener('change', () => toggleOtherIndustry(form));
+      sel.addEventListener('change', () => toggleOtherIndustry(form, true));
+    }
+    const rechooseBtn = form.querySelector('.industry-rechoose-btn');
+    if (rechooseBtn && sel) {
+      rechooseBtn.addEventListener('click', () => {
+        const otherInp = form.querySelector('input[name="company_other"]');
+        if (otherInp) otherInp.value = '';
+        sel.value = '';
+        toggleOtherIndustry(form, false);
+        sel.focus();
+      });
     }
     const qSel = form.querySelector('select[name="question"]');
     if (qSel) {
@@ -1465,9 +1562,10 @@
     return `
       <p class="claim-guide-note">${s.guide}</p>
       <div class="wa-form-grid">
-        <label class="field">
-          <span><em class="field-lbl-text">${s.lbls.name}</em><i class="field-rec-tag">${s.rec}</i></span>
-          <input type="text" name="name" placeholder="${escapeAttr(s.phs.name)}" />
+        <label class="field field-name">
+          <span><em class="field-lbl-text">${s.lbls.name}</em><em class="field-req-mark" aria-hidden="true"> *</em></span>
+          <input type="text" name="name" placeholder="${escapeAttr(s.phs.name)}" required />
+          <small class="field-name-err" role="alert" hidden></small>
         </label>
         <div class="field field-phone">
           <span><em class="field-lbl-text">${s.phoneCopy.label}</em><em class="field-req-mark" aria-hidden="true"> *</em></span>
@@ -1478,14 +1576,14 @@
           <small class="field-phone-hint">${s.phoneCopy.hint}</small>
           <small class="field-phone-err" role="alert" hidden></small>
         </div>
-        <label class="field field-wide">
+        <div class="field field-wide field-industry">
           <span><em class="field-lbl-text">${s.lbls.company}</em><i class="field-rec-tag">${s.rec}</i></span>
-          <select name="company" class="field-select"></select>
-        </label>
-        <label class="field field-wide field-company-other" hidden>
-          <span><em class="field-lbl-text">${s.lbls.other}</em></span>
-          <input type="text" name="company_other" placeholder="${escapeAttr(s.phs.other)}" />
-        </label>
+          <select name="company" class="field-select" aria-label="${escapeAttr(s.lbls.company)}"></select>
+          <div class="industry-other-inline" hidden>
+            <input type="text" name="company_other" placeholder="${escapeAttr(s.phs.other)}" />
+            <button type="button" class="industry-rechoose-btn">${s.rechooseIndustry}</button>
+          </div>
+        </div>
         <label class="field field-wide">
           <span><em class="field-lbl-text">${s.lbls.question}</em></span>
           <select name="question" class="field-select"></select>
@@ -1499,6 +1597,13 @@
           <input type="text" name="topic" class="is-prefilled" placeholder="${escapeAttr(s.phs.topic)}" />
         </label>
       </div>
+      <p class="form-consent-note">${
+        getLang() === 'en'
+          ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Privacy notice</a>'
+          : getLang() === 'ms'
+            ? 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Notis privasi</a>'
+            : '提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。<a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">隐私说明</a>'
+      }</p>
       <div class="wa-form-foot">
         <button type="submit" class="btn-primary btn-lg">
           <svg class="wa-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1507,14 +1612,7 @@
           <span>${s.btn}</span>
         </button>
         <span class="form-hint">${s.hint}</span>
-      </div>
-      <p class="form-consent-note">${
-        getLang() === 'en'
-          ? 'By submitting, you agree that MORE AI may save your details to contact you and send the requested resources. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Privacy notice</a>'
-          : getLang() === 'ms'
-            ? 'Dengan menghantar, anda bersetuju MORE AI menyimpan maklumat anda untuk menghubungi anda dan menghantar bahan yang diminta. <a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">Notis privasi</a>'
-            : '提交即表示你同意 MORE AI 保存你填写的资料，用于联系你和发送资料。<a href="./privacy/" target="_blank" rel="noopener noreferrer" class="privacy-inline-link">隐私说明</a>'
-      }</p>`;
+      </div>`;
   }
 
   function focusNameSafely(form) {
@@ -1559,13 +1657,14 @@
       if (preserveValues && preserveValues.company !== undefined) {
         populateIndustrySelect(sel, preserveValues.company);
       } else if (sk) {
-        populateIndustrySelect(sel, sk.id);
+        populateIndustrySelect(sel, SKILL_INDUSTRY_MAP[sk.id] || '');
       } else {
         populateIndustrySelect(sel, '');
       }
     }
     if (preserveValues) {
       if (preserveValues.name) form.querySelector('input[name="name"]').value = preserveValues.name;
+      if (preserveValues.nameErr) setInquiryNameError(form, preserveValues.nameErr);
       if (preserveValues.phone_code) {
         const pcSel = form.querySelector('select[name="phone_code"]');
         if (pcSel) populatePhoneCodeSelect(pcSel, preserveValues.phone_code);
@@ -1578,13 +1677,14 @@
         setInquiryPhoneError(form, preserveValues.phoneErr);
       }
       refreshInquiryPhoneCopy(form);
+      refreshInquiryNameAndIndustryCopy(form);
       if (preserveValues.company_other) form.querySelector('input[name="company_other"]').value = preserveValues.company_other;
       if (preserveValues.question !== undefined) {
         const qSel = form.querySelector('select[name="question"]');
         populateQuestionSelect(qSel, preserveValues.question);
       }
       if (preserveValues.question_other) form.querySelector('input[name="question_other"]').value = preserveValues.question_other;
-      toggleOtherIndustry(form);
+      toggleOtherIndustry(form, false);
       toggleOtherQuestion(form);
     }
     applyFormMode(null, form, { topic: topicText, skillIdx: sk ? skillIdx : null });
@@ -4425,6 +4525,7 @@
     const bottomBox = document.getElementById('wa-quick-box');
     if (bottomForm) {
       refreshInquiryPhoneCopy(bottomForm);
+      refreshInquiryNameAndIndustryCopy(bottomForm);
       const sel = bottomForm.querySelector('select[name="company"]');
       populateIndustrySelect(sel);
       const qSel = bottomForm.querySelector('select[name="question"]');
@@ -4440,6 +4541,7 @@
       if (mf) {
         const pv = {
           name: (mf.querySelector('input[name="name"]') || {}).value || '',
+          nameErr: mf.dataset.nameErr || '',
           phone_code: (mf.querySelector('select[name="phone_code"]') || {}).value || '+60',
           phone: (mf.querySelector('input[name="phone"]') || {}).value || '',
           phoneErr: mf.dataset.phoneErr || '',

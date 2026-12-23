@@ -88,11 +88,11 @@
       coopHeading: 'How to Work With Us',
       coopLead: 'Whether you want to build it yourself, fix a team bottleneck, or package your expertise into an AI product — let’s talk.',
       formTitle: 'Want to organize your question before messaging WhatsApp?',
-      formSub: 'Enter your WhatsApp number (required; other fields are optional) and click "Continue to WhatsApp" to generate a pre-filled message before sending.',
-      formLabels: ['Your Name', 'Company or Industry', 'Problem to Solve', 'Topic of Interest'],
+      formSub: 'Enter your name and WhatsApp number (required; other fields are optional) and click "Continue to WhatsApp" to generate a pre-filled message before sending.',
+      formLabels: ['Your Name', 'Your industry', 'Problem to Solve', 'Topic of Interest'],
       formPlaceholders: [
         'e.g. Mr. Tan / May',
-        'e.g. Education / Local Retail / Marketing',
+        'Type your industry (optional)',
         'e.g. WhatsApp auto-reply & signup tracking / Turn my course into an AI Skill',
         'Auto-filled when you click a button above, or type manually'
       ],
@@ -242,11 +242,11 @@
       coopHeading: 'Cara Bekerjasama',
       coopLead: 'Sama ada anda mahu belajar bina sendiri, selesaikan halangan operasi pasukan, atau tukar kepakaran jadi produk AI — mari berbual.',
       formTitle: 'Mahu susun soalan dahulu sebelum hantar ke WhatsApp?',
-      formSub: 'Isi nombor WhatsApp anda (wajib; ruangan lain adalah pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.',
-      formLabels: ['Nama Anda', 'Syarikat atau Industri', 'Masalah Ingin Diselesaikan', 'Perkara Yang Diminati'],
+      formSub: 'Isi nama dan nombor WhatsApp anda (wajib; ruangan lain adalah pilihan) dan klik "Teruskan ke WhatsApp" untuk menjana mesej siap isi sebelum dihantar.',
+      formLabels: ['Nama Anda', 'Industri anda', 'Masalah Ingin Diselesaikan', 'Perkara Yang Diminati'],
       formPlaceholders: [
         'Cth: En. Ahmad / May',
-        'Cth: Pendidikan / Runcit / Pemasaran',
+        'Taip industri anda (pilihan)',
         'Cth: Balasan automatik WhatsApp & rekod pendaftaran / Tukar kursus jadi AI Skill',
         'Diisi automatik apabila klik butang di atas, atau taip sendiri'
       ],
@@ -965,7 +965,6 @@
       setText('fLbl_comp', fComp.closest('.field').querySelector('.field-lbl-text'), t.formLabels && t.formLabels[1], isZh);
     }
     if (fOther) {
-      setText('fLbl_other', fOther.closest('.field').querySelector('.field-lbl-text'), lang === 'en' ? 'Please enter your industry' : 'Sila nyatakan industri anda', isZh);
       setAttr('fPh_other', fOther, 'placeholder', t.formPlaceholders && t.formPlaceholders[1], isZh);
     }
     if (fQ) {
