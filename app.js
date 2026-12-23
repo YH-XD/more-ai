@@ -3643,8 +3643,10 @@
       typeof window.getMoreAiCurrentPartner === 'function'
         ? window.getMoreAiCurrentPartner()
         : (typeof window.getMoreAiRef === 'function' && window.getMoreAiRef() ? window.getMoreAiRef().slug : '');
-    const base = slug ? `https://moreai.my/${encodeURIComponent(slug)}/` : 'https://moreai.my/';
-    return cleanId ? `${base}?event=${encodeURIComponent(cleanId)}` : base;
+    const u = new URL('https://moreai.my/events/');
+    if (slug) u.searchParams.set('partner', slug);
+    if (cleanId) u.searchParams.set('event', cleanId);
+    return u.toString();
   }
 
   function buildEventModalPoster(ev) {

@@ -930,7 +930,7 @@ function writeFileIfChanged(absPath, content) {
 function main() {
   const { config, libraryOrder, metaByLang, articlesByLang } = loadLocalizedData();
   const waNum = config.whatsappNumber || '601140535139';
-  const generatedUrls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/articles/`];
+  const generatedUrls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/events/`, `${SITE_ORIGIN}/articles/`];
   const dirEntries = [];
   const skippedNoFullText = [];
   const counts = { zh: 0, en: 0, ms: 0 };

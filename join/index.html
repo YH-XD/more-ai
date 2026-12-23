@@ -459,6 +459,7 @@
   </main>
 
   <script src="../data.js"></script>
+  <script src="../partners.js?v=8"></script>
   <script>
     (() => {
       const STORAGE_LANG = 'moreai_lang';
@@ -727,6 +728,7 @@
         $('suc-msg').textContent = c.sucMsg;
         $('suc-home').textContent = c.sucHome;
         updateSlugPreview();
+        if (typeof window.syncMoreAiPartnerLinks === 'function') window.syncMoreAiPartnerLinks();
       }
 
       document.querySelectorAll('.lang-btn').forEach((btn) => {
