@@ -871,6 +871,18 @@
           )
           .join('')}
       </div>`;
+
+    const faqItems = el.querySelectorAll('.faq-item');
+    faqItems.forEach((item) => {
+      item.addEventListener('toggle', () => {
+        if (!item.open) return;
+        faqItems.forEach((other) => {
+          if (other !== item) other.open = false;
+        });
+        const top = item.getBoundingClientRect().top;
+        if (top < 80) window.scrollBy(0, top - 80);
+      });
+    });
   }
 
   // 6｜怎么合作
