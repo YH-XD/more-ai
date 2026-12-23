@@ -179,7 +179,7 @@
   };
 
   window.getMoreAiCurrentPartner = () => {
-    if (urlSlug && getProfile(urlSlug)) return urlSlug;
+    if (urlSlug) return urlSlug;
     if (attributedSlug && isValidPartnerSlug(attributedSlug)) return attributedSlug;
     return '';
   };

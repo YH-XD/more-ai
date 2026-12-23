@@ -15,7 +15,8 @@ const root = path.resolve(__dirname, '..');
 const MARKER = '<!-- MORE-AI-AUTO-PARTNER-PAGE -->';
 const SLUG_RE = /^[a-z][a-z0-9-]{1,19}$/;
 const RESERVED = new Set([
-  'admin', 'join', 'assets', 'downloads', 'scripts', 'p', 'www', 'index', '404',
+  'admin', 'join', 'events', 'articles', 'privacy',
+  'assets', 'downloads', 'scripts', 'p', 'www', 'index', '404',
   'hong', 'leadon', '.git', '.github'
 ]);
 const OG_DESC =

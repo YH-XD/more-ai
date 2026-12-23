@@ -613,7 +613,7 @@ function buildArticleRuntimeScript(lang, pageId) {
     try { localStorage.setItem('moreai_lang', ${JSON.stringify(lang)}); } catch (_) {}
   </script>
   <script src="${lang === 'zh' ? '../../' : '../../../'}data.js?v=36"></script>
-  <script src="${lang === 'zh' ? '../../' : '../../../'}partners.js?v=7"></script>
+  <script src="${lang === 'zh' ? '../../' : '../../../'}partners.js?v=8"></script>
   <script>
     (() => {
       const lang = ${JSON.stringify(lang)};
@@ -900,7 +900,7 @@ ${cardsHtml}
     </aside>
   </main>
   <script src="../data.js?v=36"></script>
-  <script src="../partners.js?v=7"></script>
+  <script src="../partners.js?v=8"></script>
   <script>
     (() => {
       if (window.MoreAiWa && typeof window.MoreAiWa.refreshLinks === 'function') {
