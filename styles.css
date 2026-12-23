@@ -7418,6 +7418,24 @@ html, body {
   align-items: stretch;
 }
 
+.events-state-msg {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: #fafafa;
+  border: 1px solid #e4e4e7;
+  color: #52525b;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.events-state-msg.is-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+
 .event-card {
   display: flex;
   flex-direction: column;

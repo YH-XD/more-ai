@@ -2589,6 +2589,7 @@
 
   // ==================== LATEST EVENTS SECTION & REGISTRATION MODAL ====================
   let loadedEvents = [];
+  let eventsLoadState = 'loading'; // 'loading' | 'loaded' | 'empty' | 'error'
   let activeEventModal = null;
   let activeEventStatusKind = null; // 'loading' | 'not_found' | 'load_error' | null
   let eventWaRedirectTimer = null;
@@ -2608,6 +2609,9 @@
       kicker: '最新活动',
       title: '最新活动',
       lead: '近期公开分享会、实战工作坊与线下交流，欢迎直接在线报名。',
+      loadingMsg: '读取中…',
+      emptyMsg: '暂时没有活动，下一场会放在这里。',
+      errorMsg: '暂时读不到活动，请稍后再试。',
       askWaLink: '有问题？先 WhatsApp 问我们',
       shareBtn: '分享活动',
       shareCopied: '已复制活动链接！',
@@ -2668,6 +2672,9 @@
       kicker: 'Latest Events',
       title: 'Latest Events',
       lead: 'Upcoming workshops, live sessions, and meetups — register directly online.',
+      loadingMsg: 'Loading…',
+      emptyMsg: 'No upcoming events right now. The next one will be posted here.',
+      errorMsg: 'Unable to load events right now. Please try again later.',
       askWaLink: 'Have a question? Ask us on WhatsApp',
       shareBtn: 'Share event',
       shareCopied: 'Event link copied!',
@@ -2728,6 +2735,9 @@
       kicker: 'Acara Terkini',
       title: 'Acara Terkini',
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini — daftar terus di sini.',
+      loadingMsg: 'Sedang memuatkan…',
+      emptyMsg: 'Tiada acara buat masa ini. Acara seterusnya akan dipaparkan di sini.',
+      errorMsg: 'Tidak dapat memuatkan acara buat masa ini. Sila cuba lagi sebentar lagi.',
       askWaLink: 'Ada soalan? Tanya kami di WhatsApp',
       shareBtn: 'Kongsi acara',
       shareCopied: 'Pautan acara disalin!',
@@ -3040,13 +3050,13 @@
     return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
   }
 
-  function setEventsVisible(visible) {
+  function setEventsVisible() {
     const sec = document.getElementById('events');
     const dNav = document.getElementById('nav-events');
     const mNav = document.getElementById('mobile-nav-events');
-    if (sec) sec.hidden = !visible;
-    if (dNav) dNav.hidden = !visible;
-    if (mNav) mNav.hidden = !visible;
+    if (sec) sec.hidden = false;
+    if (dNav) dNav.hidden = false;
+    if (mNav) mNav.hidden = false;
   }
 
   function mountDefaultEventCover(posterWrap, titleText) {
@@ -3096,10 +3106,6 @@
     const sec = document.getElementById('events');
     const grid = document.getElementById('events-grid');
     if (!sec || !grid) return;
-    if (!loadedEvents.length) {
-      setEventsVisible(false);
-      return;
-    }
 
     const lang = getLang();
     const copy = getEventsCopy();
@@ -3110,8 +3116,38 @@
     if (titleEl) titleEl.textContent = copy.title;
     if (leadEl) leadEl.textContent = copy.lead;
 
-    setEventsVisible(true);
+    setEventsVisible();
     grid.textContent = '';
+
+    if (eventsLoadState === 'loading') {
+      const p = document.createElement('p');
+      p.className = 'events-state-msg';
+      p.textContent = copy.loadingMsg;
+      grid.appendChild(p);
+      recalcFolderSticky();
+      updateScrollSpy();
+      return;
+    }
+
+    if (eventsLoadState === 'error') {
+      const p = document.createElement('p');
+      p.className = 'events-state-msg is-error';
+      p.textContent = copy.errorMsg;
+      grid.appendChild(p);
+      recalcFolderSticky();
+      updateScrollSpy();
+      return;
+    }
+
+    if (!loadedEvents.length) {
+      const p = document.createElement('p');
+      p.className = 'events-state-msg';
+      p.textContent = copy.emptyMsg;
+      grid.appendChild(p);
+      recalcFolderSticky();
+      updateScrollSpy();
+      return;
+    }
 
     loadedEvents.forEach((ev) => {
       const card = document.createElement('article');
@@ -4009,6 +4045,14 @@
   function loadLatestEvents() {
     const webhookUrl = analyticsCfg && analyticsCfg.webhookUrl;
     const hasDeepLink = Boolean(requestedEventId);
+    const keepAtEventsIfHashed = () => {
+      if (!hasDeepLink && (window.location.hash || '').replace(/^#/, '') === 'events') {
+        requestAnimationFrame(() => scrollToSection('events', false));
+      }
+    };
+
+    eventsLoadState = 'loading';
+    renderEventsSection();
 
     if (hasDeepLink) {
       eventDeepLinkActive = true;
@@ -4017,7 +4061,10 @@
     }
 
     if (!webhookUrl) {
-      setEventsVisible(false);
+      loadedEvents = [];
+      eventsLoadState = 'error';
+      renderEventsSection();
+      keepAtEventsIfHashed();
       if (hasDeepLink && !eventDeepLinkDismissed) {
         openEventStatusModal('load_error');
       }
@@ -4030,18 +4077,18 @@
       .then((json) => {
         if (!json || !json.ok || !Array.isArray(json.events)) {
           loadedEvents = [];
-          setEventsVisible(false);
+          eventsLoadState = 'error';
+          renderEventsSection();
+          keepAtEventsIfHashed();
           if (hasDeepLink && !eventDeepLinkDismissed) {
             openEventStatusModal('load_error');
           }
           return;
         }
         loadedEvents = json.events;
-        if (loadedEvents.length > 0) {
-          renderEventsSection();
-        } else {
-          setEventsVisible(false);
-        }
+        eventsLoadState = loadedEvents.length > 0 ? 'loaded' : 'empty';
+        renderEventsSection();
+        keepAtEventsIfHashed();
 
         if (hasDeepLink && !eventDeepLinkDismissed) {
           const match = loadedEvents.find((ev) => String(ev && ev.id) === requestedEventId);
@@ -4054,7 +4101,9 @@
       })
       .catch(() => {
         loadedEvents = [];
-        setEventsVisible(false);
+        eventsLoadState = 'error';
+        renderEventsSection();
+        keepAtEventsIfHashed();
         if (hasDeepLink && !eventDeepLinkDismissed) {
           openEventStatusModal('load_error');
         }
