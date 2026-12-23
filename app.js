@@ -2643,6 +2643,7 @@
       lead: '近期公开分享会、实战工作坊与线下交流，欢迎直接在线报名。',
       pageTitle: '最新活动｜MORE AI',
       backHome: '← 返回官网',
+      moreEventsBtn: '更多活动 →',
       loadingMsg: '读取中…',
       emptyMsg: '暂时没有活动，下一场会放在这里。',
       errorMsg: '暂时读不到活动，请稍后再试。',
@@ -2708,6 +2709,7 @@
       lead: 'Upcoming workshops, live sessions, and meetups — register directly online.',
       pageTitle: 'Latest Events | MORE AI',
       backHome: '← Back to Home',
+      moreEventsBtn: 'More events →',
       loadingMsg: 'Loading…',
       emptyMsg: 'No upcoming events right now. The next one will be posted here.',
       errorMsg: 'Unable to load events right now. Please try again later.',
@@ -2773,6 +2775,7 @@
       lead: 'Sesi perkongsian, bengkel praktikal dan perjumpaan terkini — daftar terus di sini.',
       pageTitle: 'Acara Terkini | MORE AI',
       backHome: '← Kembali ke Utama',
+      moreEventsBtn: 'Lagi acara →',
       loadingMsg: 'Sedang memuatkan…',
       emptyMsg: 'Tiada acara buat masa ini. Acara seterusnya akan dipaparkan di sini.',
       errorMsg: 'Tidak dapat memuatkan acara buat masa ini. Sila cuba lagi sebentar lagi.',
@@ -3136,6 +3139,48 @@
     return posterWrap;
   }
 
+  function normalizeEventDateKey(dateStr) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(dateStr || '').trim());
+    if (!m) return '';
+    return `${m[1]}-${String(m[2]).padStart(2, '0')}-${String(m[3]).padStart(2, '0')}`;
+  }
+
+  function normalizeEventTimeKey(timeStr) {
+    const m = /(\d{1,2}):(\d{2})/.exec(String(timeStr || '').trim());
+    if (!m) return '99:99';
+    return `${String(m[1]).padStart(2, '0')}:${m[2]}`;
+  }
+
+  function getEventSortKey(ev) {
+    if (!ev) return '9999-99-99 99:99';
+    const sessions = getEventSessions(ev);
+    if (sessions.length) {
+      const first = sessions[0];
+      const d = normalizeEventDateKey(first.date);
+      if (d) return `${d} ${normalizeEventTimeKey(first.start)}`;
+    }
+    const d = normalizeEventDateKey(ev.date);
+    if (d) return `${d} ${normalizeEventTimeKey(ev.time)}`;
+    return '9999-99-99 99:99';
+  }
+
+  function sortEventsByDate(list) {
+    return (Array.isArray(list) ? list : [])
+      .map((ev, idx) => ({ ev, idx, key: getEventSortKey(ev) }))
+      .sort((a, b) => {
+        const cmp = a.key.localeCompare(b.key);
+        return cmp !== 0 ? cmp : a.idx - b.idx;
+      })
+      .map((item) => item.ev);
+  }
+
+  function getHomeEvents(list) {
+    const sorted = sortEventsByDate(list);
+    if (!sorted.length) return [];
+    const featured = sorted.filter((ev) => ev && ev.home === true);
+    return featured.length > 0 ? featured : sorted.slice(0, 1);
+  }
+
   function renderEventsSection() {
     const sec = document.getElementById('events');
     const grid = document.getElementById('events-grid');
@@ -3146,6 +3191,8 @@
     const kickerEl = document.getElementById('events-kicker');
     const titleEl = document.getElementById('events-title');
     const leadEl = document.getElementById('events-lead');
+    const moreWrap = document.getElementById('events-more-wrap');
+    const moreBtn = document.getElementById('events-more-btn');
     if (kickerEl) kickerEl.textContent = copy.kicker;
     if (titleEl) titleEl.textContent = copy.title;
     if (leadEl) leadEl.textContent = copy.lead;
@@ -3179,14 +3226,21 @@
       }
     } else {
       if (!loadedEvents.length) {
+        if (moreWrap) moreWrap.hidden = true;
         setEventsVisible(false);
         return;
       }
       setEventsVisible(true);
       grid.textContent = '';
+      if (moreWrap && moreBtn) {
+        moreBtn.textContent = copy.moreEventsBtn;
+        moreBtn.setAttribute('href', typeof window.withMoreAiPartner === 'function' ? window.withMoreAiPartner('./events/') : './events/');
+        moreWrap.hidden = false;
+      }
     }
 
-    loadedEvents.forEach((ev) => {
+    const eventsToRender = isEventsPage ? loadedEvents : getHomeEvents(loadedEvents);
+    eventsToRender.forEach((ev) => {
       const card = document.createElement('article');
       card.className = 'event-card';
       card.appendChild(buildEventCover(ev));

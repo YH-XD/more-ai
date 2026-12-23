@@ -7418,6 +7418,20 @@ html, body {
   align-items: stretch;
 }
 
+.events-more-wrap {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.events-more-wrap[hidden] {
+  display: none !important;
+}
+
+.events-more-btn {
+  min-width: 180px;
+}
+
 .events-state-msg {
   grid-column: 1 / -1;
   margin: 0;
