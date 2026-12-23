@@ -815,34 +815,40 @@
     zh: {
       heading: '常见问题',
       items: [
-        { q: '真的免费吗？', a: '领取助理不收费。你要有一个自己在用的 AI 来使用它。如果那个 AI 有收费计划，费用是那家公司收的。' },
-        { q: '领取后怎么拿到？', a: '填好表单会打开 WhatsApp，你按发送，我们就在 WhatsApp 把文件传给你。' },
-        { q: '我不会用电脑，做得到吗？', a: '里面有中文说明、样本资料和空白表格。先用样本试一次，再换成你的资料。卡住了可以在 WhatsApp 问我们。' },
-        { q: '我的公司资料安全吗？', a: '你把资料放进你自己用的 AI，MORE AI 看不到。放进去之前，先拿掉电话、身份证号码和银行账号，也要看清楚那个 AI 的隐私设定。' },
-        { q: 'AI 会算错吗？', a: '有可能，所以结果都是草稿。不确定的地方会列出来问你，你核对过才用。' },
-        { q: '想做成自动的，要多少钱、多久？', a: '要看你的流程有多复杂。先在 WhatsApp 告诉我们你现在怎么做，谈好要做什么，再给你价钱和时间。' }
+        { q: 'MORE AI 可以怎样帮助我的生意？', a: '我们帮助企业运用 AI 处理客户咨询、日常运营和客户跟进，也帮助创业者把专业经验做成有商业价值的产品与服务。' },
+        { q: '我没有 AI 基础，也不会 Coding，可以吗？', a: '可以。不需要会编程，我们从简单、实际的商业应用开始，让你一步步掌握。' },
+        { q: '我的行业或小公司适合用 AI 吗？', a: '个人创业者、中小企业，以及餐饮、零售、批发等行业，很多重复性工作都可以先交给 AI 帮忙。告诉我们你现在怎么做，我们帮你看从哪一步开始。' },
+        { q: '我已经会用 ChatGPT，还有必要学吗？', a: '有。你可以进一步学习搭建专属 AI 助理和自动化流程，把 AI 用在实际生意上。' },
+        { q: '10 个行业 AI 助理真的免费吗？', a: '是的。在官网申请后，通过 WhatsApp 领取，每人可选 2 个，附使用指引。你用的 AI 平台如果有收费，是那个平台的费用。' },
+        { q: 'AI 会算错吗？公司资料安全吗？', a: 'AI 有可能出错，结果要核对后才使用。上传前请先拿掉电话、身份证号、银行账号等敏感资料，并检查 AI 平台的隐私设置。' },
+        { q: '搭建企业 AI 系统要多少钱、多久？', a: '一般项目在需求和资料确认后，约需 7–15 天。费用和实际时间按系统复杂程度评估。' },
+        { q: '我可以通过 AI 创造收入吗？', a: '可以探索提供 AI 服务、帮企业做自动化，或把专业经验做成 AI Skill。实际收入因个人执行和市场需求而异，不保证。' }
       ]
     },
     en: {
       heading: 'Common questions',
       items: [
-        { q: 'Is it really free?', a: 'The assistants are free. You use them in your own AI app. If that app has a paid plan, that company charges for it.' },
-        { q: 'How do I receive it?', a: 'After the form, WhatsApp opens. Tap Send, and we will send you the file there.' },
-        { q: 'I am not good with computers. Can I use it?', a: 'It comes with a Chinese guide, sample data and blank templates. Try the sample first, then use your own data. If you get stuck, ask us on WhatsApp.' },
-        { q: 'Is my company data safe?', a: "You put your data into your own AI app, and MORE AI cannot see it. Remove phone, IC and bank account numbers first, and check that app's privacy settings." },
-        { q: 'Can the AI be wrong?', a: 'Yes, so every result is a draft. Anything unclear is listed for you to confirm. Check it before you use it.' },
-        { q: 'How much and how long for a fully automated version?', a: 'It depends on your workflow. Tell us on WhatsApp how you work now. Once we agree on what to build, we will give you a price and timeline.' }
+        { q: 'How can MORE AI help my business?', a: 'We help businesses use AI for customer enquiries, daily operations and follow-ups, and help entrepreneurs turn their expertise into products and services with commercial value.' },
+        { q: 'I have no AI background and cannot code. Is that OK?', a: 'Yes. No coding is needed. We start with simple, practical business uses and you learn step by step.' },
+        { q: 'Is AI suitable for my industry or small company?', a: 'Solo founders, SMEs, food and beverage, retail, wholesale and others all have repetitive work AI can help with. Tell us how you work now and we will look at where to start.' },
+        { q: 'I already use ChatGPT. Is it still worth learning?', a: 'Yes. You can go further and learn to build your own AI assistants and automated workflows for real business use.' },
+        { q: 'Are the 10 industry AI assistants really free?', a: 'Yes. Apply on this website and receive them on WhatsApp. Each person may choose 2, with a usage guide. If your AI platform charges a fee, that fee is from that platform.' },
+        { q: 'Can AI make mistakes? Is my company data safe?', a: 'AI can be wrong, so check results before using them. Remove phone, IC and bank account numbers before uploading, and check the privacy settings of your AI platform.' },
+        { q: 'How much does a business AI system cost and how long does it take?', a: 'A typical project takes about 7–15 days after requirements and materials are confirmed. Cost and actual timing depend on how complex the system is.' },
+        { q: 'Can I earn income with AI?', a: 'You can explore offering AI services, building automation for businesses, or turning your expertise into an AI Skill. Income depends on your execution and market demand and is not guaranteed.' }
       ]
     },
     ms: {
       heading: 'Soalan lazim',
       items: [
-        { q: 'Betulkah percuma?', a: 'Pembantu ini percuma. Anda gunakannya dalam aplikasi AI anda sendiri. Jika aplikasi itu ada pelan berbayar, bayaran dibuat kepada syarikat tersebut.' },
-        { q: 'Bagaimana saya menerimanya?', a: 'Selepas mengisi borang, WhatsApp akan dibuka. Tekan Hantar dan kami akan menghantar fail di sana.' },
-        { q: 'Saya tidak mahir komputer. Boleh guna?', a: 'Ia disertakan panduan bahasa Cina, data contoh dan templat kosong. Cuba contoh dahulu, kemudian guna data anda. Jika ada masalah, tanya kami di WhatsApp.' },
-        { q: 'Adakah data syarikat saya selamat?', a: 'Anda masukkan data ke dalam aplikasi AI anda sendiri dan MORE AI tidak dapat melihatnya. Buang nombor telefon, IC dan akaun bank dahulu, dan semak tetapan privasi aplikasi itu.' },
-        { q: 'Bolehkah AI tersilap?', a: 'Boleh, jadi setiap hasil ialah draf. Perkara yang tidak pasti akan disenaraikan untuk anda sahkan. Semak sebelum guna.' },
-        { q: 'Berapa kos dan masa untuk versi automatik?', a: 'Bergantung pada aliran kerja anda. Beritahu kami di WhatsApp cara anda bekerja sekarang. Setelah skop dipersetujui, kami akan beri harga dan tempoh.' }
+        { q: 'Bagaimana MORE AI boleh membantu bisnes saya?', a: 'Kami membantu perniagaan menggunakan AI untuk pertanyaan pelanggan, operasi harian dan susulan pelanggan, serta membantu usahawan menjadikan kepakaran mereka produk dan perkhidmatan bernilai komersial.' },
+        { q: 'Saya tiada asas AI dan tidak tahu coding. Boleh?', a: 'Boleh. Tidak perlu coding. Kita mula dengan kegunaan bisnes yang mudah dan praktikal, anda belajar langkah demi langkah.' },
+        { q: 'Adakah AI sesuai untuk industri atau syarikat kecil saya?', a: 'Usahawan individu, PKS, makanan dan minuman, runcit, borong dan lain-lain ada banyak kerja berulang yang boleh dibantu AI. Beritahu kami cara anda bekerja sekarang dan kami lihat di mana patut bermula.' },
+        { q: 'Saya sudah guna ChatGPT. Perlukah belajar lagi?', a: 'Perlu. Anda boleh belajar membina pembantu AI sendiri dan aliran kerja automatik untuk kegunaan bisnes sebenar.' },
+        { q: 'Betulkah 10 Pembantu AI industri itu percuma?', a: 'Betul. Mohon di laman web ini dan terima melalui WhatsApp. Setiap orang boleh pilih 2, berserta panduan penggunaan. Jika platform AI anda mengenakan bayaran, bayaran itu daripada platform tersebut.' },
+        { q: 'Bolehkah AI tersilap? Adakah data syarikat selamat?', a: 'AI boleh tersilap, jadi semak hasil sebelum guna. Buang nombor telefon, IC dan akaun bank sebelum memuat naik, dan semak tetapan privasi platform AI anda.' },
+        { q: 'Berapa kos dan masa untuk membina sistem AI syarikat?', a: 'Projek biasa mengambil kira-kira 7–15 hari selepas keperluan dan bahan disahkan. Kos dan masa sebenar bergantung pada tahap kerumitan sistem.' },
+        { q: 'Bolehkah saya menjana pendapatan dengan AI?', a: 'Anda boleh meneroka perkhidmatan AI, membina automasi untuk perniagaan, atau menjadikan kepakaran anda satu AI Skill. Pendapatan bergantung pada usaha anda dan permintaan pasaran, dan tidak dijamin.' }
       ]
     }
   };
