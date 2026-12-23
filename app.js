@@ -2889,6 +2889,7 @@
 
   // ==================== LATEST EVENTS SECTION & REGISTRATION MODAL ====================
   let loadedEvents = [];
+  let homeEventsMode = '';
   let eventsLoadState = 'loading'; // 'loading' | 'loaded' | 'empty' | 'error'
   let activeEventModal = null;
   let activeEventStatusKind = null; // 'loading' | 'not_found' | 'load_error' | null
@@ -3445,7 +3446,10 @@
   function getHomeEvents(list) {
     const sorted = sortEventsByDate(list);
     if (!sorted.length) return [];
+    if (homeEventsMode === 'none') return [];
+    if (homeEventsMode === 'auto') return sorted.slice(0, 1);
     const featured = sorted.filter((ev) => ev && ev.home === true);
+    if (homeEventsMode === 'pick') return featured;
     return featured.length > 0 ? featured : sorted.slice(0, 1);
   }
 
@@ -3465,6 +3469,7 @@
     if (titleEl) titleEl.textContent = copy.title;
     if (leadEl) leadEl.textContent = copy.lead;
 
+    let homeEvents = [];
     if (isEventsPage) {
       document.title = copy.pageTitle;
       const backEl = document.getElementById('events-back-home');
@@ -3493,9 +3498,13 @@
         return;
       }
     } else {
-      if (!loadedEvents.length) {
+      homeEvents = getHomeEvents(loadedEvents);
+      if (!homeEvents.length) {
+        grid.textContent = '';
         if (moreWrap) moreWrap.hidden = true;
         setEventsVisible(false);
+        recalcFolderSticky();
+        updateScrollSpy();
         return;
       }
       setEventsVisible(true);
@@ -3507,7 +3516,7 @@
       }
     }
 
-    const eventsToRender = isEventsPage ? loadedEvents : getHomeEvents(loadedEvents);
+    const eventsToRender = isEventsPage ? loadedEvents : homeEvents;
     eventsToRender.forEach((ev) => {
       const card = document.createElement('article');
       card.className = 'event-card';
@@ -4444,6 +4453,7 @@
           return;
         }
         loadedEvents = json.events;
+        homeEventsMode = String(json.homeMode || '');
         eventsLoadState = loadedEvents.length > 0 ? 'loaded' : 'empty';
         if (isEventsPage || loadedEvents.length > 0) {
           renderEventsSection();
