@@ -1075,6 +1075,30 @@
               errEmpty: '请填 WhatsApp 号码，我们才能联系你',
               errInvalid: '号码好像不对，请再检查一次'
             };
+    const emailCopy =
+      lang === 'en'
+        ? {
+            label: 'Email',
+            ph: 'e.g. name@gmail.com',
+            hint: 'We will email your AI assistant here after the demo',
+            errEmpty: 'Please enter your email so we can send your AI assistant',
+            errInvalid: 'This email looks incorrect, please check again'
+          }
+        : lang === 'ms'
+          ? {
+              label: 'E-mel',
+              ph: 'Cth: name@gmail.com',
+              hint: 'Pembantu AI akan dihantar ke e-mel ini selepas demo',
+              errEmpty: 'Sila isi e-mel supaya kami boleh hantar pembantu AI anda',
+              errInvalid: 'E-mel ini nampak tidak betul, sila semak semula'
+            }
+          : {
+              label: '邮箱',
+              ph: '例如：name@gmail.com',
+              hint: '示范之后，助理会寄到这个邮箱',
+              errEmpty: '请填邮箱，我们才能把助理寄给你',
+              errInvalid: '邮箱好像不对，请再检查一次'
+            };
     const nameErrEmpty =
       lang === 'en' ? 'Please enter your name' : lang === 'ms' ? 'Sila isi nama anda' : '请填怎么称呼你';
     const rechooseIndustry =
@@ -1124,7 +1148,7 @@
           : lang === 'ms'
             ? 'WhatsApp akan dibuka selepas hantar — tekan Hantar untuk menebus.'
             : '提交后会打开 WhatsApp，确认后点发送即可领取。';
-      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, nameErrEmpty, rechooseIndustry };
+      return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, emailCopy, nameErrEmpty, rechooseIndustry };
     }
 
     const title =
@@ -1147,7 +1171,7 @@
         : lang === 'ms'
           ? 'Maklumat yang anda isi akan dimasukkan secara automatik — semak dahulu sebelum hantar.'
           : '会自动带上你填的内容，确认后再发送。';
-    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, nameErrEmpty, rechooseIndustry };
+    return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, emailCopy, nameErrEmpty, rechooseIndustry };
   }
 
   function populatePhoneCodeSelect(selectEl, preserveVal) {
@@ -1225,6 +1249,54 @@
     }
     if (form.dataset.phoneErr) {
       setInquiryPhoneError(form, form.dataset.phoneErr);
+    }
+  }
+
+  const CLAIM_EMAIL_RE = /^[a-z0-9][a-z0-9._%+-]*@[a-z0-9.-]+\.[a-z]{2,}$/;
+
+  function validateInquiryEmail(rawInput) {
+    const cleaned = String(rawInput || '').trim().toLowerCase();
+    if (!cleaned) return { ok: false, reason: 'empty', email: '' };
+    if (cleaned.length > 120 || !CLAIM_EMAIL_RE.test(cleaned)) {
+      return { ok: false, reason: 'invalid', email: '' };
+    }
+    return { ok: true, reason: '', email: cleaned };
+  }
+
+  function setInquiryEmailError(form, reason) {
+    if (!form) return;
+    const emailInput = form.querySelector('input[name="email"]');
+    const errEl = form.querySelector('.field-email-err');
+    const s = getFormStrings(true, '', true);
+    form.dataset.emailErr = reason || '';
+    if (emailInput) emailInput.classList.toggle('is-invalid', Boolean(reason));
+    if (errEl) {
+      if (reason === 'empty') {
+        errEl.textContent = s.emailCopy.errEmpty;
+        errEl.hidden = false;
+      } else if (reason === 'invalid') {
+        errEl.textContent = s.emailCopy.errInvalid;
+        errEl.hidden = false;
+      } else {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    }
+  }
+
+  function refreshInquiryEmailCopy(form) {
+    if (!form) return;
+    const s = getFormStrings(true, '', true);
+    const wrap = form.querySelector('.field-email');
+    if (!wrap) return;
+    const lblEl = wrap.querySelector('.field-lbl-text');
+    if (lblEl) lblEl.textContent = s.emailCopy.label;
+    const emailInput = wrap.querySelector('input[name="email"]');
+    if (emailInput) emailInput.placeholder = s.emailCopy.ph;
+    const hintEl = wrap.querySelector('.field-email-hint');
+    if (hintEl) hintEl.textContent = s.emailCopy.hint;
+    if (form.dataset.emailErr) {
+      setInquiryEmailError(form, form.dataset.emailErr);
     }
   }
 
@@ -1400,6 +1472,15 @@
     const hintEl = form.querySelector('.form-hint');
     if (hintEl) hintEl.textContent = s.hint;
     form.dataset.claimMode = claimMode ? '1' : '0';
+    form.dataset.skillId = claimMode && resolvedSkill ? resolvedSkill.id : '';
+    const emailWrap = form.querySelector('.field-email');
+    if (emailWrap) {
+      emailWrap.hidden = !claimMode;
+      const emailInput = emailWrap.querySelector('input[name="email"]');
+      if (emailInput) emailInput.required = claimMode;
+      if (!claimMode) setInquiryEmailError(form, '');
+    }
+    refreshInquiryEmailCopy(form);
   }
 
   function handleInquirySubmit(form, e) {
@@ -1408,6 +1489,7 @@
     const name = (fd.get('name') || '').toString().trim();
     const phoneCode = (fd.get('phone_code') || '+60').toString().trim();
     const phoneRaw = (fd.get('phone') || '').toString().trim();
+    const emailRaw = (fd.get('email') || '').toString();
     const companyVal = (fd.get('company') || '').toString().trim();
     const companyOther = (fd.get('company_other') || '').toString().trim();
     const questionVal = (fd.get('question') || '').toString().trim();
@@ -1417,17 +1499,22 @@
 
     const nameMissing = !name;
     const phoneCheck = validateInquiryPhone(phoneCode, phoneRaw);
-    if (nameMissing || !phoneCheck.ok) {
+    const emailCheck = claimMode ? validateInquiryEmail(emailRaw) : { ok: true, reason: '', email: '' };
+    if (nameMissing || !phoneCheck.ok || !emailCheck.ok) {
       setInquiryNameError(form, nameMissing ? 'empty' : '');
       setInquiryPhoneError(form, !phoneCheck.ok ? phoneCheck.reason : '');
+      setInquiryEmailError(form, claimMode && !emailCheck.ok ? emailCheck.reason : '');
       const targetInput = nameMissing
         ? form.querySelector('input[name="name"]')
-        : form.querySelector('input[name="phone"]');
+        : !phoneCheck.ok
+          ? form.querySelector('input[name="phone"]')
+          : form.querySelector('input[name="email"]');
       if (targetInput) targetInput.focus();
       return;
     }
     setInquiryNameError(form, '');
     setInquiryPhoneError(form, '');
+    setInquiryEmailError(form, '');
 
     const lang = getLang();
     const s = getFormStrings(claimMode, '', true);
@@ -1471,6 +1558,8 @@
       lead: {
         name,
         phone: phoneCheck.phone,
+        email: claimMode ? emailCheck.email : '',
+        skill: claimMode ? (form.dataset.skillId || '') : '',
         company,
         question,
         topic: finalTopic,
@@ -1525,6 +1614,18 @@
         if (form.dataset.nameErr) setInquiryNameError(form, '');
       });
     }
+    const emailInput = form.querySelector('input[name="email"]');
+    if (emailInput) {
+      emailInput.addEventListener('input', () => {
+        if (form.dataset.emailErr) setInquiryEmailError(form, '');
+      });
+    }
+    const topicInput = form.id === 'wa-quick-form' ? form.querySelector('input[name="topic"]') : null;
+    if (topicInput) {
+      topicInput.addEventListener('input', () => {
+        applyFormMode(document.getElementById('wa-quick-box'), form, { topic: topicInput.value });
+      });
+    }
     const sel = form.querySelector('select[name="company"]');
     if (sel) {
       populateIndustrySelect(sel);
@@ -1576,6 +1677,12 @@
           <small class="field-phone-hint">${s.phoneCopy.hint}</small>
           <small class="field-phone-err" role="alert" hidden></small>
         </div>
+        <label class="field field-wide field-email">
+          <span><em class="field-lbl-text">${s.emailCopy.label}</em><em class="field-req-mark" aria-hidden="true"> *</em></span>
+          <input type="email" name="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="${escapeAttr(s.emailCopy.ph)}" required />
+          <small class="field-email-hint">${s.emailCopy.hint}</small>
+          <small class="field-email-err" role="alert" hidden></small>
+        </label>
         <div class="field field-wide field-industry">
           <span><em class="field-lbl-text">${s.lbls.company}</em><i class="field-rec-tag">${s.rec}</i></span>
           <select name="company" class="field-select" aria-label="${escapeAttr(s.lbls.company)}"></select>
@@ -1676,7 +1783,15 @@
       if (preserveValues.phoneErr) {
         setInquiryPhoneError(form, preserveValues.phoneErr);
       }
+      if (preserveValues.email !== undefined) {
+        const eInp = form.querySelector('input[name="email"]');
+        if (eInp) eInp.value = preserveValues.email;
+      }
+      if (preserveValues.emailErr) {
+        setInquiryEmailError(form, preserveValues.emailErr);
+      }
       refreshInquiryPhoneCopy(form);
+      refreshInquiryEmailCopy(form);
       refreshInquiryNameAndIndustryCopy(form);
       if (preserveValues.company_other) form.querySelector('input[name="company_other"]').value = preserveValues.company_other;
       if (preserveValues.question !== undefined) {
@@ -4535,6 +4650,7 @@
     const bottomBox = document.getElementById('wa-quick-box');
     if (bottomForm) {
       refreshInquiryPhoneCopy(bottomForm);
+      refreshInquiryEmailCopy(bottomForm);
       refreshInquiryNameAndIndustryCopy(bottomForm);
       const sel = bottomForm.querySelector('select[name="company"]');
       populateIndustrySelect(sel);
@@ -4555,6 +4671,8 @@
           phone_code: (mf.querySelector('select[name="phone_code"]') || {}).value || '+60',
           phone: (mf.querySelector('input[name="phone"]') || {}).value || '',
           phoneErr: mf.dataset.phoneErr || '',
+          email: (mf.querySelector('input[name="email"]') || {}).value || '',
+          emailErr: mf.dataset.emailErr || '',
           company: (mf.querySelector('select[name="company"]') || {}).value || '',
           company_other: (mf.querySelector('input[name="company_other"]') || {}).value || '',
           question: (mf.querySelector('select[name="question"]') || {}).value || '',

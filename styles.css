@@ -2386,7 +2386,8 @@ button, input, select, textarea {
   padding: 10px 8px;
 }
 
-.field-phone-hint {
+.field-phone-hint,
+.field-email-hint {
   display: block;
   margin-top: 2px;
   font-size: 12.5px;
@@ -2395,7 +2396,8 @@ button, input, select, textarea {
 }
 
 .field-name-err,
-.field-phone-err {
+.field-phone-err,
+.field-email-err {
   display: block;
   margin-top: 2px;
   font-size: 12.5px;
@@ -2405,12 +2407,15 @@ button, input, select, textarea {
 }
 
 .field-name-err[hidden],
-.field-phone-err[hidden] {
+.field-phone-err[hidden],
+.field-email-err[hidden],
+.field-email[hidden] {
   display: none;
 }
 
 .field-name input.is-invalid,
-.field-phone input.is-invalid {
+.field-phone input.is-invalid,
+.field-email input.is-invalid {
   border-color: #dc2626;
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
 }
