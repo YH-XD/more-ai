@@ -46,7 +46,7 @@
     const isEvent = classes.includes('is-event-modal');
     modalBackdrop.classList.toggle('is-event-backdrop', isEvent);
     if (panel) {
-      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal', 'is-event-success');
+      panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-claim-status', 'is-event-modal', 'is-event-success');
       if (classes.length) panel.classList.add(...classes);
     }
     modalKicker.textContent = kicker || '';
@@ -82,12 +82,16 @@
   function closeModal() {
     const panel = modalBackdrop.querySelector('.modal-panel');
     modalBackdrop.classList.remove('is-event-backdrop');
-    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-event-modal', 'is-event-success');
+    if (panel) panel.classList.remove('is-portrait', 'is-wide', 'is-claim-modal', 'is-claim-status', 'is-event-modal', 'is-event-success');
     modalBackdrop.hidden = true;
     modalBody.innerHTML = '';
     modalFoot.hidden = false;
     document.body.style.overflow = '';
     activeClaimModalState = null;
+    if (modalSubmitState) {
+      clearTimeout(modalSubmitState.timerId);
+      modalSubmitState = null;
+    }
     activeArticleId = null;
     if (activeEventModal || eventDeepLinkActive) {
       eventDeepLinkDismissed = true;
@@ -205,6 +209,10 @@
       mobileMenuBtn.setAttribute('aria-expanded', String(nextOpen));
       if (nextOpen) updateScrollSpy();
     });
+    const mobileAdminLink = document.getElementById('mobile-nav-admin');
+    if (mobileAdminLink) {
+      mobileAdminLink.addEventListener('click', () => closeMobileMenu());
+    }
   }
 
   document.addEventListener('click', (e) => {
@@ -840,7 +848,7 @@
         { q: '我没有 AI 基础，也不会 Coding，可以吗？', a: '可以。不需要会编程，我们从简单、实际的商业应用开始，让你一步步掌握。' },
         { q: '我的行业或小公司适合用 AI 吗？', a: '个人创业者、中小企业，以及餐饮、零售、批发等行业，很多重复性工作都可以先交给 AI 帮忙。告诉我们你现在怎么做，我们帮你看从哪一步开始。' },
         { q: '我已经会用 ChatGPT，还有必要学吗？', a: '有。你可以进一步学习搭建专属 AI 助理和自动化流程，把 AI 用在实际生意上。' },
-        { q: '10 个行业 AI 助理真的免费吗？', a: '是的，10 个全部免费送。在官网申请后，通过 WhatsApp 领取，附使用指引。你用的 AI 平台如果有收费，是那个平台的费用。' },
+        { q: '10 个行业 AI 助理真的免费吗？', a: '是的，10 个全部免费送。在这个网站申请，约 10 分钟示范，之后用邮件寄给你，附使用说明。你用的 AI 平台如果有收费，是那个平台的费用。' },
         { q: 'AI 会算错吗？公司资料安全吗？', a: 'AI 有可能出错，结果要核对后才使用。上传前请先拿掉电话、身份证号、银行账号等敏感资料，并检查 AI 平台的隐私设置。' },
         { q: '搭建企业 AI 系统要多少钱、多久？', a: '一般项目在需求和资料确认后，约需 7–15 天。费用和实际时间按系统复杂程度评估。' },
         { q: '我可以通过 AI 创造收入吗？', a: '可以探索提供 AI 服务、帮企业做自动化，或把专业经验做成 AI Skill。实际收入因个人执行和市场需求而异，不保证。' }
@@ -853,7 +861,7 @@
         { q: 'I have no AI background and cannot code. Is that OK?', a: 'Yes. No coding is needed. We start with simple, practical business uses and you learn step by step.' },
         { q: 'Is AI suitable for my industry or small company?', a: 'Solo founders, SMEs, food and beverage, retail, wholesale and others all have repetitive work AI can help with. Tell us how you work now and we will look at where to start.' },
         { q: 'I already use ChatGPT. Is it still worth learning?', a: 'Yes. You can go further and learn to build your own AI assistants and automated workflows for real business use.' },
-        { q: 'Are the 10 industry AI assistants really free?', a: 'Yes, all 10 are free. Apply on this website and receive them on WhatsApp, with a usage guide. If your AI platform charges a fee, that fee is from that platform.' },
+        { q: 'Are the 10 industry AI assistants really free?', a: 'Yes, all 10 are free. Apply on this website, book a 10-minute demo, and we will email it to you with a usage guide. If your AI platform charges a fee, that fee is from that platform.' },
         { q: 'Can AI make mistakes? Is my company data safe?', a: 'AI can be wrong, so check results before using them. Remove phone, IC and bank account numbers before uploading, and check the privacy settings of your AI platform.' },
         { q: 'How much does a business AI system cost and how long does it take?', a: 'A typical project takes about 7–15 days after requirements and materials are confirmed. Cost and actual timing depend on how complex the system is.' },
         { q: 'Can I earn income with AI?', a: 'You can explore offering AI services, building automation for businesses, or turning your expertise into an AI Skill. Income depends on your execution and market demand and is not guaranteed.' }
@@ -866,7 +874,7 @@
         { q: 'Saya tiada asas AI dan tidak tahu coding. Boleh?', a: 'Boleh. Tidak perlu coding. Kita mula dengan kegunaan bisnes yang mudah dan praktikal, anda belajar langkah demi langkah.' },
         { q: 'Adakah AI sesuai untuk industri atau syarikat kecil saya?', a: 'Usahawan individu, PKS, makanan dan minuman, runcit, borong dan lain-lain ada banyak kerja berulang yang boleh dibantu AI. Beritahu kami cara anda bekerja sekarang dan kami lihat di mana patut bermula.' },
         { q: 'Saya sudah guna ChatGPT. Perlukah belajar lagi?', a: 'Perlu. Anda boleh belajar membina pembantu AI sendiri dan aliran kerja automatik untuk kegunaan bisnes sebenar.' },
-        { q: 'Betulkah 10 Pembantu AI industri itu percuma?', a: 'Betul, kesemua 10 diberikan percuma. Mohon di laman web ini dan terima melalui WhatsApp, berserta panduan penggunaan. Jika platform AI anda mengenakan bayaran, bayaran itu daripada platform tersebut.' },
+        { q: 'Betulkah 10 Pembantu AI industri itu percuma?', a: 'Betul, kesemua 10 diberikan percuma. Mohon di laman web ini, tempah demo 10 minit, dan kami akan hantar melalui e-mel bersama panduan penggunaan. Jika platform AI anda mengenakan bayaran, bayaran itu daripada platform tersebut.' },
         { q: 'Bolehkah AI tersilap? Adakah data syarikat selamat?', a: 'AI boleh tersilap, jadi semak hasil sebelum guna. Buang nombor telefon, IC dan akaun bank sebelum memuat naik, dan semak tetapan privasi platform AI anda.' },
         { q: 'Berapa kos dan masa untuk membina sistem AI syarikat?', a: 'Projek biasa mengambil kira-kira 7–15 hari selepas keperluan dan bahan disahkan. Kos dan masa sebenar bergantung pada tahap kerumitan sistem.' },
         { q: 'Bolehkah saya menjana pendapatan dengan AI?', a: 'Anda boleh meneroka perkhidmatan AI, membina automasi untuk perniagaan, atau menjadikan kepakaran anda satu AI Skill. Pendapatan bergantung pada usaha anda dan permintaan pasaran, dan tidak dijamin.' }
@@ -1136,18 +1144,18 @@
             : `🎁 填写资料，领取「${skillTitle}」`;
       const sub =
         lang === 'en'
-          ? "Submit and we'll send the Skill to you on WhatsApp."
+          ? 'Submit to open WhatsApp and book a 10-minute demo with us. We will email your assistant after the demo.'
           : lang === 'ms'
-            ? 'Hantar dan kami akan kirim Skill melalui WhatsApp.'
-            : '填好后点按钮，我们会在 WhatsApp 把 Skill 发给你。';
+            ? 'Selepas hantar, WhatsApp akan dibuka untuk tempah demo 10 minit. Pembantu akan dihantar ke e-mel anda selepas demo.'
+            : '填好后会打开 WhatsApp，跟我们约 10 分钟示范。示范之后，助理会寄到你的邮箱。';
       const btn =
         lang === 'en' ? 'Claim My AI Assistant →' : lang === 'ms' ? 'Tebus Pembantu AI Saya →' : '领取我的 AI 助理 →';
       const hint =
         lang === 'en'
-          ? 'Opens WhatsApp after submitting — just tap Send to claim.'
+          ? 'Opens WhatsApp. Tap Send to book your time.'
           : lang === 'ms'
-            ? 'WhatsApp akan dibuka selepas hantar — tekan Hantar untuk menebus.'
-            : '提交后会打开 WhatsApp，确认后点发送即可领取。';
+            ? 'WhatsApp akan dibuka. Tekan Hantar untuk tempah masa.'
+            : '会打开 WhatsApp，按发送就可以约时间。';
       return { title, sub, btn, hint, rec, guide, selectPlaceholder, otherLabel, backFlow, lbls, phs, waKeys, phoneCopy, emailCopy, nameErrEmpty, rechooseIndustry };
     }
 
@@ -1483,8 +1491,211 @@
     refreshInquiryEmailCopy(form);
   }
 
+  let modalSubmitState = null;
+  let bottomSubmitState = null;
+  let inquirySubmitSeq = 0;
+
+  function getInquiryStatusCopy() {
+    const lang = getLang();
+    if (lang === 'en') {
+      return {
+        sending: 'Sending…',
+        saved: "We've got your details!",
+        uncertain: "We couldn't confirm your form was received. Please tap Send in WhatsApp and we can still help you.",
+        notrack: 'Test mode: this was not recorded.',
+        savedSubClaim: 'One more step: tap Send in WhatsApp to book your 10-minute demo.',
+        savedEmailPrefix: 'After the demo, we will email your assistant to: ',
+        savedSubConsult: 'One more step: tap Send in WhatsApp and we can start chatting.',
+        openWaBtn: 'Open WhatsApp',
+        doneBtn: 'Done'
+      };
+    }
+    if (lang === 'ms') {
+      return {
+        sending: 'Sedang dihantar…',
+        saved: 'Maklumat anda telah diterima!',
+        uncertain: 'Kami belum dapat sahkan borang anda diterima. Sila tekan Hantar di WhatsApp, kami tetap boleh bantu.',
+        notrack: 'Mod ujian: ini tidak direkodkan.',
+        savedSubClaim: 'Satu langkah lagi: tekan Hantar di WhatsApp untuk tempah demo 10 minit.',
+        savedEmailPrefix: 'Selepas demo, pembantu akan dihantar ke: ',
+        savedSubConsult: 'Satu langkah lagi: tekan Hantar di WhatsApp untuk mula berbual.',
+        openWaBtn: 'Buka WhatsApp',
+        doneBtn: 'Selesai'
+      };
+    }
+    return {
+      sending: '正在送出…',
+      saved: '资料收到了！',
+      uncertain: '还不确定有没有收到。请在 WhatsApp 按发送，我们一样可以帮你。',
+      notrack: '测试模式：这次没有记录。',
+      savedSubClaim: '还差一步：在 WhatsApp 按发送，约 10 分钟示范。',
+      savedEmailPrefix: '示范之后，助理会寄到：',
+      savedSubConsult: '还差一步：在 WhatsApp 按发送，我们就可以开始聊。',
+      openWaBtn: '打开 WhatsApp',
+      doneBtn: '完成'
+    };
+  }
+
+  function buildInquiryStatusBox(state, isModal) {
+    const c = getInquiryStatusCopy();
+    const box = document.createElement('div');
+    box.className = 'inquiry-status-box event-success-box';
+    box.dataset.status = state.status;
+
+    if (state.status === 'saved') {
+      const icon = document.createElement('div');
+      icon.className = 'event-success-icon';
+      icon.appendChild(createEventSvg('check', 34));
+      box.appendChild(icon);
+
+      const h4 = document.createElement('h4');
+      h4.className = 'event-success-title';
+      h4.setAttribute('role', 'status');
+      h4.setAttribute('aria-live', 'polite');
+      h4.textContent = c.saved;
+      box.appendChild(h4);
+
+      const pSub = document.createElement('p');
+      pSub.className = 'event-success-sub';
+      pSub.textContent = state.claimMode ? c.savedSubClaim : c.savedSubConsult;
+      box.appendChild(pSub);
+
+      if (state.claimMode && state.email) {
+        const emailCard = document.createElement('div');
+        emailCard.className = 'inquiry-status-email-card';
+        const prefixSpan = document.createElement('span');
+        prefixSpan.textContent = c.savedEmailPrefix;
+        const emailStrong = document.createElement('strong');
+        emailStrong.textContent = state.email;
+        emailCard.appendChild(prefixSpan);
+        emailCard.appendChild(emailStrong);
+        box.appendChild(emailCard);
+      }
+    } else if (state.status === 'sending') {
+      const spinner = document.createElement('div');
+      spinner.className = 'event-loading-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      box.appendChild(spinner);
+
+      const h4 = document.createElement('h4');
+      h4.className = 'event-success-title';
+      h4.setAttribute('role', 'status');
+      h4.setAttribute('aria-live', 'polite');
+      h4.textContent = c.sending;
+      box.appendChild(h4);
+    } else {
+      const icon = document.createElement('div');
+      icon.className = 'inquiry-status-icon-neutral';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '!';
+      box.appendChild(icon);
+
+      const msg = document.createElement('p');
+      msg.className = 'inquiry-status-msg';
+      msg.setAttribute('role', 'status');
+      msg.setAttribute('aria-live', 'polite');
+      msg.textContent = state.status === 'notrack' ? c.notrack : c.uncertain;
+      box.appendChild(msg);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'inquiry-status-actions';
+
+    const waBtn = document.createElement('a');
+    waBtn.className = 'event-gold-btn inquiry-status-wa-btn';
+    waBtn.href = state.waUrl;
+    waBtn.target = '_blank';
+    waBtn.rel = 'noopener noreferrer';
+    waBtn.dataset.waIntent = state.intent || 'general';
+    waBtn.dataset.waLoc = state.claimMode ? '领取成功页打开WhatsApp' : '咨询成功页打开WhatsApp';
+    waBtn.textContent = c.openWaBtn;
+    actions.appendChild(waBtn);
+
+    const doneBtn = document.createElement('button');
+    doneBtn.type = 'button';
+    doneBtn.className = 'event-outline-btn inquiry-status-done-btn';
+    doneBtn.textContent = c.doneBtn;
+    doneBtn.addEventListener('click', () => {
+      if (isModal) {
+        closeModal();
+      } else {
+        resetBottomConsultForm();
+      }
+    });
+    actions.appendChild(doneBtn);
+
+    box.appendChild(actions);
+    return box;
+  }
+
+  function renderModalSubmitStatus(state) {
+    if (!state || modalBackdrop.hidden) return;
+    const panel = modalBackdrop.querySelector('.modal-panel');
+    if (panel) panel.classList.add('is-claim-status');
+    modalKicker.textContent = '';
+    modalTitle.textContent = '';
+    modalBody.textContent = '';
+    modalBody.appendChild(buildInquiryStatusBox(state, true));
+    modalBody.scrollTop = 0;
+  }
+
+  function renderBottomSubmitStatus(state) {
+    const box = document.getElementById('wa-quick-box');
+    const head = box && box.querySelector('.wa-quick-head');
+    const form = document.getElementById('wa-quick-form');
+    if (!box || !form || !state) return;
+    if (head) head.hidden = true;
+    form.hidden = true;
+    let wrap = document.getElementById('wa-quick-status');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'wa-quick-status';
+      wrap.className = 'wa-quick-status-wrap';
+      box.appendChild(wrap);
+    }
+    wrap.textContent = '';
+    wrap.appendChild(buildInquiryStatusBox(state, false));
+    recalcFolderSticky();
+  }
+
+  function resetBottomConsultForm() {
+    if (bottomSubmitState) {
+      clearTimeout(bottomSubmitState.timerId);
+      bottomSubmitState = null;
+    }
+    const box = document.getElementById('wa-quick-box');
+    const head = box && box.querySelector('.wa-quick-head');
+    const form = document.getElementById('wa-quick-form');
+    const wrap = document.getElementById('wa-quick-status');
+    if (wrap) wrap.remove();
+    if (head) head.hidden = false;
+    if (form) {
+      form.hidden = false;
+      form.dataset.submitting = '';
+      form.reset();
+      const phoneCodeSel = form.querySelector('select[name="phone_code"]');
+      if (phoneCodeSel) populatePhoneCodeSelect(phoneCodeSel, '+60');
+      const sel = form.querySelector('select[name="company"]');
+      if (sel) populateIndustrySelect(sel, '');
+      const qSel = form.querySelector('select[name="question"]');
+      if (qSel) populateQuestionSelect(qSel, '');
+      setInquiryNameError(form, '');
+      setInquiryPhoneError(form, '');
+      setInquiryEmailError(form, '');
+      bottomTopicMeta = null;
+      const topicEl = form.querySelector('input[name="topic"]');
+      if (topicEl) {
+        topicEl.value = '';
+        topicEl.classList.remove('is-prefilled');
+      }
+      applyFormMode(box, form, { topic: '' });
+    }
+    recalcFolderSticky();
+  }
+
   function handleInquirySubmit(form, e) {
     e.preventDefault();
+    if (form.dataset.submitting === '1') return;
     const fd = new FormData(form);
     const name = (fd.get('name') || '').toString().trim();
     const phoneCode = (fd.get('phone_code') || '+60').toString().trim();
@@ -1515,6 +1726,7 @@
     setInquiryNameError(form, '');
     setInquiryPhoneError(form, '');
     setInquiryEmailError(form, '');
+    form.dataset.submitting = '1';
 
     const lang = getLang();
     const s = getFormStrings(claimMode, '', true);
@@ -1551,10 +1763,39 @@
     if (company) extraLines.push(`${s.waKeys.company}：${company}`);
     if (question) extraLines.push(`${s.waKeys.question}：${question}`);
 
+    const customUrl = buildWaUrl(intent, { lines: extraLines });
+    window.open(customUrl, '_blank', 'noopener,noreferrer');
+
+    const isModalForm = form.id === 'modal-claim-form';
+    const token = ++inquirySubmitSeq;
+    const state = {
+      token,
+      status: isTrackingDisabled() ? 'notrack' : 'sending',
+      claimMode,
+      email: claimMode ? emailCheck.email : '',
+      waUrl: customUrl,
+      intent,
+      timerId: null
+    };
+
+    if (isModalForm) {
+      if (modalSubmitState) clearTimeout(modalSubmitState.timerId);
+      modalSubmitState = state;
+      renderModalSubmitStatus(state);
+    } else {
+      if (bottomSubmitState) clearTimeout(bottomSubmitState.timerId);
+      bottomSubmitState = state;
+      renderBottomSubmitStatus(state);
+    }
+
+    if (state.status === 'notrack') {
+      return;
+    }
+
     const kindText = claimMode ? '领取' : '咨询';
     const tagPrefix = claimMode ? '领取' : '咨询';
     const tagLabel = finalTopic ? `${tagPrefix} · ${finalTopic}` : `${tagPrefix} · 表单提交`;
-    trackEvent('form_submit', `form:${claimMode ? 'claim' : 'consult'}:${finalTopic || 'general'}`, tagLabel, {
+    const submitPromise = trackEvent('form_submit', `form:${claimMode ? 'claim' : 'consult'}:${finalTopic || 'general'}`, tagLabel, {
       lead: {
         name,
         phone: phoneCheck.phone,
@@ -1569,8 +1810,32 @@
     const waLabel = `${tagLabel} [${intent}]`.slice(0, 180);
     trackEvent('click_whatsapp', `wa:${intent}:${claimMode ? '领取表单' : '需求表单'}:${finalTopic || '通用'}`.slice(0, 120), waLabel);
 
-    const customUrl = buildWaUrl(intent, { lines: extraLines });
-    window.open(customUrl, '_blank', 'noopener,noreferrer');
+    const getActiveState = () => (isModalForm ? modalSubmitState : bottomSubmitState);
+    const rerenderState = () => {
+      if (isModalForm) renderModalSubmitStatus(state);
+      else renderBottomSubmitStatus(state);
+    };
+
+    state.timerId = setTimeout(() => {
+      const cur = getActiveState();
+      if (!cur || cur.token !== token || cur.status !== 'sending') return;
+      cur.status = 'uncertain';
+      rerenderState();
+    }, 15000);
+
+    Promise.resolve(submitPromise).then((res) => {
+      const cur = getActiveState();
+      if (!cur || cur.token !== token) return;
+      clearTimeout(cur.timerId);
+      cur.timerId = null;
+      if (res && res.status === 'saved') {
+        cur.status = 'saved';
+        rerenderState();
+      } else if (cur.status === 'sending') {
+        cur.status = 'uncertain';
+        rerenderState();
+      }
+    });
   }
 
   function bindInquiryForm(form) {
@@ -1734,6 +1999,10 @@
   }
 
   function openClaimModal({ isAll = true, skillIdx = null, fromFlow = false, source = '其他', preserveValues = null } = {}) {
+    if (modalSubmitState) {
+      clearTimeout(modalSubmitState.timerId);
+      modalSubmitState = null;
+    }
     const skills = data.skills || [];
     const sk = !isAll && typeof skillIdx === 'number' ? skills[skillIdx] : null;
     const meta = sk ? { kind: 'skill', skillIdx } : { kind: 'all' };
@@ -2635,7 +2904,9 @@
   }
 
   function trackEvent(type, id, label, extra = {}) {
-    if (isTrackingDisabled()) return;
+    if (isTrackingDisabled()) {
+      return type === 'form_submit' ? Promise.resolve({ status: 'notrack' }) : undefined;
+    }
     try {
       const now = formatNow();
       const st = loadStats();
@@ -2693,7 +2964,23 @@
           ua: env.ua,
           extra: extra && Object.keys(extra).length ? extra : undefined
         });
-        if ((type === 'session_duration' || type === 'form_submit') && navigator.sendBeacon) {
+        if (type === 'form_submit') {
+          return fetch(analyticsCfg.webhookUrl, {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: payload
+          })
+            .then((res) => (res.ok ? res.text() : Promise.reject(new Error('HTTP ' + res.status))))
+            .then((txt) => {
+              let parsed = null;
+              try { parsed = JSON.parse(txt); } catch (_) {}
+              if (parsed && parsed.saved === true) return { status: 'saved' };
+              return { status: 'uncertain' };
+            })
+            .catch(() => ({ status: 'uncertain' }));
+        }
+        if (type === 'session_duration' && navigator.sendBeacon) {
           navigator.sendBeacon(analyticsCfg.webhookUrl, new Blob([payload], { type: 'text/plain;charset=utf-8' }));
         } else {
           fetch(analyticsCfg.webhookUrl, {
@@ -2704,8 +2991,12 @@
             body: payload
           }).catch(() => {});
         }
+      } else if (type === 'form_submit') {
+        return Promise.resolve({ status: 'uncertain' });
       }
-    } catch {}
+    } catch {
+      if (type === 'form_submit') return Promise.resolve({ status: 'uncertain' });
+    }
   }
   window._moreAiTrack = trackEvent;
 
@@ -4661,8 +4952,14 @@
       applyFormMode(bottomBox, bottomForm, { topic: topicEl ? topicEl.value : '' });
     }
 
-    // Refresh open claim modal if currently displayed (preserving user's typed values!)
-    if (activeClaimModalState && !modalBackdrop.hidden) {
+    if (bottomSubmitState) {
+      renderBottomSubmitStatus(bottomSubmitState);
+    }
+
+    // Refresh open claim modal if currently displayed (preserving status screen or user's typed values!)
+    if (modalSubmitState && !modalBackdrop.hidden) {
+      renderModalSubmitStatus(modalSubmitState);
+    } else if (activeClaimModalState && !modalBackdrop.hidden) {
       const mf = document.getElementById('modal-claim-form');
       if (mf) {
         const pv = {
