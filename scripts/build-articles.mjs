@@ -774,7 +774,9 @@ ${escapeJsonLd(jsonLd)}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>(function(){try{var m=localStorage.getItem("moreai_mode");if(m==="dark")document.documentElement.dataset.mode="dark"}catch(_){}})()</script>
   <style>${SHARED_CSS}</style>
+  <link rel="stylesheet" href="${rootPrefix}theme-pages.css?v=1" />
 </head>
 <body>
   <header class="topbar">
@@ -807,6 +809,7 @@ ${escapeJsonLd(jsonLd)}
     </article>
   </main>
 ${buildArticleRuntimeScript(lang, `page:article:${lang}:${id}`)}
+  <script src="${rootPrefix}theme-pages.js?v=1"></script>
 </body>
 </html>
 `;
@@ -868,7 +871,9 @@ function renderDirectoryPage(entries, waNum) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>(function(){try{var m=localStorage.getItem("moreai_mode");if(m==="dark")document.documentElement.dataset.mode="dark"}catch(_){}})()</script>
   <style>${SHARED_CSS}</style>
+  <link rel="stylesheet" href="../theme-pages.css?v=1" />
 </head>
 <body>
   <header class="topbar">
@@ -911,6 +916,7 @@ ${cardsHtml}
       }
     })();
   </script>
+  <script src="../theme-pages.js?v=1"></script>
 </body>
 </html>
 `;

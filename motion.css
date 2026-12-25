@@ -11,7 +11,7 @@ html[data-mode="dark"] .i-sun { display: none; } html[data-mode="dark"] .i-moon 
 .mode-switch:focus-visible { outline: 3px solid #FFC107; outline-offset: 2px; }
 /* 2. 换颜色时，从开关像墨水一样散开 */
 @view-transition { navigation: auto; }
-html.is-inking::view-transition-old(root), html.is-inking::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.is-inking *, html.is-inking *::before, html.is-inking *::after { transition: none !important; animation-play-state: paused !important; }
 /* 3. 菜单底下的小胶囊跟着滑 */
 .has-glide { position: relative; }
 .glide-pill { position: absolute; z-index: 0; border-radius: 999px; background: rgba(255, 193, 7, .26); pointer-events: none; opacity: 0; }

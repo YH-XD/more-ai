@@ -8,6 +8,19 @@
   const part = (fn) => { try { fn(); } catch (e) { console.warn('motion:', e); } };
   const langText = (zh, en, ms) => ({ en, ms })[root.lang] || zh;
 
+  /* 墨水：一个纯色圆放大盖满画面，再换颜色，再淡出。只动大小和透明度，画面多大都顺 */
+  const ink = (x, y, color, change, after) => {
+    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 4, d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText = `position:fixed;z-index:2147483000;left:${x - far}px;top:${y - far}px;width:${far * 2}px;height:${far * 2}px;border-radius:50%;background:${color};will-change:transform,opacity`;
+    document.body.append(d); root.classList.add('is-inking');
+    const end = () => { d.remove(); root.classList.remove('is-inking'); };
+    return d.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 400, easing: 'cubic-bezier(.45, 0, .35, 1)', fill: 'forwards' }).finished
+      .then(() => { change(); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })
+      .then(() => { if (after) after(); return d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-out', fill: 'forwards' }).finished; })
+      .then(end, end);
+  };
+
   /* 1 + 2. 黑白开关 */
   part(() => {
     const box = $('.header-actions') || $('.events-standalone-header-inner'); if (!box) return;
@@ -28,19 +41,18 @@
         { left: to + 'px', width: w - 3 + 'px', height: '24px', top: '2px', offset: .8 },
         { left: to + 'px', width: w + 'px', height: '22px', top: '3px' }], { duration: 420, easing: 'ease-out' });
     };
+    let busy = false;
     b.addEventListener('click', () => {
+      if (busy) return;
       const toDark = root.dataset.mode !== 'dark';
-      if (!document.startViewTransition || calm.matches) { flip(); squash(toDark); return; }
-      const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-      root.classList.add('is-inking');
-      const t = document.startViewTransition(flip);
-      t.ready.then(() => {
-        root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' });
-        squash(toDark);
-      }).catch(() => {});
-      t.finished.finally(() => root.classList.remove('is-inking'));
+      if (calm.matches || !b.animate) return flip();
+      busy = true;
+      const r = b.getBoundingClientRect();
+      ink(r.left + r.width / 2, r.top + r.height / 2, toDark ? '#101012' : '#FFFFFF', flip, () => squash(toDark)).then(() => { busy = false; });
     });
+    /* 全部页面同步：别的分页换了，或者按「返回」回到旧的一页，都跟着最新的选择 */
+    const sync = () => { let m = null; try { m = localStorage.getItem('moreai_mode'); } catch (_) { return; } if (!m || (m === 'dark') === (root.dataset.mode === 'dark')) return; if (m === 'dark') root.dataset.mode = 'dark'; else delete root.dataset.mode; say(); };
+    addEventListener('storage', (e) => { if (e.key === 'moreai_mode') sync(); }); addEventListener('pageshow', (e) => { if (e.persisted) sync(); });
     say(); new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ['lang'] });
   });
 

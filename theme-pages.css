@@ -1,0 +1,37 @@
+/* 文章页、伙伴加入页、隐私页的黑底版。只有 <html data-mode="dark"> 时才变，白底版不受影响。黄色不动。 */
+@view-transition { navigation: auto; }
+html.is-inking *, html.is-inking *::before, html.is-inking *::after { transition: none !important; animation-play-state: paused !important; }
+
+/* 开关：这几页的顶栏一直是黑色，所以两种底色用同一个样子 */
+.mode-switch { position: relative; flex: none; width: 50px; height: 28px; padding: 0; border: 1px solid #4A4A52; border-radius: 999px; background: #2A2A2F; cursor: pointer; }
+.mode-switch::after { content: ''; position: absolute; inset: -8px -2px; }
+.mode-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: #FFC107; color: #151515; display: grid; place-items: center; }
+.mode-knob svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mode-knob .i-moon, html[data-mode="dark"] .mode-knob .i-sun { display: none; } html[data-mode="dark"] .mode-knob .i-moon { display: block; }
+html[data-mode="dark"] .mode-knob { left: 25px; }
+.mode-switch:focus-visible { outline: 3px solid #FFC107; outline-offset: 2px; }
+.mode-wrap { display: flex; align-items: center; gap: 8px; flex: none; }
+
+html[data-mode="dark"] { color-scheme: dark; --bg: #101012; --card: #1B1B1E; --ink: #F5F5F6; --muted: #A9A9B2; --border: #38383E; --gold-text: #FFD24D; --gold-soft: #2A230E; --red: #FF8A80; }
+html[data-mode="dark"] .kicker { background: #2A230E; color: #FFD24D; }
+html[data-mode="dark"] .article-lead { border-color: #5C4B14; color: #E4E4E8; }
+html[data-mode="dark"] .article-sec, html[data-mode="dark"] .sec, html[data-mode="dark"] .dir-item-foot { border-top-color: #2F2F35; }
+html[data-mode="dark"] .article-sec p, html[data-mode="dark"] .article-sec ul, html[data-mode="dark"] .prompt-text, html[data-mode="dark"] .sec p, html[data-mode="dark"] .sec ul, html[data-mode="dark"] .consent-row { color: #DCDCE1; }
+html[data-mode="dark"] .article-tip { background: #242428; color: #CFCFD5; }
+html[data-mode="dark"] .article-meta span, html[data-mode="dark"] .prompt-card, html[data-mode="dark"] .photo-box, html[data-mode="dark"] .consent-row { background: #242428; }
+html[data-mode="dark"] .copy-btn { background: #1B1B1E; border-color: #4A4A52; } html[data-mode="dark"] .copy-btn:hover { background: var(--gold-soft); border-color: var(--gold); }
+html[data-mode="dark"] .article-cta-box { background: #242428; }
+html[data-mode="dark"] .cta-btn-outline { background: #323238; }
+html[data-mode="dark"] .dir-read-link { color: var(--ink); } html[data-mode="dark"] .dir-read-link:hover { color: var(--gold-text); }
+html[data-mode="dark"] .dir-lang-pills a { background: #2F2F35; color: #DCDCE1; } html[data-mode="dark"] .dir-lang-pills a:hover { background: var(--gold); color: #151515; }
+html[data-mode="dark"] input[type="text"], html[data-mode="dark"] input[type="tel"], html[data-mode="dark"] input[type="email"], html[data-mode="dark"] select, html[data-mode="dark"] textarea { background: #242428; border-color: #4A4A52; }
+html[data-mode="dark"] input:focus, html[data-mode="dark"] select:focus, html[data-mode="dark"] textarea:focus { border-color: var(--gold); }
+html[data-mode="dark"] ::placeholder { color: #92929B; }
+html[data-mode="dark"] .photo-box { border-color: #4A4A52; }
+html[data-mode="dark"] .photo-btn, html[data-mode="dark"] .home-btn, html[data-mode="dark"] .home-link-btn { background: #F5F5F6; color: #151515; border-color: #F5F5F6; }
+html[data-mode="dark"] .home-btn:hover { background: var(--gold); color: #151515; }
+html[data-mode="dark"] .consent-row input[type="checkbox"] { accent-color: var(--gold); }
+html[data-mode="dark"] .slug-preview { border-color: #5C4B14; }
+html[data-mode="dark"] .err-box { background: #36201C; border-color: #6B3128; color: #FF9C93; }
+
+@media (max-width: 420px) { .topbar-inner { gap: 6px !important; } .topbar-left, .top-nav-links { gap: 9px !important; } .mode-wrap { gap: 6px; } }
