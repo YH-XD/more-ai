@@ -1,0 +1,1178 @@
+/* 黑底版本：由 styles.css 自动产生。只有 <html data-mode="dark"> 时才有作用，白底版完全不受影响 */
+html[data-mode="dark"] .hero-mesh {
+    background: radial-gradient(620px 520px at 84% 26%, rgba(42, 35, 14, 0.72) 0%, rgba(255, 240, 230, 0.32) 45%, rgba(255, 248, 240, 0) 75%),
+    radial-gradient(460px 400px at 78% 12%, rgba(255, 196, 0, 0.14) 0%, rgba(255, 248, 240, 0) 68%),
+    radial-gradient(520px 440px at 12% 72%, rgba(42, 35, 14, 0.78) 0%, rgba(255, 248, 240, 0) 72%),
+    var(--bg)
+}
+html[data-mode="dark"] .vf-glow {
+    background: radial-gradient(circle, #1B1B1E 0%, #2A230E 65%, rgba(255, 226, 206, 0) 100%)
+}
+html[data-mode="dark"] .portrait-wrap {
+    border: 6px solid #38383E
+}
+html[data-mode="dark"] .float-chip {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .page-view {
+    background: radial-gradient(540px 360px at 90% 4%, rgba(42, 35, 14, 0.55) 0%, transparent 70%),
+    radial-gradient(480px 320px at 6% 18%, rgba(42, 35, 14, 0.65) 0%, transparent 70%),
+    var(--bg)
+}
+html[data-mode="dark"] .field input:focus,
+html[data-mode="dark"] .field select:focus,
+html[data-mode="dark"] .field textarea:focus {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .modal-panel {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .modal-close {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .copy-btn {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .region-note {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .home-section.section-alt {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .hong-badge {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .teaching-banner {
+    background: linear-gradient(135deg, #1B1B1E 0%, #2A230E 100%)
+}
+html[data-mode="dark"] .teaching-pills span {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .mini-stage-card {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .wf-step {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .video-thumb {
+    background: linear-gradient(135deg, #2A230E 0%, #2A230E 100%)
+}
+html[data-mode="dark"] .video-ep {
+    background: rgba(27, 27, 30, 0.88)
+}
+html[data-mode="dark"] .field-req-mark {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .field-name-err,
+html[data-mode="dark"] .field-phone-err,
+html[data-mode="dark"] .field-email-err {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .footer-cta-card {
+    background: linear-gradient(135deg, #2A230E 0%, #1B1B1E 100%)
+}
+html[data-mode="dark"] .dock-card.is-featured {
+    background: linear-gradient(135deg, #1B1B1E 0%, #2A230E 100%)
+}
+html[data-mode="dark"] .dock-hot-badge {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .knowledge-showcase {
+    background: linear-gradient(180deg, #2A230E 0%, #1B1B1E 42%, #1B1B1E 100%)
+}
+html[data-mode="dark"] .knowledge-summary-pills span {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .dock-frame {
+    background: linear-gradient(135deg, #2A230E 0%, #2A230E 100%)
+}
+html[data-mode="dark"] .dock-frame .dock-card {
+    background: #1B1B1E;
+    border-bottom: 4px solid #5C4B14
+}
+html[data-mode="dark"] .dock-frame .dock-card.is-featured {
+    background: linear-gradient(135deg, #1B1B1E 0%, #1B1B1E 100%)
+}
+html[data-mode="dark"] .region-note {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .home-section.section-alt {
+    background: #2A230E
+}
+html[data-mode="dark"] .mobile-menu-btn {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .mobile-nav-drawer {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .wa-float-btn {
+    color: #FFFFFF
+}
+html[data-mode="dark"] .portrait-wrap-logo {
+    border: 6px solid #38383E
+}
+html[data-mode="dark"] .float-top-btn {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .stats-mode-banner.is-cloud {
+    background: #122C1D;
+    color: #5FD893
+}
+html[data-mode="dark"] .stats-kpi {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .stats-card {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .mobile-nav-drawer {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .mobile-nav-link {
+    background: #1B1B1E;
+    border-bottom: 3.5px solid #38383E
+}
+html[data-mode="dark"] .mnav-free-badge {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .mobile-nav-link.is-featured {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .mobile-nav-link:hover,
+html[data-mode="dark"] .mobile-nav-link:focus-visible {
+    background: #2A230E
+}
+html[data-mode="dark"] .wf-canvas {
+    background-color: #1B1B1E
+}
+html[data-mode="dark"] .wf-canvas-bar {
+    background: rgba(27, 27, 30, 0.92)
+}
+html[data-mode="dark"] .wf-status-pill {
+    background: #122C1D;
+    color: #5FD893
+}
+html[data-mode="dark"] .wf-card {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .wf-tool-pill.is-orange {
+    background: #2A230E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .wf-tool-pill.is-wa {
+    background: #122C1D;
+    color: #5FD893
+}
+html[data-mode="dark"] .wf-tool-pill.is-sheets {
+    background: #122C1D;
+    color: #5FD893
+}
+html[data-mode="dark"] .wf-tool-pill.is-cal {
+    background: #142238;
+    color: #8AB4FF
+}
+html[data-mode="dark"] .social-pill {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .social-pill.is-tiktok:hover {
+    color: #F5F5F6;
+    background: #242428
+}
+html[data-mode="dark"] .social-pill.is-youtube:hover {
+    color: #FF9A5C;
+    background: #361A14
+}
+html[data-mode="dark"] .social-pill.is-instagram:hover {
+    color: #FF8A80;
+    background: #1B1B1E
+}
+html[data-mode="dark"] .social-pill.is-facebook:hover {
+    color: #8AB4FF;
+    background: #142238
+}
+html[data-mode="dark"] .folder-shelf {
+    background: rgba(42, 35, 14, 0.96);
+    border-bottom: 1px solid #38383E
+}
+html[data-mode="dark"] .folder-shelf-tab {
+    background: #2A230E;
+    color: #CFCFD5
+}
+html[data-mode="dark"] .folder-shelf-tab.is-revealed {
+    border-color: #38383E
+}
+html[data-mode="dark"] .folder-shelf-tab.is-visited:hover {
+    background: #2A230E;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .folder-shelf-tab.is-active {
+    background: var(--tab-bg, #1B1B1E);
+    color: #F5F5F6;
+    border-color: #38383E
+}
+html[data-mode="dark"] .folder-tab-num {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .folder-shelf-counter {
+    background: rgba(27, 27, 30, 0.85);
+    border: 1px solid #38383E;
+    color: #CFCFD5
+}
+html[data-mode="dark"] .folder-section {
+    border-top: 1.5px solid #38383E
+}
+html[data-mode="dark"] .folder-ear {
+    border: 1.5px solid #38383E;
+    background: var(--folder-bg, #1B1B1E);
+    color: #CFCFD5
+}
+html[data-mode="dark"] .folder-ear:hover {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .folder-section.is-active-folder .folder-ear {
+    color: #F5F5F6;
+    border-color: #5C4B14
+}
+html[data-mode="dark"] .wa-demo-phone {
+    background: #1B1B1E;
+    border: 1.5px solid #38383E
+}
+html[data-mode="dark"] .wa-demo-chat {
+    background: radial-gradient(circle at 10% 10%, rgba(245, 102, 35, 0.04) 0%, transparent 50%),
+    #2A230E
+}
+html[data-mode="dark"] .wa-msg p {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .wa-msg time {
+    color: #A9A9B2
+}
+html[data-mode="dark"] .wa-msg.is-user {
+    background: #2A230E;
+    border: 1px solid #5C4B14
+}
+html[data-mode="dark"] .wa-msg.is-ai {
+    background: #1B1B1E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .wa-ai-tag {
+    background: #2A230E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .wa-demo-flow {
+    background: #1B1B1E;
+    border-top: 1px solid #38383E
+}
+html[data-mode="dark"] .wa-flow-step {
+    background: #2A230E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .wa-flow-step.is-highlight {
+    background: #2A230E
+}
+html[data-mode="dark"] .wa-flow-step strong {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .wa-flow-step em {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .wa-flow-arrow {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .wa-demo-note {
+    color: #A9A9B2
+}
+html[data-mode="dark"] .solution-actions {
+    border-top: 1px solid #38383E
+}
+html[data-mode="dark"] .proof-shot-card {
+    background: #1B1B1E;
+    border: 1.5px solid #38383E
+}
+html[data-mode="dark"] .proof-shot-badge {
+    background: #122C1D;
+    color: #5FD893
+}
+html[data-mode="dark"] .proof-shot-zoom {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .proof-shot-img-wrap {
+    border: 1px solid #38383E;
+    background: #2A230E
+}
+html[data-mode="dark"] .proof-shot-cap {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .proof-lightbox-wrap {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .skill-drop-panel {
+    background: #1B1B1E;
+    border: 1.5px solid #38383E
+}
+html[data-mode="dark"] .skill-drop-grid {
+    background: #2A230E
+}
+html[data-mode="dark"] .skill-drop-card {
+    background: #1B1B1E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .skill-drop-card:hover {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .skill-drop-ind {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-drop-card:hover .skill-drop-arrow {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-drop-name {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .skill-drop-out {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .skill-drop-foot {
+    background: #1B1B1E;
+    border-top: 1px solid #38383E
+}
+html[data-mode="dark"] .skill-drop-foot-note {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .skill-drop-all-btn {
+    background: #2A230E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-io-box {
+    background: #2A230E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .skill-io-box.is-out {
+    background: #2A230E
+}
+html[data-mode="dark"] .skill-io-label {
+    color: #A9A9B2
+}
+html[data-mode="dark"] .skill-io-box.is-out .skill-io-label {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-io-box strong {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .skill-io-arrow {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-detail-summary {
+    background: #1B1B1E;
+    border: 1.5px solid #38383E
+}
+html[data-mode="dark"] .skill-detail-ind {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-detail-heading {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .skill-detail-summary .skill-detail-desc {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .skill-flow-box {
+    background: radial-gradient(circle, rgba(23, 23, 23, 0.06) 1px, transparent 1px),
+    #2A230E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .skill-flow-badge {
+    background: #1B1B1E;
+    border: 1px solid #38383E;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .skill-flow-io-mini {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-flow-node {
+    background: #1B1B1E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .skill-flow-node.is-final {
+    background: #2A230E
+}
+html[data-mode="dark"] .skill-flow-num {
+    color: #FFFFFF
+}
+html[data-mode="dark"] .skill-flow-text strong {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .skill-flow-text span {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .skill-flow-conn {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-drop-badge {
+    color: #151515
+}
+html[data-mode="dark"] .skill-drop-hint {
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .skill-drop-grid {
+    background: linear-gradient(180deg, #2A230E 0%, #2A230E 100%)
+}
+html[data-mode="dark"] .skill-drop-card {
+    border: 1.5px solid #38383E
+}
+html[data-mode="dark"] .skill-drop-card:hover {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .skill-drop-ind {
+    background: #2A230E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-drop-out {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .skill-drop-foot {
+    background: #1B1B1E;
+    border-top: 1.5px solid #5C4B14
+}
+html[data-mode="dark"] .skill-drop-foot-note {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .btn-gift-hero {
+    background: #2A230E !important;
+    color: #FF9A5C !important
+}
+html[data-mode="dark"] .btn-gift-hero:hover {
+    background: #2A230E !important;
+    color: #FF9A5C !important
+}
+html[data-mode="dark"] .skill-drop-head .skill-drop-all-btn {
+    color: #151515 !important
+}
+html[data-mode="dark"] .skill-drop-head .skill-drop-all-btn:hover {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-card.is-spotlight {
+    background: #2A230E !important
+}
+html[data-mode="dark"] .skill-drop-card.is-spotlight .skill-drop-arrow {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-drop-more-btn {
+    border-top: 1px dashed #38383E;
+    background: #2A230E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .skill-drop-foot-note {
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .lang-switch {
+    background: #2A230E;
+    border: 1.5px solid #38383E
+}
+html[data-mode="dark"] .lang-btn {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .lang-btn:hover {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .i18n-article-note {
+    background: #2A230E;
+    border: 1px solid #5C4B14;
+    color: #FF9A5C
+}
+html[data-mode="dark"],
+html[data-mode="dark"] body {
+    background: #1B1B1E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .promo-bar {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] .site-header {
+    background: rgba(27, 27, 30, 0.94) !important;
+    border-bottom: 1px solid #38383E !important
+}
+html[data-mode="dark"] .lang-switch {
+    background: #242428 !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .lang-btn {
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .lang-btn.is-active {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .nav-link {
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .nav-link:hover {
+    background: #242428 !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .nav-link.is-active {
+    background: #2A230E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .mobile-nav-drawer {
+    background: #1B1B1E !important;
+    border-top-color: #38383E !important
+}
+html[data-mode="dark"] .mobile-nav-link {
+    background: #242428 !important;
+    border-color: #38383E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .mobile-nav-link.is-active {
+    background: #2A230E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .mnav-free-badge,
+html[data-mode="dark"] .dock-hot-badge {
+    color: #151515 !important
+}
+html[data-mode="dark"] .btn-primary,
+html[data-mode="dark"] .nav-cta {
+    color: #151515 !important
+}
+html[data-mode="dark"] .btn-primary:hover,
+html[data-mode="dark"] .nav-cta:hover {
+    color: #151515 !important
+}
+html[data-mode="dark"] .btn-ghost {
+    background: #1B1B1E !important;
+    border-color: #38383E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .btn-ghost:hover {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] .btn-gift-hero {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] .hero-stage {
+    background: #1B1B1E !important
+}
+html[data-mode="dark"] .hero-eyebrow {
+    background: #1B1B1E !important;
+    border: 1px solid #38383E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .kw-orange {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .region-note {
+    background: #242428 !important;
+    border-color: #38383E !important;
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .region-note svg {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .dock-frame {
+    background: #242428 !important;
+    border: 1.5px solid #38383E !important
+}
+html[data-mode="dark"] .dock-frame-label,
+html[data-mode="dark"] .dock-frame-hint {
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .dock-card {
+    background: #1B1B1E !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .dock-icon {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .dock-arrow {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-head {
+    color: #151515 !important
+}
+html[data-mode="dark"] .skill-drop-badge {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .skill-drop-hint {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-title {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-ten {
+    color: #F5F5F6 !important;
+    background: #1B1B1E
+}
+html[data-mode="dark"] .skill-drop-sub {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-head .skill-drop-all-btn {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .skill-drop-grid {
+    background: #242428 !important
+}
+html[data-mode="dark"] .skill-drop-card {
+    border-color: #38383E !important;
+    background: #1B1B1E !important
+}
+html[data-mode="dark"] .skill-drop-card:hover,
+html[data-mode="dark"] .skill-drop-card.is-spotlight {
+    background: #1B1B1E !important
+}
+html[data-mode="dark"] .skill-drop-ind {
+    background: #242428 !important;
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .skill-drop-card.is-spotlight .skill-drop-ind {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .skill-drop-card.is-spotlight .skill-drop-arrow,
+html[data-mode="dark"] .skill-drop-card:hover .skill-drop-arrow {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-more-btn {
+    background: #2A230E !important;
+    border-top-color: #38383E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-drop-foot {
+    background: #1B1B1E !important;
+    border-top-color: #38383E !important
+}
+html[data-mode="dark"] .section-kicker {
+    color: #FFD24D !important
+}
+html[data-mode="dark"] .badge,
+html[data-mode="dark"] .hong-badge {
+    background: #2A230E !important;
+    border: 1px solid #5C4B14 !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .badge.is-word {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .solution-icon {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .solution-cta:hover {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .about-main-card,
+html[data-mode="dark"] .about-photo-card {
+    background: #1B1B1E !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .hong-profile-box {
+    background: #242428 !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .teaching-banner {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] .teaching-banner .teaching-pills span {
+    border: 1px solid #38383E !important
+}
+html[data-mode="dark"] .teaching-banner .mini-stage-card {
+    border: 1px solid #38383E !important
+}
+html[data-mode="dark"] .knowledge-showcase {
+    background: #1B1B1E !important;
+    border: 1.5px solid #38383E !important
+}
+html[data-mode="dark"] .knowledge-summary-pills span {
+    background: #242428 !important;
+    border-color: #38383E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .knowledge-summary-pills strong {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .filter-btn.is-active {
+    color: #FFC107 !important
+}
+html[data-mode="dark"] .page-view {
+    background: #1B1B1E !important
+}
+html[data-mode="dark"] .page-view .back-link {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .wf-canvas {
+    background: #1B1B1E !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .wf-node-icon.is-orange {
+    background: #2A230E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .proof-shot-card {
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .proof-shot-zoom {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .skill-detail-summary,
+html[data-mode="dark"] .skill-flow-box {
+    background-color: #242428 !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .skill-detail-ind,
+html[data-mode="dark"] .skill-flow-io-mini,
+html[data-mode="dark"] .skill-flow-conn {
+    color: #FFD24D !important
+}
+html[data-mode="dark"] .skill-flow-node.is-final {
+    background: #2A230E !important
+}
+html[data-mode="dark"] .skill-flow-node.is-final .skill-flow-num {
+    color: #151515 !important
+}
+html[data-mode="dark"] .wa-quick-box {
+    background: #1B1B1E !important;
+    border: 1.5px solid #38383E !important
+}
+html[data-mode="dark"] .folder-shelf {
+    background: rgba(36, 36, 40, 0.96) !important;
+    border-bottom-color: #38383E !important
+}
+html[data-mode="dark"] .folder-shelf-tab {
+    background: #242428 !important;
+    color: #CFCFD5 !important
+}
+html[data-mode="dark"] .folder-shelf-tab.is-revealed {
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .folder-shelf-tab.is-active {
+    background: var(--tab-bg, #1B1B1E) !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .folder-shelf-tab.is-active[data-folder-id="contact"] {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] .folder-shelf-tab.is-active .folder-tab-num {
+    color: #151515 !important
+}
+html[data-mode="dark"] .folder-section {
+    border-top-color: #38383E !important
+}
+html[data-mode="dark"] .folder-ear {
+    border-color: #38383E !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .folder-ear-num {
+    color: #151515 !important
+}
+html[data-mode="dark"] #contact .folder-ear {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] #contact.site-footer {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] #contact .site-footer-social-row {
+    border-top-color: #38383E !important
+}
+html[data-mode="dark"] #contact .social-pill-btn {
+    border-color: #38383E !important
+}
+html[data-mode="dark"] #contact .social-pill-btn:hover {
+    color: #151515 !important
+}
+html[data-mode="dark"] #contact .site-footer-inner {
+    border-top-color: #38383E !important
+}
+html[data-mode="dark"] .i18n-article-note {
+    background: #2A230E !important;
+    border-color: #5C4B14 !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] #solutions.folder-section,
+html[data-mode="dark"] #knowledge.folder-section {
+    border-top: 2px solid #5C4B14 !important
+}
+html[data-mode="dark"] #solutions .folder-ear,
+html[data-mode="dark"] #knowledge .folder-ear {
+    background: #2A230E !important;
+    border-color: #5C4B14 !important;
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .folder-shelf-tab.is-active[data-folder-id="solutions"],
+html[data-mode="dark"] .folder-shelf-tab.is-active[data-folder-id="knowledge"] {
+    background: #2A230E !important;
+    color: #F5F5F6 !important;
+    border-color: #5C4B14 !important
+}
+html[data-mode="dark"] #teaching .folder-ear {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] .folder-shelf-tab.is-active[data-folder-id="teaching"] {
+    color: #FFFFFF !important
+}
+html[data-mode="dark"] #about.folder-section,
+html[data-mode="dark"] #cooperate.folder-section {
+    border-top: 1.5px solid #38383E !important
+}
+html[data-mode="dark"] #about .folder-ear,
+html[data-mode="dark"] #cooperate .folder-ear {
+    background: #242428 !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] #projects.folder-section {
+    border-top: 1.5px solid #38383E !important
+}
+html[data-mode="dark"] #projects .folder-ear {
+    background: #1B1B1E !important;
+    border-color: #38383E !important
+}
+html[data-mode="dark"] .field input.is-prefilled {
+    background: #1B1B1E !important;
+    border-color: #5C4B14 !important
+}
+html[data-mode="dark"] .brand-text-logo .brand-wordmark {
+    color: #F5F5F6 !important
+}
+html[data-mode="dark"] .brand-text-logo .brand-wordmark em {
+    color: #D49B00 !important
+}
+html[data-mode="dark"] .claim-guide-note {
+    background: #2A230E;
+    border: 1px solid #5C4B14;
+    color: #FFD24D
+}
+html[data-mode="dark"] .field-rec-tag {
+    background: #242428;
+    border: 1px solid #38383E;
+    color: #CFCFD5
+}
+html[data-mode="dark"] .field-select {
+    background: #1B1B1E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2352525B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center
+}
+html[data-mode="dark"] .modal-back-flow-btn {
+    border: 1px solid #38383E;
+    background: #242428;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .modal-back-flow-btn:hover {
+    background: #242428
+}
+@media (max-width: 768px) {
+    html[data-mode="dark"] .modal-panel.is-claim-modal .wa-form-foot {
+        background: #1B1B1E;
+        border-top: 1px solid #38383E
+    }
+    html[data-mode="dark"] .m-proj-mini-flow {
+        background: #242428;
+        border: 1px solid #38383E;
+        color: #F5F5F6
+    }
+    html[data-mode="dark"] .m-proj-mini-vid {
+        border: 1px solid #38383E
+    }
+    html[data-mode="dark"] .m-proj-mini-vid-play {
+        color: #151515
+    }
+    html[data-mode="dark"] .m-proj-toggle-btn {
+        border: 1.5px solid #38383E;
+        background: #1B1B1E;
+        color: #F5F5F6
+    }
+    html[data-mode="dark"] .m-bottom-bar {
+        background: rgba(27, 27, 30, 0.96);
+        border-top: 1px solid #38383E
+    }
+    html[data-mode="dark"] .m-bar-claim {
+        color: #FFC107
+    }
+    html[data-mode="dark"] .m-bar-wa {
+        color: #FFFFFF
+    }
+    html[data-mode="dark"] .m-shelf-trigger {
+        color: #F5F5F6
+    }
+    html[data-mode="dark"] .m-shelf-right {
+        color: #CFCFD5
+    }
+    html[data-mode="dark"] .m-shelf-menu {
+        background: #1B1B1E;
+        border-bottom: 1px solid #38383E
+    }
+    html[data-mode="dark"] .m-shelf-item {
+        border: 1px solid #38383E;
+        background: #242428;
+        color: #F5F5F6
+    }
+    html[data-mode="dark"] .m-shelf-item.is-active {
+        color: #FFC107
+    }
+}
+html[data-mode="dark"] .events-section {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .events-kicker-pill {
+    background: #2A230E;
+    color: #FFD24D
+}
+html[data-mode="dark"] .events-lead {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .events-state-msg {
+    background: #1B1B1E;
+    border: 1px solid #38383E;
+    color: #CFCFD5
+}
+html[data-mode="dark"] .events-state-msg.is-error {
+    background: #1B1B1E;
+    border-color: #38383E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .events-standalone-body {
+    background: #242428 !important
+}
+html[data-mode="dark"] .events-standalone-header {
+    background: rgba(27, 27, 30, 0.96);
+    border-bottom: 1px solid #38383E
+}
+html[data-mode="dark"] .events-back-home {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .events-back-home:hover {
+    color: #FFD24D
+}
+html[data-mode="dark"] .event-card {
+    background: #1B1B1E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .event-card-title {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-card-tagline {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-card-intro {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-info-box {
+    background: #242428
+}
+html[data-mode="dark"] .event-info-row {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .ev-svg-icon {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-ask-wa-link {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-ask-wa-link:hover {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-gold-btn {
+    color: #151515
+}
+html[data-mode="dark"] .event-outline-btn {
+    background: #1B1B1E;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-outline-btn:hover {
+    background: #242428
+}
+html[data-mode="dark"] .modal-panel.is-event-modal {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .modal-panel.is-event-modal .modal-title {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .modal-panel.is-event-modal .modal-close {
+    background: #242428;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .modal-panel.is-event-modal .modal-close:hover {
+    background: #242428
+}
+html[data-mode="dark"] .event-modal-poster-wrap {
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .event-modal-summary {
+    background: #2A230E;
+    border: 1px solid #5C4B14
+}
+html[data-mode="dark"] .event-modal-summary-title {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-share-btn {
+    background: #1B1B1E;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-share-btn:hover {
+    color: #ffc107
+}
+html[data-mode="dark"] .event-modal-intro-wrap {
+    border-top: 1px dashed #38383E
+}
+html[data-mode="dark"] .event-modal-intro {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-intro-toggle {
+    color: #FFD24D
+}
+html[data-mode="dark"] .event-modal-summary-meta {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-phone-code {
+    border: 1px solid #38383E;
+    color: #F5F5F6;
+    background: #1B1B1E
+}
+html[data-mode="dark"] .event-field-label {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-req-mark {
+    color: #FF9A5C
+}
+html[data-mode="dark"] .event-reg-form input[type="text"],
+html[data-mode="dark"] .event-reg-form input[type="tel"],
+html[data-mode="dark"] .event-reg-form input[type="email"] {
+    border: 1px solid #38383E;
+    color: #F5F5F6;
+    background: #1B1B1E
+}
+html[data-mode="dark"] .event-form-error {
+    background: #1B1B1E;
+    border: 1px solid #38383E;
+    color: #FF9A5C
+}
+html[data-mode="dark"] .event-privacy-note {
+    color: #A9A9B2
+}
+html[data-mode="dark"] .event-status-desc {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-loading-spinner {
+    border: 3px solid #38383E
+}
+html[data-mode="dark"] .event-success-icon {
+    color: #151515
+}
+html[data-mode="dark"] .modal-body h4.event-success-title,
+html[data-mode="dark"] .event-success-title {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .modal-body p.event-success-sub,
+html[data-mode="dark"] .event-success-sub {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-success-note {
+    color: #FFD24D
+}
+html[data-mode="dark"] .event-success-card {
+    background: #1B1B1E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .event-success-card-title {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-success-notice {
+    background: #2A230E;
+    color: #CFCFD5
+}
+html[data-mode="dark"] .event-success-hint {
+    color: #A9A9B2
+}
+html[data-mode="dark"] .mobile-nav-admin-row {
+    border-top: 1px solid #38383E
+}
+html[data-mode="dark"] .mobile-nav-admin-link {
+    color: #CFCFD5;
+    background: #242428;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .mobile-nav-admin-link:hover,
+html[data-mode="dark"] .mobile-nav-admin-link:focus-visible {
+    color: #F5F5F6;
+    background: #2A230E
+}
+html[data-mode="dark"] .header-admin-btn {
+    color: #A9A9B2;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .header-admin-btn:hover,
+html[data-mode="dark"] .header-admin-btn:focus-visible {
+    color: #F5F5F6;
+    background: #242428;
+    border-color: #38383E
+}
+html[data-mode="dark"] .event-session-date-select {
+    border: 1px solid #38383E;
+    color: #F5F5F6;
+    background: #1B1B1E
+}
+html[data-mode="dark"] .event-session-hint {
+    color: #A9A9B2
+}
+html[data-mode="dark"] .event-slot-pill {
+    border: 1.5px solid #38383E;
+    background: #1B1B1E;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .event-slot-pill:hover {
+    background: #1B1B1E
+}
+html[data-mode="dark"] .event-slot-pill.is-selected {
+    color: #151515
+}
+html[data-mode="dark"] .video-unmute-btn:hover {
+    color: #151515
+}
+html[data-mode="dark"] .faq-heading {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .faq-item {
+    background: #1B1B1E;
+    border: 1px solid #38383E
+}
+html[data-mode="dark"] .faq-question {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .faq-question::after {
+    color: #FFD24D
+}
+html[data-mode="dark"] .faq-answer {
+    color: #CFCFD5
+}
+html[data-mode="dark"] .privacy-inline-link:hover {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .inquiry-status-icon-neutral {
+    background: #242428;
+    color: #CFCFD5
+}
+html[data-mode="dark"] .inquiry-status-msg {
+    color: #F5F5F6
+}
+html[data-mode="dark"] .inquiry-status-email-card {
+    background: #1B1B1E;
+    border: 1px solid #38383E;
+    color: #F5F5F6
+}
+html[data-mode="dark"] .inquiry-status-email-card strong {
+    color: #F5F5F6
+}
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #101012 !important; --bg-header: rgba(16, 16, 18, .88) !important; --surface: #1B1B1E !important; --surface-soft: #202024 !important;
+  --border: #38383E !important; --border-strong: #4A4A52 !important;
+  --text-primary: #F5F5F6 !important; --text-muted: #CFCFD5 !important; --text-subtle: #A9A9B2 !important;
+  --orange-soft: #2A230E !important; --orange-tint: #3A2F10 !important; --gold-soft: #2A230E !important; --gold-text: #FFD24D !important;
+  --shadow-card: 0 1px 0 rgba(255,255,255,.04) !important; --shadow-card-hover: 0 14px 32px rgba(0,0,0,.5) !important;
+}
+html[data-mode="dark"], html[data-mode="dark"] body { background: #101012 !important; color: #F5F5F6; }
+html[data-mode="dark"] #solutions, html[data-mode="dark"] #knowledge, html[data-mode="dark"] [data-folder-id="solutions"], html[data-mode="dark"] [data-folder-id="knowledge"] { --folder-bg: #1D190D !important; --tab-bg: #1D190D !important; }
+html[data-mode="dark"] #projects, html[data-mode="dark"] [data-folder-id="projects"] { --folder-bg: #101012 !important; --tab-bg: #101012 !important; }
+html[data-mode="dark"] #about, html[data-mode="dark"] #cooperate, html[data-mode="dark"] [data-folder-id="about"], html[data-mode="dark"] [data-folder-id="cooperate"] { --folder-bg: #17171A !important; --tab-bg: #17171A !important; }
+html[data-mode="dark"] #teaching, html[data-mode="dark"] #contact, html[data-mode="dark"] [data-folder-id="teaching"], html[data-mode="dark"] [data-folder-id="contact"] { --folder-bg: #0A0A0B !important; --tab-bg: #0A0A0B !important; }
+/* 黄色块里的字保持黑色 */
+html[data-mode="dark"] .skill-drop-head .skill-drop-title, html[data-mode="dark"] .skill-drop-head .skill-drop-sub, html[data-mode="dark"] .skill-drop-head .skill-drop-hint { color: #151515 !important; }
+html[data-mode="dark"] .skill-drop-ten { background: #FFFFFF !important; color: #151515 !important; }
+/* 白底时是黑按钮，黑底时换成白按钮 */
+html[data-mode="dark"] .btn-gift-hero { background: #FFFFFF !important; color: #151515 !important; border-color: #FFFFFF !important; }
+html[data-mode="dark"] .hero-stage { background: #101012 !important; }
+html[data-mode="dark"] .btn-gift-hero:hover { background: #E9E9EC !important; color: #151515 !important; }
+html[data-mode="dark"] .teaching-title span, html[data-mode="dark"] .teaching-title .kw-orange { color: #FFC107 !important; }
+html[data-mode="dark"] .events-standalone-body .events-section { background: transparent !important; }

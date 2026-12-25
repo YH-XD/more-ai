@@ -4890,6 +4890,7 @@
   // Expose lightweight hooks for i18n.js language switching
   window._moreAiSkills = data.skills || [];
   window._moreAiFolders = folderDefs;
+  window._moreAiReloadEvents = loadLatestEvents;
   window._moreAiRerender = () => {
     renderSolutions();
     renderProjects();

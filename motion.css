@@ -1,0 +1,53 @@
+/* 动效：全部只是加上去的，没有这个文件网站也照常能用 */
+/* 1. 黑白开关 */
+.mode-switch { position: relative; flex: none; width: 54px; height: 30px; padding: 0; border: 1px solid #D4D4D8; border-radius: 999px; background: #F4F4F6; cursor: pointer; }
+.mode-switch::after { content: ''; position: absolute; inset: -7px -2px; }
+.mode-knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 999px; background: #FFC107; color: #151515; display: grid; place-items: center; }
+.mode-knob svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mode-knob .i-moon { display: none; }
+html[data-mode="dark"] .mode-switch { background: #2A2A2F; border-color: #4A4A52; }
+html[data-mode="dark"] .mode-knob { left: 27px; }
+html[data-mode="dark"] .i-sun { display: none; } html[data-mode="dark"] .i-moon { display: block; }
+.mode-switch:focus-visible { outline: 3px solid #FFC107; outline-offset: 2px; }
+/* 2. 换颜色时，从开关像墨水一样散开 */
+@view-transition { navigation: auto; }
+html.is-inking::view-transition-old(root), html.is-inking::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* 3. 菜单底下的小胶囊跟着滑 */
+.has-glide { position: relative; }
+.glide-pill { position: absolute; z-index: 0; border-radius: 999px; background: rgba(255, 193, 7, .26); pointer-events: none; opacity: 0; }
+.has-glide > .nav-link { position: relative; z-index: 1; }
+.has-glide > .nav-link:hover, .has-glide > .nav-link.is-active { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
+/* 4. 活动读取中：先占好位置，光扫过去就换成真的 */
+.ev-skel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px; border: 1px solid var(--border); border-radius: 22px; background: var(--surface); min-height: 340px; }
+.ev-skel i { display: block; border-radius: 10px; background: #ECECEF; } .ev-skel i:first-child { min-height: 200px; border-radius: 16px; }
+.ev-skel div { display: grid; align-content: center; gap: 14px; } .ev-skel div i { min-height: 18px; }
+html[data-mode="dark"] .ev-skel i { background: #2C2C31; }
+.ev-skel { position: relative; overflow: hidden; }
+.ev-skel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgba(255, 213, 79, .38) 50%, transparent 65%); transform: translateX(-100%); animation: evsweep 1.3s ease-in-out infinite; }
+@keyframes evsweep { to { transform: translateX(100%); } }
+.ev-reveal { -webkit-mask: linear-gradient(100deg, #000 42%, transparent 58%) 100% 0 / 300% 100%; mask: linear-gradient(100deg, #000 42%, transparent 58%) 100% 0 / 300% 100%; animation: evreveal .75s cubic-bezier(.3, .7, .2, 1) forwards; }
+@keyframes evreveal { to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@media (min-width: 900px) { .ev-skel { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .ev-skel i:first-child { min-height: 300px; } }
+/* 5. 照片先模糊，再变清楚 */
+img.lq { background-size: cover; background-position: center; } img.lq.lq-wait { filter: blur(14px); } img.lq { transition: filter .5s ease; }
+/* 6. 按了报名，按钮自己变成进度条 */
+button.is-bar { position: relative; overflow: hidden; color: transparent !important; background: #E4E4E7 !important; box-shadow: none !important; transition: height .25s, background-color .25s; opacity: 1 !important; }
+html[data-mode="dark"] button.is-bar { background: #38383E !important; }
+button.is-bar::before { content: ''; position: absolute; inset: 0; background: #FFC107; transform-origin: 0 50%; transform: scaleX(.04); animation: barfill 7s cubic-bezier(.1, .75, .25, 1) forwards; }
+@keyframes barfill { to { transform: scaleX(.92); } }
+button.is-bar.is-full::before { animation: none; transform: scaleX(1); transition: transform .25s; }
+/* 7. 断网时自己重连 */
+.net-bar { position: fixed; z-index: 1200; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 10px 12px 10px 18px; border-radius: 999px; background: #151515; color: #fff; font-size: 15px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); border: 1px solid #4A4A52; }
+.net-bar button { border: 0; border-radius: 999px; padding: 7px 14px; background: #FFC107; color: #151515; font-weight: 700; cursor: pointer; white-space: nowrap; } .net-bar b { color: #FFC107; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .ev-skel::after, .ev-reveal, button.is-bar::before { animation: none; } .ev-reveal { mask: none; -webkit-mask: none; } img.lq { transition: none; } }
+/* 修：黑色区块和资料库里，黄字放在浅底上看不清 */
+#teaching .section-kicker, #contact .section-kicker { background: rgba(255, 193, 7, .14) !important; color: #FFC107 !important; border-color: rgba(255, 193, 7, .4) !important; }
+html:not([data-mode="dark"]) .page-head .section-subtitle { color: #8A6500 !important; }
+/* 多了开关，菜单收紧一点，右上角的后台锁头才放得下 */
+@media (min-width: 1181px) { .top-nav { gap: 0 !important; } .top-nav .nav-link { padding: 8px 10px !important; font-size: 14px !important; white-space: nowrap; } .header-actions { gap: 6px !important; } .header-actions .nav-cta { padding: 10px 14px !important; font-size: 14px !important; white-space: nowrap; } }
+@media (min-width: 900px) { .ev-skel { grid-template-columns: 320px minmax(0, 1fr); min-height: 0; padding: 14px; border-radius: 18px; gap: 24px; } .ev-skel i:first-child { min-height: 180px; border-radius: 10px; } }
+@media (max-width: 899px) { .ev-skel { padding: 0 0 20px; min-height: 520px; } .ev-skel i:first-child { border-radius: 0; min-height: 210px; } .ev-skel div { padding: 0 18px; } }
+.net-bar { width: max-content; } @media (max-width: 600px) { .net-bar { gap: 10px; padding: 8px 8px 8px 16px; font-size: 14px; white-space: nowrap; } }
+@media (min-width: 1181px) and (max-width: 1279px) { .top-nav .nav-link { padding: 8px 7px !important; font-size: 13px !important; } }
+
+.mode-wrap { display: flex; align-items: center; gap: 10px; }
