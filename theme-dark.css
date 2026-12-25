@@ -1176,3 +1176,5 @@ html[data-mode="dark"] .hero-stage { background: #101012 !important; }
 html[data-mode="dark"] .btn-gift-hero:hover { background: #E9E9EC !important; color: #151515 !important; }
 html[data-mode="dark"] .teaching-title span, html[data-mode="dark"] .teaching-title .kw-orange { color: #FFC107 !important; }
 html[data-mode="dark"] .events-standalone-body .events-section { background: transparent !important; }
+/* 活动卡的日期：电脑版没有底色，跟白底版一样 */
+@media (min-width: 769px) { html[data-mode="dark"] .event-info-box { background: none; } }
